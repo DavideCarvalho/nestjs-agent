@@ -1,8 +1,7 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   type Actor,
-  GenuiRunRecorder,
   REMEMBER_TOOL_DESCRIPTION,
   REMEMBER_TOOL_NAME,
   type RememberToolInput,
@@ -10,7 +9,6 @@ import {
   rememberInputSchema,
   schemaExtensionOf,
 } from '@dudousxd/nestjs-agent-core';
-import { turnChannel } from '@dudousxd/nestjs-agent-core/genui';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { AnyObjectSchema } from '@modelcontextprotocol/sdk/server/zod-compat.js';
@@ -23,7 +21,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { errorText } from './turn.js';
-import type { OpenCodeCallContext, OpenCodeTurns } from './turns.js';
+import type { OpenCodeCallContext, OpenCodeToolDispatch, OpenCodeTurns } from './turns.js';
 
 /** What a tools token says: whose turns it may serve, on which OpenCode server, until when. */
 export interface OpenCodeToolsClaims {
@@ -124,7 +122,12 @@ function toInputSchema(schema: StandardSchemaV1): Tool['inputSchema'] {
   return { ...rest, type: 'object' } as Tool['inputSchema'];
 }
 
-const asText = (output: unknown) => (typeof output === 'string' ? output : JSON.stringify(output));
+const isNotStarted = (error: unknown): boolean =>
+  error instanceof Error && error.name === 'OpenCodeToolNotStartedError';
+
+/** A tool's output as the call's text; a tool that returns nothing answers `null`. */
+const asText = (output: unknown): string =>
+  typeof output === 'string' ? output : JSON.stringify(output ?? null);
 
 /** A call this endpoint will not run, said to the model as the tool's error. */
 export class OpenCodeToolRefusedError extends Error {
@@ -143,12 +146,11 @@ export class OpenCodeToolRefusedError extends Error {
  * - `tools/call`: only for a call `_meta` ties to a turn of the token's actor running on that
  *   session, on the token's server; the turn's allow-list and the registry's own checks apply, an
  *   `action` runs only against an approval the turn granted (one call per approval), and the tool's
- *   `ctx` is the turn's (thread, run, `emitUi` into its stream and message).
+ *   `ctx` is the turn's (thread, run, `emitUi` into its stream and message). With
+ *   `openCodeDurable()` the admitted call runs as a durable step on a worker
+ *   ({@link OpenCodeTurns.dispatchTool}); otherwise here.
  */
 export class OpenCodeMcpEndpoint {
-  /** Genui telemetry of the UI calls OpenCode makes (its code mode calls tools here, not in the loop). */
-  private readonly genui = new GenuiRunRecorder();
-
   constructor(
     private readonly turns: OpenCodeTurns,
     private readonly tokens: OpenCodeToolsTokens,
@@ -271,42 +273,41 @@ export class OpenCodeMcpEndpoint {
     if (spec === undefined || LOOP_SERVED_KINDS.has(spec.kind)) throw new ToolNotFoundError(name);
     const allowed = this.turns.allowedTools(turn.input);
     if (allowed !== undefined && !allowed.includes(name)) throw new ToolNotFoundError(name);
-    if (spec.kind === 'action' && !(await this.turns.spendApproval(turn.runId, name, turn.input))) {
-      throw new OpenCodeToolRefusedError(
-        `"${name}" is an action and nobody approved this call; ask for the permission first.`,
-      );
+    let approval: string | null = null;
+    if (spec.kind === 'action') {
+      approval = await this.turns.spendApprovalId(turn.runId, name, turn.input);
+      if (approval === null) {
+        throw new OpenCodeToolRefusedError(
+          `"${name}" is an action and nobody approved this call; ask for the permission first.`,
+        );
+      }
     }
-    const invoke = () =>
-      registry.invoke(
-        name,
-        args ?? {},
-        {
-          actor,
-          threadId: turn.ctx.threadId,
-          runId: turn.runId,
-          requestId: `mcp:${turn.runId}:${requestId}`,
-          emitUi: turn.ctx.emitUi,
-          ...(turn.input.agentName !== undefined ? { agentName: turn.input.agentName } : {}),
-          ...(turn.input.persona !== undefined ? { persona: turn.input.persona } : {}),
-          ...(turn.input.pageContext !== undefined ? { pageContext: turn.input.pageContext } : {}),
-        },
-        this.turns.rolesPolicyFor(turn.input),
-        allowed !== undefined ? { allowedTools: allowed } : {},
-      );
-    return this.genui.track(
-      {
-        store: this.turns.store,
-        marker: spec.genui,
-        runId: turn.runId,
+    const call: OpenCodeToolDispatch = {
+      name,
+      args: args ?? {},
+      runId: turn.runId,
+      // The call's own id in the run, which a tool's default component ids are scoped by.
+      requestId: requestId || randomUUID(),
+      input: {
         threadId: turn.ctx.threadId,
-        actorRef: actor.id,
+        actor,
         ...(turn.input.agentName !== undefined ? { agentName: turn.input.agentName } : {}),
-        channel: turnChannel(turn.input.pageContext),
-        modelId: turn.input.model ?? 'opencode',
-        call: { id: `mcp:${turn.runId}:${requestId}`, name, input: args ?? {} },
+        ...(turn.input.persona !== undefined ? { persona: turn.input.persona } : {}),
+        ...(turn.input.pageContext !== undefined ? { pageContext: turn.input.pageContext } : {}),
+        ...(turn.input.model !== undefined ? { model: turn.input.model } : {}),
       },
-      invoke,
-    );
+    };
+    // Durable: a step on a worker, as the loop runs its tools. Otherwise, here.
+    const dispatch = this.turns.dispatchTool;
+    if (dispatch === undefined) return this.turns.invokeTool(call, turn.ctx.emitUi);
+    try {
+      return await dispatch(call);
+    } catch (error) {
+      // The tool never ran: the approval it spent is the model's again. By name: each entry point
+      // of the package carries its own copy of the class.
+      if (isNotStarted(error) && approval !== null) this.turns.refundApproval(approval);
+      throw error;
+    }
   }
 
   /** `remember`: one fact, at the actor's own scope only — as the loop serves it. */

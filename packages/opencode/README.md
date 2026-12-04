@@ -276,6 +276,30 @@ The endpoint serves turns, nothing else. A token alone runs nothing:
 - `remember` is served here only — it is not added to the module's registry, so it is not on
   `AgentMcpServerModule` or the `/tools` catalog.
 
+### Where a tool runs
+
+With `openCode()` a tool runs in the process that received OpenCode's MCP request. With
+`openCodeDurable()` it runs as a durable step on a worker, as the library's own loop runs its tools
+(`AgentRunSteps.tool`): the endpoint admits the call (the turn it belongs to, the allow-list, an
+action's approval), starts an `agent.opencode.tool` run whose one step invokes the tool with the
+turn's context, waits for that run to end, and answers OpenCode with its output, or with the tool's
+error. So the process that serves the endpoint (an API pod) needs none of what the tools need, only
+the durable engine to start a run on and the store to read it back from.
+
+- The wait reads the run's end off the store (`until: 'terminal'`), so it sees a worker of another
+  process finish it. It lasts up to `turnTimeoutMs` (30 minutes when unset); a run still going then
+  is cancelled, and the call answers that the tool did not finish.
+- The step has no retries (a tool may not be idempotent): its error is the call's answer. Like any
+  durable step it runs at least once, not at most once: a worker that dies after the tool ran and
+  before the step was checkpointed leaves it to run again on recovery.
+- An action's approval is spent when the call is admitted; a run that could not be started gives it
+  back, so the model may try again.
+- A tool's `emitUi` lands in the turn's stream and message whichever worker runs it: into the live
+  turn when that process runs it, else onto the run's stream, which therefore needs a cross-process
+  sink.
+- The endpoint must be served by a process whose durable engine has a store: a store-less or
+  tenant-scoped facade cannot wait for a run.
+
 The module's `decorators` are not applied to the endpoint (its callers are OpenCode sessions, not the
 app's users); a global guard of your own must let `opencode/mcp` through.
 
