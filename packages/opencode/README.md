@@ -276,6 +276,18 @@ The endpoint serves turns, nothing else. A token alone runs nothing:
 - `remember` is served here only — it is not added to the module's registry, so it is not on
   `AgentMcpServerModule` or the `/tools` catalog.
 
+### Where a tool runs
+
+With `openCode()` a tool runs in the process that received OpenCode's MCP request. With
+`openCodeDurable()` it runs as a durable step on a worker, as the library's own loop runs its tools
+(`AgentRunSteps.tool`): the endpoint admits the call (the turn it belongs to, the allow-list, an
+action's approval), starts an `agent.opencode.tool` run whose one step invokes the tool with the
+turn's context, waits for it, and answers OpenCode with its output, or with the tool's error. So the
+process that serves the endpoint (an API pod) needs none of what the tools need, only the durable
+engine to start a run on. The step has no retries (a tool may not be idempotent), and a tool's
+`emitUi` still lands in the turn's stream and message, whichever worker runs it. The endpoint waits
+up to `turnTimeoutMs` (30 minutes when unset).
+
 The module's `decorators` are not applied to the endpoint (its callers are OpenCode sessions, not the
 app's users); a global guard of your own must let `opencode/mcp` through.
 

@@ -22,6 +22,7 @@ import {
   type ApprovalRequirement,
   DEFAULT_MAX_FACT_CHARS,
   DefaultApprovalPolicy,
+  GenuiRunRecorder,
   type HumanReply,
   type MemoryConfig,
   type MessageUsage,
@@ -52,6 +53,7 @@ import {
   resolveUsageCost,
   streamFailure,
 } from '@dudousxd/nestjs-agent-core';
+import { turnChannel } from '@dudousxd/nestjs-agent-core/genui';
 import { Inject, Injectable, Logger, type OnApplicationShutdown, Optional } from '@nestjs/common';
 import type { OpenCodeClient, OpenCodeEvent, OpenCodePermissionRule } from './client.js';
 import { OpenCodeEventHub, sessionOf } from './event-hub.js';
@@ -208,6 +210,24 @@ export interface OpenCodeCallContext {
   ctx: Pick<AiToolCtx, 'threadId' | 'runId' | 'emitUi'>;
 }
 
+/**
+ * A tool call the MCP endpoint admitted (the turn it belongs to found, its allow-list and an
+ * action's approval checked), as it travels to wherever the tool runs: this process, or a durable
+ * step on a worker ({@link OpenCodeTurns.dispatchTool}). Plain data, so it can be a run's input.
+ */
+export interface OpenCodeToolDispatch {
+  name: string;
+  args: unknown;
+  /** The turn's run, and the id the call is known by in it. */
+  runId: string;
+  requestId: string;
+  /** What the call knows of the turn: who it runs for, as which agent and persona, on what page. */
+  input: Pick<
+    AgentRunInput,
+    'threadId' | 'actor' | 'agentName' | 'persona' | 'pageContext' | 'model'
+  >;
+}
+
 interface LiveTurn {
   turn: OpenCodeTurn;
   input: AgentRunInput;
@@ -279,6 +299,8 @@ const RELEASED_USAGE_MS = 10 * 60_000;
 @Injectable()
 export class OpenCodeTurns implements OnApplicationShutdown {
   private readonly logger = new Logger('OpenCodeTurns');
+  /** Genui telemetry of the UI calls OpenCode makes (its code mode calls tools over MCP, not in the loop). */
+  private readonly genui = new GenuiRunRecorder();
   private readonly events = new OpenCodeEventHub();
   private readonly live = new Map<string, LiveTurn>();
   /** Actions approved per run, and the approvals the MCP endpoint already spent. */
@@ -467,10 +489,7 @@ export class OpenCodeTurns implements OnApplicationShutdown {
         ctx: {
           threadId: live.input.threadId,
           runId,
-          emitUi: uiEmitter(scope(runId), async (component) => {
-            await live.turn.pushUi(component);
-            await this.uiPushed(live.input, runId, component);
-          }),
+          emitUi: this.uiEmitterFor(live.input, runId, scope(runId)),
         },
       };
     }
@@ -497,21 +516,88 @@ export class OpenCodeTurns implements OnApplicationShutdown {
       ctx: {
         threadId,
         runId,
-        emitUi: uiEmitter(scope(runId), async (component) => {
-          const writer = await this.sink.open(runId);
-          await writer.write(encodeStreamEvent({ kind: 'ui', ...component }));
-          await this.store.appendMessage({
-            threadId,
-            role: 'assistant',
-            content: '',
-            runId,
-            ui: [component],
-          });
-          await this.uiPushed(input, runId, component);
-        }),
+        emitUi: this.uiEmitterFor(input, runId, scope(runId)),
       },
     };
   }
+
+  /**
+   * A tool's `ctx.emitUi` for a call of `runId`: into the live turn when this process runs it, else
+   * straight to the run's stream and a message of its own (a turn followed by another process, or a
+   * tool dispatched to a worker that is not the one observing the turn).
+   */
+  private uiEmitterFor(input: AgentRunInput, runId: string, scope: string): AiToolCtx['emitUi'] {
+    return uiEmitter(scope, async (component) => {
+      const live = this.live.get(runId);
+      if (live !== undefined) {
+        await live.turn.pushUi(component);
+        await this.uiPushed(live.input, runId, component);
+        return;
+      }
+      const writer = await this.sink.open(runId);
+      await writer.write(encodeStreamEvent({ kind: 'ui', ...component }));
+      await this.store.appendMessage({
+        threadId: input.threadId,
+        role: 'assistant',
+        content: '',
+        runId,
+        ui: [component],
+      });
+      await this.uiPushed(input, runId, component);
+    });
+  }
+
+  /**
+   * Runs a tool call the MCP endpoint admitted: the registry's own checks (roles, the turn's
+   * allow-list, the tool's preflight) and the tool, with the turn's context, recorded as genui
+   * telemetry when it is a UI tool. `emitUi` is the turn's when the caller has it; otherwise one is
+   * made for the run ({@link uiEmitterFor}).
+   */
+  async invokeTool(call: OpenCodeToolDispatch, emitUi?: AiToolCtx['emitUi']): Promise<unknown> {
+    const { input, runId, name } = call;
+    const turnInput: AgentRunInput = { ...input, userText: '' };
+    const allowed = this.allowedTools(input);
+    const id = `mcp:${runId}:${call.requestId}`;
+    const args = call.args ?? {};
+    const invoke = () =>
+      this.registry.invoke(
+        name,
+        args,
+        {
+          actor: input.actor,
+          threadId: input.threadId,
+          runId,
+          requestId: id,
+          emitUi: emitUi ?? this.uiEmitterFor(turnInput, runId, `${runId}:${call.requestId}`),
+          ...(input.agentName !== undefined ? { agentName: input.agentName } : {}),
+          ...(input.persona !== undefined ? { persona: input.persona } : {}),
+          ...(input.pageContext !== undefined ? { pageContext: input.pageContext } : {}),
+        },
+        this.rolesPolicyFor(input),
+        allowed !== undefined ? { allowedTools: allowed } : {},
+      );
+    return this.genui.track(
+      {
+        store: this.store,
+        marker: this.registry.spec(name)?.genui,
+        runId,
+        threadId: input.threadId,
+        actorRef: input.actor.id,
+        ...(input.agentName !== undefined ? { agentName: input.agentName } : {}),
+        channel: turnChannel(input.pageContext),
+        modelId: input.model ?? 'opencode',
+        call: { id, name, input: args },
+      },
+      invoke,
+    );
+  }
+
+  /**
+   * Where an admitted tool call runs, when not in the process that received it: set by the durable
+   * runner, which runs it as a step on a worker. Unset, the endpoint runs it here
+   * ({@link invokeTool}).
+   */
+  dispatchTool: ((call: OpenCodeToolDispatch) => Promise<unknown>) | undefined;
 
   /**
    * Spend one approval of `tool` in `runId` — what the MCP endpoint asks before it runs an `action`.

@@ -77,6 +77,7 @@ export {
   type OpenCodeCallContext,
   type OpenCodeEngineSettings,
   type OpenCodeToolCall,
+  type OpenCodeToolDispatch,
   type OpenCodeToolsOptions,
   OpenCodeTurns,
   type SessionHandle,
