@@ -66,7 +66,8 @@ export class DurableOpenCodeAgentRunner implements AgentRunner {
    * Run one tool call OpenCode made, as a durable step on a worker ({@link OpenCodeToolWorkflow}),
    * and wait for it: the process that received the MCP request only admitted the call. The wait is
    * for a terminal status, read off the store, so it sees a run a worker of another process
-   * finished. A run that does not end in time is cancelled, and a run that ends any way but
+   * finished. A run that does not end in time is cancelled (a step a worker already runs may still
+   * finish: the call says so), and a run that ends any way but
    * `completed`, or completes with the tool's error, answers the call with that error. A run that
    * could not be started at all throws {@link OpenCodeToolNotStartedError}, so the endpoint can give
    * back the approval the call spent.
@@ -83,12 +84,14 @@ export class DurableOpenCodeAgentRunner implements AgentRunner {
     try {
       settled = await this.engine.waitForRun(runId, { timeoutMs, until: 'terminal' });
     } catch (error) {
-      // Nothing must run after the model was told the call failed.
+      // A run no worker took yet never runs; a step already running may still finish.
       await this.runs.cancel(runId).catch(() => undefined);
       this.logger.warn(
         `tool run ${runId} (${call.name}) did not end: ${errorText(error, 'error')}`,
       );
-      throw new Error(`the tool "${call.name}" did not finish in time`);
+      throw new Error(
+        `the tool "${call.name}" did not answer in time; it was cancelled, but if it had already started it may still finish`,
+      );
     }
     if (settled.status !== 'completed') {
       throw new Error(`the tool "${call.name}" did not complete (${settled.status})`);

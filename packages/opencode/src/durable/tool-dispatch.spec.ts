@@ -280,7 +280,7 @@ describe('openCodeDurable: tool calls as durable steps', () => {
     const result = await callTool(h, 'slow', {});
 
     expect(result.isError).toBe(true);
-    expect(result.content[0]?.text).toContain('did not finish in time');
+    expect(result.content[0]?.text).toContain('did not answer in time');
     await eventually(
       async () =>
         (await toolRuns()).every((r) => r.status === 'cancelled' || r.status === 'cancelling'),

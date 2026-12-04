@@ -28,6 +28,7 @@ import {
   type MessageUsage,
   ModelPriceResolver,
   type PriceCatalogOptions,
+  type PromptBuilder,
   type PromptContext,
   RUN_ENDED_BEFORE_TOOL_CALL,
   type RememberToolInput,
@@ -43,6 +44,7 @@ import {
   buildMemoryBlock,
   defaultScopeResolver,
   encodeStreamEvent,
+  findPersona,
   memoryWriteVerdict,
   parseBedrockModelId,
   publishAgentRunCancelled,
@@ -315,8 +317,6 @@ export class OpenCodeTurns implements OnApplicationShutdown {
   /** Actions approved per run, and the approvals the MCP endpoint already spent. */
   private readonly grants = new Map<string, Grant[]>();
   private readonly spent = new Set<string>();
-  /** The approval last spent per run and tool, for {@link refundApproval}. */
-  private readonly lastSpent = new Map<string, string>();
   /** When the tools endpoint was last registered for a location (`server|boot|directory|actor`). */
   private readonly toolsIssued = new Map<string, number>();
   /**
@@ -624,13 +624,22 @@ export class OpenCodeTurns implements OnApplicationShutdown {
     tool: string,
     input: Pick<AgentRunInput, 'threadId'>,
   ): Promise<boolean> {
+    return (await this.spendApprovalId(runId, tool, input)) !== null;
+  }
+
+  /** As {@link spendApproval}, answering which approval it spent (to {@link refundApproval}). */
+  async spendApprovalId(
+    runId: string,
+    tool: string,
+    input: Pick<AgentRunInput, 'threadId'>,
+  ): Promise<string | null> {
     const names = new Set([tool, `${this.toolsServer}.${tool}`, `${this.toolsServer}_${tool}`]);
     const local = (this.grants.get(runId) ?? []).find(
       (grant) => names.has(grant.action) && !this.spent.has(grant.id),
     );
     if (local !== undefined) {
-      this.spendOne(runId, tool, local.id);
-      return true;
+      this.spent.add(local.id);
+      return local.id;
     }
     const thread = await this.store.getThread(input.threadId);
     for (const message of thread?.messages ?? []) {
@@ -640,29 +649,20 @@ export class OpenCodeTurns implements OnApplicationShutdown {
         const result = message.toolResults?.find((r) => r.id === call.id);
         const approved = (result?.output as { approved?: unknown } | undefined)?.approved === true;
         if (approved) {
-          this.spendOne(runId, tool, call.id);
-          return true;
+          this.spent.add(call.id);
+          return call.id;
         }
       }
     }
-    return false;
+    return null;
   }
 
   /**
-   * Give back the approval {@link spendApproval} last spent on `tool` in `runId`: the call it was
-   * spent for never ran (its durable run could not be started), so the model may try again.
+   * Give back an approval {@link spendApprovalId} spent: the call it was spent for never ran (its
+   * durable run could not be started), so the model may try again.
    */
-  refundApproval(runId: string, tool: string): void {
-    const key = `${runId}\0${tool}`;
-    const id = this.lastSpent.get(key);
-    if (id === undefined) return;
-    this.lastSpent.delete(key);
+  refundApproval(id: string): void {
     this.spent.delete(id);
-  }
-
-  private spendOne(runId: string, tool: string, id: string): void {
-    this.spent.add(id);
-    this.lastSpent.set(`${runId}\0${tool}`, id);
   }
 
   private async activeRun(threadId: string): Promise<string | null> {
@@ -896,17 +896,33 @@ export class OpenCodeTurns implements OnApplicationShutdown {
     }
   }
 
-  /** The agent's base prompt (`@Agent({ systemPrompt })` / `@SystemPrompt()`) and the contributors. */
+  /**
+   * The agent's base prompt (`@Agent({ systemPrompt })` / `@SystemPrompt()`) and the contributors,
+   * as the loop builds them: handed the turn's persona (`ctx.persona`) and channel, and with a
+   * persona that carries a prompt of its own in place of the base, which a builder may wrap
+   * (`ctx.basePrompt`).
+   */
   private async systemPrompt(input: AgentRunInput): Promise<string> {
     const deps = this.deps.forAgent(input.agentName);
+    const persona = findPersona(deps, input.persona);
     const ctx: PromptContext = {
       actor: input.actor,
       agentName: input.agentName ?? 'default',
       ...(input.pageContext !== undefined ? { pageContext: input.pageContext } : {}),
       ...(input.uiCapabilities !== undefined ? { uiCapabilities: input.uiCapabilities } : {}),
+      channel: turnChannel(input.pageContext),
+      ...(persona !== undefined ? { persona: { id: persona.id, label: persona.label } } : {}),
     };
-    const base =
-      typeof deps.systemPrompt === 'function' ? await deps.systemPrompt(ctx) : deps.systemPrompt;
+    const resolve = async (prompt: string | PromptBuilder | undefined, at: PromptContext) =>
+      typeof prompt === 'function' ? prompt(at) : prompt;
+    let base = await resolve(deps.systemPrompt, ctx);
+    if (persona?.systemPrompt !== undefined) {
+      const wrapped = typeof persona.systemPrompt === 'function' ? base : undefined;
+      base = await resolve(persona.systemPrompt, {
+        ...ctx,
+        ...(wrapped !== undefined ? { basePrompt: wrapped } : {}),
+      });
+    }
     const sections = [base];
     for (const contribute of deps.promptContributors) {
       const section = await contribute(ctx);

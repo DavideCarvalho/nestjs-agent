@@ -271,10 +271,14 @@ export class OpenCodeMcpEndpoint {
     if (spec === undefined || LOOP_SERVED_KINDS.has(spec.kind)) throw new ToolNotFoundError(name);
     const allowed = this.turns.allowedTools(turn.input);
     if (allowed !== undefined && !allowed.includes(name)) throw new ToolNotFoundError(name);
-    if (spec.kind === 'action' && !(await this.turns.spendApproval(turn.runId, name, turn.input))) {
-      throw new OpenCodeToolRefusedError(
-        `"${name}" is an action and nobody approved this call; ask for the permission first.`,
-      );
+    let approval: string | null = null;
+    if (spec.kind === 'action') {
+      approval = await this.turns.spendApprovalId(turn.runId, name, turn.input);
+      if (approval === null) {
+        throw new OpenCodeToolRefusedError(
+          `"${name}" is an action and nobody approved this call; ask for the permission first.`,
+        );
+      }
     }
     const call: OpenCodeToolDispatch = {
       name,
@@ -299,9 +303,7 @@ export class OpenCodeMcpEndpoint {
     } catch (error) {
       // The tool never ran: the approval it spent is the model's again. By name: each entry point
       // of the package carries its own copy of the class.
-      if (isNotStarted(error) && spec.kind === 'action') {
-        this.turns.refundApproval(turn.runId, name);
-      }
+      if (isNotStarted(error) && approval !== null) this.turns.refundApproval(approval);
       throw error;
     }
   }
