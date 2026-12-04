@@ -125,7 +125,9 @@ function toInputSchema(schema: StandardSchemaV1): Tool['inputSchema'] {
 const isNotStarted = (error: unknown): boolean =>
   error instanceof Error && error.name === 'OpenCodeToolNotStartedError';
 
-const asText = (output: unknown) => (typeof output === 'string' ? output : JSON.stringify(output));
+/** A tool's output as the call's text; a tool that returns nothing answers `null`. */
+const asText = (output: unknown): string =>
+  typeof output === 'string' ? output : JSON.stringify(output ?? null);
 
 /** A call this endpoint will not run, said to the model as the tool's error. */
 export class OpenCodeToolRefusedError extends Error {

@@ -61,6 +61,12 @@ class SendTool {
   }
 }
 
+@AiTool({ name: 'quiet', kind: 'read', description: 'returns nothing', input: z.object({}) })
+@Injectable()
+class QuietTool {
+  async execute(): Promise<void> {}
+}
+
 /** A tool that answers only when the test lets it. */
 const slow: { release?: () => void } = {};
 
@@ -117,7 +123,7 @@ function boot(script: (t: FakeTurn) => Promise<void>, turnTimeoutMs?: number) {
         ...(turnTimeoutMs !== undefined ? { turnTimeoutMs } : {}),
       }),
     script,
-    providers: [ChartTool, BrokenTool, SendTool, SlowTool],
+    providers: [ChartTool, BrokenTool, SendTool, SlowTool, QuietTool],
     imports: [
       DurableModule.forRoot({
         store,
@@ -201,6 +207,20 @@ describe('openCodeDurable: tool calls as durable steps', () => {
     expect(result.isError).toBe(true);
     expect(result.content[0]?.text).toContain('the chart service is down');
     expect((await toolRuns())[0]?.status).toBe('completed');
+    gate.release?.();
+    await frames(h.service, runId);
+  });
+
+  it('answers a tool that returns nothing with null, a result OpenCode accepts', async () => {
+    const { gate, script } = holdOpen();
+    h = await boot(script);
+    const { runId } = await h.service.chat({ actor, message: 'do it' });
+    await framesUntil(h.service, runId, (f) => f.kind === 'text');
+
+    const result = await callTool(h, 'quiet', {});
+
+    expect(result.isError).toBeFalsy();
+    expect(result.content[0]?.text).toBe('null');
     gate.release?.();
     await frames(h.service, runId);
   });
