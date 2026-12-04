@@ -20,9 +20,11 @@ export type OpenCodeToolOutcome = { ok: true; output: unknown } | { ok: false; e
  *
  *   invoke
  *
- * The step is checkpointed and has no retries: a tool may not be idempotent. A tool is the
- * application's code, so whatever it starts is a run of its own, never a position in this one's
- * journal.
+ * The step has no retries: a tool may not be idempotent, and its own error is the call's answer.
+ * It runs at least once, though: a worker that dies after the tool ran and before the step was
+ * checkpointed leaves the step to run again when the run is recovered, as with any durable step.
+ * A tool is the application's code, so whatever it starts is a run of its own, never a position in
+ * this one's journal.
  */
 @Injectable()
 @Workflow({ name: OPENCODE_TOOL_WORKFLOW, version: '1' })

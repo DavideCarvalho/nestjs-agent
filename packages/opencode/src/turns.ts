@@ -228,6 +228,15 @@ export interface OpenCodeToolDispatch {
   >;
 }
 
+/** A tool call that was admitted but whose durable run could not be started: the tool never ran. */
+export class OpenCodeToolNotStartedError extends Error {
+  override readonly name = 'OpenCodeToolNotStartedError';
+
+  constructor(tool: string, cause: unknown) {
+    super(`the tool "${tool}" could not be started: ${errorText(cause, 'error')}`, { cause });
+  }
+}
+
 interface LiveTurn {
   turn: OpenCodeTurn;
   input: AgentRunInput;
@@ -306,6 +315,8 @@ export class OpenCodeTurns implements OnApplicationShutdown {
   /** Actions approved per run, and the approvals the MCP endpoint already spent. */
   private readonly grants = new Map<string, Grant[]>();
   private readonly spent = new Set<string>();
+  /** The approval last spent per run and tool, for {@link refundApproval}. */
+  private readonly lastSpent = new Map<string, string>();
   /** When the tools endpoint was last registered for a location (`server|boot|directory|actor`). */
   private readonly toolsIssued = new Map<string, number>();
   /**
@@ -618,7 +629,7 @@ export class OpenCodeTurns implements OnApplicationShutdown {
       (grant) => names.has(grant.action) && !this.spent.has(grant.id),
     );
     if (local !== undefined) {
-      this.spent.add(local.id);
+      this.spendOne(runId, tool, local.id);
       return true;
     }
     const thread = await this.store.getThread(input.threadId);
@@ -629,12 +640,29 @@ export class OpenCodeTurns implements OnApplicationShutdown {
         const result = message.toolResults?.find((r) => r.id === call.id);
         const approved = (result?.output as { approved?: unknown } | undefined)?.approved === true;
         if (approved) {
-          this.spent.add(call.id);
+          this.spendOne(runId, tool, call.id);
           return true;
         }
       }
     }
     return false;
+  }
+
+  /**
+   * Give back the approval {@link spendApproval} last spent on `tool` in `runId`: the call it was
+   * spent for never ran (its durable run could not be started), so the model may try again.
+   */
+  refundApproval(runId: string, tool: string): void {
+    const key = `${runId}\0${tool}`;
+    const id = this.lastSpent.get(key);
+    if (id === undefined) return;
+    this.lastSpent.delete(key);
+    this.spent.delete(id);
+  }
+
+  private spendOne(runId: string, tool: string, id: string): void {
+    this.spent.add(id);
+    this.lastSpent.set(`${runId}\0${tool}`, id);
   }
 
   private async activeRun(threadId: string): Promise<string | null> {

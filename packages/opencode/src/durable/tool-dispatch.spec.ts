@@ -1,16 +1,16 @@
 import 'reflect-metadata';
 import { AiTool } from '@dudousxd/nestjs-agent';
 import type { Actor, AiToolCtx } from '@dudousxd/nestjs-agent-core';
-import { DurableModule } from '@dudousxd/nestjs-durable';
+import { DurableModule, WorkflowService } from '@dudousxd/nestjs-durable';
 import { InMemoryStateStore } from '@dudousxd/nestjs-durable-core';
 import { EventEmitterTransport } from '@dudousxd/nestjs-durable-transport-event-emitter';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import request from 'supertest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import type { FakeTurn } from '../testing/fake-opencode.js';
-import { type Harness, bootEngine, frames, framesUntil } from '../testing/harness.js';
+import { type Harness, bootEngine, eventually, frames, framesUntil } from '../testing/harness.js';
 import { OpenCodeTurns } from '../turns.js';
 import { openCodeDurable } from './index.js';
 import { OPENCODE_TOOL_WORKFLOW } from './tool-workflow.js';
@@ -45,6 +45,51 @@ class BrokenTool {
   }
 }
 
+const sent: string[] = [];
+
+@AiTool({
+  name: 'send',
+  kind: 'action',
+  description: 'send it',
+  input: z.object({ to: z.string() }),
+})
+@Injectable()
+class SendTool {
+  async execute(input: { to: string }) {
+    sent.push(input.to);
+    return { sent: true };
+  }
+}
+
+/** A tool that answers only when the test lets it. */
+const slow: { release?: () => void } = {};
+
+@AiTool({ name: 'slow', kind: 'read', description: 'takes its time', input: z.object({}) })
+@Injectable()
+class SlowTool {
+  async execute() {
+    await new Promise<void>((resolve) => {
+      slow.release = resolve;
+    });
+    return { done: true };
+  }
+}
+
+/** A turn that asks for `send` (an `ask` rule), then stays open until the test lets it end. */
+function askThenHold() {
+  const gate: { release?: () => void } = {};
+  const script = async (t: FakeTurn) => {
+    t.emit('session.text.delta', { delta: 'Working.' });
+    t.emit('permission.asked', { id: 'per_1', action: 'aviary_send' });
+    await t.next('permission.reply');
+    await new Promise<void>((resolve) => {
+      gate.release = resolve;
+    });
+    t.succeed();
+  };
+  return { gate, script };
+}
+
 /** A turn that stays open until the test lets it end, so the test's MCP calls land while it runs. */
 function holdOpen() {
   const gate: { turn?: FakeTurn; release?: () => void } = {};
@@ -62,16 +107,17 @@ function holdOpen() {
 /** The durable runs of the app under test. */
 let store = new InMemoryStateStore();
 
-function boot(script: (t: FakeTurn) => Promise<void>) {
+function boot(script: (t: FakeTurn) => Promise<void>, turnTimeoutMs?: number) {
   store = new InMemoryStateStore();
   return bootEngine({
     engine: (host) =>
       openCodeDurable({
         host,
         tools: { url: 'https://app.test/agent/opencode/mcp', secret: SECRET },
+        ...(turnTimeoutMs !== undefined ? { turnTimeoutMs } : {}),
       }),
     script,
-    providers: [ChartTool, BrokenTool],
+    providers: [ChartTool, BrokenTool, SendTool, SlowTool],
     imports: [
       DurableModule.forRoot({
         store,
@@ -114,6 +160,9 @@ describe('openCodeDurable: tool calls as durable steps', () => {
   let h: Harness | undefined;
   afterEach(async () => {
     charted.length = 0;
+    sent.length = 0;
+    slow.release?.();
+    vi.restoreAllMocks();
     await h?.app.close();
     h = undefined;
   });
@@ -168,6 +217,76 @@ describe('openCodeDurable: tool calls as durable steps', () => {
     expect(await toolRuns()).toEqual([]);
     gate.release?.();
     await frames(h.service, runId);
+  });
+
+  it('runs an approved action once, as a run of its own, and refuses a second call', async () => {
+    const { gate, script } = askThenHold();
+    h = await boot(script);
+    const { runId } = await h.service.chat({ actor, message: 'send it' });
+    await framesUntil(h.service, runId, (f) => f.kind === 'approval-requested');
+    // In process, the signal drives the turn until it parks again, which this turn does only once
+    // the test lets it end: the approval is sent without waiting for it.
+    const approved = h.service.approve(actor, 'per_1');
+    await eventually(
+      () => h?.fake.callsOf('permission.reply').length === 1,
+      'the approval reached OpenCode',
+    );
+
+    const first = await callTool(h, 'send', { to: 'boss@example.com' });
+    const second = await callTool(h, 'send', { to: 'boss@example.com' });
+
+    expect(first.isError).toBeFalsy();
+    expect(second.isError).toBe(true);
+    expect(second.content[0]?.text).toContain('nobody approved');
+    expect(sent).toEqual(['boss@example.com']);
+    expect((await toolRuns()).map((r) => r.status)).toEqual(['completed']);
+    gate.release?.();
+    await approved;
+    await frames(h.service, runId);
+  });
+
+  it('gives the approval back when the run cannot be started', async () => {
+    const { gate, script } = askThenHold();
+    h = await boot(script);
+    const { runId } = await h.service.chat({ actor, message: 'send it' });
+    await framesUntil(h.service, runId, (f) => f.kind === 'approval-requested');
+    // In process, the signal drives the turn until it parks again, which this turn does only once
+    // the test lets it end: the approval is sent without waiting for it.
+    const approved = h.service.approve(actor, 'per_1');
+    await eventually(
+      () => h?.fake.callsOf('permission.reply').length === 1,
+      'the approval reached OpenCode',
+    );
+    vi.spyOn(h.app.get(WorkflowService), 'start').mockRejectedValueOnce(new Error('store down'));
+
+    const refused = await callTool(h, 'send', { to: 'boss@example.com' });
+    const retried = await callTool(h, 'send', { to: 'boss@example.com' });
+
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0]?.text).toContain('could not be started');
+    expect(retried.isError).toBeFalsy();
+    expect(sent).toEqual(['boss@example.com']);
+    gate.release?.();
+    await approved;
+    await frames(h.service, runId);
+  });
+
+  it('cancels a tool run that does not end in time, and answers the call so', async () => {
+    const { gate, script } = holdOpen();
+    h = await boot(script, 300);
+    const { runId } = await h.service.chat({ actor, message: 'wait for it' });
+    await framesUntil(h.service, runId, (f) => f.kind === 'text');
+
+    const result = await callTool(h, 'slow', {});
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toContain('did not finish in time');
+    await eventually(
+      async () =>
+        (await toolRuns()).every((r) => r.status === 'cancelled' || r.status === 'cancelling'),
+      'the tool run was cancelled',
+    );
+    gate.release?.();
   });
 
   it('registers the dispatch on the turns, so the endpoint never runs the tool itself', async () => {

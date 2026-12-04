@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   type Actor,
@@ -121,6 +121,9 @@ function toInputSchema(schema: StandardSchemaV1): Tool['inputSchema'] {
   const { type: _type, ...rest } = converted;
   return { ...rest, type: 'object' } as Tool['inputSchema'];
 }
+
+const isNotStarted = (error: unknown): boolean =>
+  error instanceof Error && error.name === 'OpenCodeToolNotStartedError';
 
 const asText = (output: unknown) => (typeof output === 'string' ? output : JSON.stringify(output));
 
@@ -277,7 +280,8 @@ export class OpenCodeMcpEndpoint {
       name,
       args: args ?? {},
       runId: turn.runId,
-      requestId,
+      // The call's own id in the run, which a tool's default component ids are scoped by.
+      requestId: requestId || randomUUID(),
       input: {
         threadId: turn.ctx.threadId,
         actor,
@@ -288,8 +292,18 @@ export class OpenCodeMcpEndpoint {
       },
     };
     // Durable: a step on a worker, as the loop runs its tools. Otherwise, here.
-    if (this.turns.dispatchTool !== undefined) return this.turns.dispatchTool(call);
-    return this.turns.invokeTool(call, turn.ctx.emitUi);
+    const dispatch = this.turns.dispatchTool;
+    if (dispatch === undefined) return this.turns.invokeTool(call, turn.ctx.emitUi);
+    try {
+      return await dispatch(call);
+    } catch (error) {
+      // The tool never ran: the approval it spent is the model's again. By name: each entry point
+      // of the package carries its own copy of the class.
+      if (isNotStarted(error) && spec.kind === 'action') {
+        this.turns.refundApproval(turn.runId, name);
+      }
+      throw error;
+    }
   }
 
   /** `remember`: one fact, at the actor's own scope only — as the loop serves it. */

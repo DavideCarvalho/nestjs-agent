@@ -78,6 +78,7 @@ export {
   type OpenCodeEngineSettings,
   type OpenCodeToolCall,
   type OpenCodeToolDispatch,
+  OpenCodeToolNotStartedError,
   type OpenCodeToolsOptions,
   OpenCodeTurns,
   type SessionHandle,
