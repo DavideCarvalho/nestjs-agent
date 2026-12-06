@@ -25,10 +25,10 @@ interface McpServing {
 
 /**
  * `@nestjs/mcp`'s `McpServerFactory`, as far as this binding relies on it. Its own `create()` is
- * synchronous; the wrapped one returns a promise when it registers the agent's tools, which every
- * caller in `@nestjs/mcp` 0.0.4 awaits (the HTTP handler and stdio's `serveStdio` both take an
- * SDK `McpServerFactory`, typed `McpServer | Promise<McpServer>`). Typed as such, so a caller that
- * would use the result synchronously does not compile.
+ * synchronous in 0.0.x and async in 1.x; the wrapped one returns a promise when it registers the
+ * agent's tools, which every caller in `@nestjs/mcp` 0.0.4 to 1.0 awaits (the HTTP handler and
+ * stdio's `serveStdio` both take an SDK `McpServerFactory`, typed `McpServer | Promise<McpServer>`).
+ * Typed as such, so a caller that would use the result synchronously does not compile.
  */
 interface McpServerFactoryLike {
   create(serving: McpServing): McpServer | Promise<McpServer>;
