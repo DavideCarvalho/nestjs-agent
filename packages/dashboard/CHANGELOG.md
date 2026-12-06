@@ -1,5 +1,11 @@
 # @dudousxd/nestjs-agent-dashboard
 
+## 0.30.1
+
+### Patch Changes
+
+- [#451](https://github.com/DavideCarvalho/nestjs-agent/pull/451) [`7aa541b`](https://github.com/DavideCarvalho/nestjs-agent/commit/7aa541b6eac7e2323bd5ad5279bff8f653d3ca9e) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - Accept the 1.0 releases of NestJS's official packages alongside the versions already supported: `@nestjs/ai` `^0.0.2 || ^1.0.0` and `@nestjs/authorization` `^0.1.3 || ^1.0.0` (`@dudousxd/nestjs-agent`), `@nestjs/authorization` `^0.1.3 || ^1.0.0` (`@dudousxd/nestjs-agent-dashboard`), and `@nestjs/mcp` `~0.0.4 || ^1.0.0` with `@nestjs/authorization` `^0.1.3 || ^1.0.0` (`@dudousxd/nestjs-agent-mcp-server`, whose server binding already awaits `@nestjs/mcp` 1.0's now-async `McpServerFactory.create()`).
+
 ## 0.30.0
 
 ### Minor Changes

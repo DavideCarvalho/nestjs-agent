@@ -1,5 +1,13 @@
 # @dudousxd/nestjs-agent
 
+## 4.0.2
+
+### Patch Changes
+
+- [#452](https://github.com/DavideCarvalho/nestjs-agent/pull/452) [`a99d330`](https://github.com/DavideCarvalho/nestjs-agent/commit/a99d3306a8b782b6e0e5f02b31d1f04401c5d82f) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - The agent's model calls on `@nestjs/ai`'s models follow `@nestjs/ai` 1.0's retry policy again: a custom `retry.backoff` function now waits for the provider's `retry-after` first and is asked only when there is none; the exponential backoff's jitter defaults to `'none'` when `factor` is 1 (`'full'` otherwise); a `retry-after` HTTP-date is read as GMT in all three RFC 9110 forms (asctime, and RFC 850 with its two-digit year read as at most 50 years ahead); and a fallback chain tells its models apart by name, so a fallback over the same `LanguageModel` as the primary is tried.
+
+- [#451](https://github.com/DavideCarvalho/nestjs-agent/pull/451) [`7aa541b`](https://github.com/DavideCarvalho/nestjs-agent/commit/7aa541b6eac7e2323bd5ad5279bff8f653d3ca9e) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - Accept the 1.0 releases of NestJS's official packages alongside the versions already supported: `@nestjs/ai` `^0.0.2 || ^1.0.0` and `@nestjs/authorization` `^0.1.3 || ^1.0.0` (`@dudousxd/nestjs-agent`), `@nestjs/authorization` `^0.1.3 || ^1.0.0` (`@dudousxd/nestjs-agent-dashboard`), and `@nestjs/mcp` `~0.0.4 || ^1.0.0` with `@nestjs/authorization` `^0.1.3 || ^1.0.0` (`@dudousxd/nestjs-agent-mcp-server`, whose server binding already awaits `@nestjs/mcp` 1.0's now-async `McpServerFactory.create()`).
+
 ## 4.0.1
 
 ### Patch Changes
