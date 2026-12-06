@@ -130,6 +130,42 @@ describe('AgentModule on @nestjs/ai models (no `model` configured)', () => {
     expect(usage[0]).toMatchObject({ fallback: true, model: { name: 'backup' } });
   });
 
+  it('falls back to a model named apart from the primary even when both share one LanguageModel', async () => {
+    // `@nestjs/ai` 1.0 tells the models of a chain apart by name: `backup` has its own settings
+    // and policy, so it is tried although its `LanguageModel` is the primary's.
+    const shared = new FakeModel([providerError(401), 'From the backup.']);
+    const usage: AiUsageEvent[] = [];
+    const server = await boot({
+      models: {
+        default: { model: shared, fallback: 'backup' },
+        backup: { model: shared, temperature: 0 },
+      },
+      defaults: FAST,
+      onUsage: (event) => {
+        usage.push(event);
+      },
+    });
+
+    const res = await request(server).post('/agent/chat').send({ message: 'hi' });
+
+    expect(textOf(res)).toContain('From the backup.');
+    expect(shared.calls).toHaveLength(2);
+    expect(usage[0]).toMatchObject({ fallback: true, model: { name: 'backup' } });
+  });
+
+  it("takes `null` for an unset setting, as @nestjs/ai does: the model's `retry: null` keeps `defaults.retry`", async () => {
+    const model = new FakeModel([providerError(503), 'Not retried.']);
+    const server = await boot({
+      models: { default: { model, retry: null as never } },
+      defaults: { retry: { attempts: 1 } },
+    });
+
+    const res = await request(server).post('/agent/chat').send({ message: 'hi' });
+
+    expect(model.calls).toHaveLength(1);
+    expect(textOf(res)).not.toContain('Not retried.');
+  });
+
   it('never retries once text has reached the reader', async () => {
     const model = new FakeModel([
       { text: 'Partial answer', streamError: providerError(503) },

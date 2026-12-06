@@ -249,8 +249,10 @@ export function nestAiModelProvider(config: NestAiModelProviderOptions): NestAiM
 
     async runTurn(args: ModelTurnArgs): Promise<ModelTurnResult> {
       const primary = resolve(args.model ?? defaultName);
+      // A model is tried once per chain, told apart by its name as `@nestjs/ai` 1.0 does: two
+      // names over one `LanguageModel` (other settings, another policy) are two models.
       const chain = [primary, ...primary.fallback.map(resolve)].filter(
-        (model, index, all) => all.findIndex((other) => other.model === model.model) === index,
+        (model, index, all) => all.findIndex((other) => other.name === model.name) === index,
       );
       const failures: unknown[] = [];
 
@@ -391,17 +393,7 @@ function modelPolicy(
   const wrapped: ResiliencePolicy[] = [];
   if (retry !== false) {
     const own = retry ?? {};
-    const custom = typeof own.backoff === 'function' ? own.backoff : undefined;
-    const shape = typeof own.backoff === 'object' ? own.backoff : {};
-    const maxDelay = toMs(shape.maxDelay ?? DEFAULT_BACKOFF.maxDelay);
-    const delay = toMs(shape.delay ?? DEFAULT_BACKOFF.delay);
-    const factor = Math.max(1, shape.factor ?? DEFAULT_BACKOFF.factor);
-    const exponential = (attempt: number): number => {
-      const computed = Math.min(maxDelay, delay * factor ** (attempt - 1));
-      if (shape.jitter === 'none') return computed;
-      if (shape.jitter === 'equal') return computed / 2 + Math.random() * (computed / 2);
-      return Math.random() * computed;
-    };
+    const { maxDelay, backoff } = retryBackoff(own.backoff);
     const retryIf = own.retryIf ?? isRetryable;
     wrapped.push(
       new RetryPolicy({
@@ -411,7 +403,7 @@ function modelPolicy(
         // A provider asking for a longer wait than the backoff allows moves on to the fallback.
         retryIf: (error, attempt) =>
           (retryAfter(error) ?? 0) <= maxDelay && retryIf(error, attempt),
-        backoff: custom ?? ((attempt, error) => retryAfter(error) ?? exponential(attempt)),
+        backoff,
       }),
     );
   }
@@ -424,6 +416,39 @@ function modelPolicy(
     );
   }
   return wrapped.length > 0 ? Policy.wrap(...wrapped) : undefined;
+}
+
+/**
+ * `@nestjs/ai`'s wait before a retry: the provider's `retry-after` when it sends one, else the
+ * configured backoff — a function of the application's, or the exponential one. The exponential
+ * backoff's jitter defaults to `'none'` when it does not grow (`factor` 1) and to `'full'` otherwise.
+ * `maxDelay` is the longest `retry-after` that is waited for rather than handed to the fallback.
+ *
+ * @internal exported for its spec.
+ */
+export function retryBackoff(backoff: RetryOptions['backoff']): {
+  maxDelay: number;
+  backoff: (attempt: number, error: unknown) => Duration;
+} {
+  const shape = typeof backoff === 'object' ? backoff : {};
+  const maxDelay = toMs(shape.maxDelay ?? DEFAULT_BACKOFF.maxDelay);
+  const delay = toMs(shape.delay ?? DEFAULT_BACKOFF.delay);
+  const factor = Math.max(1, shape.factor ?? DEFAULT_BACKOFF.factor);
+  const jitter = shape.jitter ?? (factor === 1 ? 'none' : 'full');
+  const exponential = (attempt: number): number => {
+    const computed = Math.min(maxDelay, delay * factor ** (attempt - 1));
+    if (jitter === 'none') return computed;
+    if (jitter === 'equal') return computed / 2 + Math.random() * (computed / 2);
+    return Math.random() * computed;
+  };
+  const configured =
+    typeof backoff === 'function'
+      ? (attempt: number, error: unknown): Duration => backoff(attempt, error)
+      : (attempt: number): Duration => exponential(attempt);
+  return {
+    maxDelay,
+    backoff: (attempt, error) => retryAfter(error) ?? configured(attempt, error),
+  };
 }
 
 /** Retried by default: what the provider marks retryable (429, 5xx, network), and timeouts. */
@@ -448,8 +473,12 @@ function unwrap(error: unknown): unknown {
   return RetryError.isInstance(error) ? (error.lastError ?? error) : error;
 }
 
-/** The provider's `retry-after-ms` or `retry-after`, in milliseconds. */
-function retryAfter(error: unknown): number | undefined {
+/**
+ * The provider's `retry-after-ms` or `retry-after`, in milliseconds.
+ *
+ * @internal exported for its spec.
+ */
+export function retryAfter(error: unknown): number | undefined {
   if (!APICallError.isInstance(error) || error.responseHeaders === undefined) return undefined;
   const headers = Object.fromEntries(
     Object.entries(error.responseHeaders).map(([name, value]) => [name.toLowerCase(), value]),
@@ -460,8 +489,27 @@ function retryAfter(error: unknown): number | undefined {
   if (value === undefined) return undefined;
   const seconds = Number.parseFloat(value);
   if (Number.isFinite(seconds) && seconds >= 0) return seconds * 1_000;
-  const date = Date.parse(value);
+  const date = httpDate(value);
   return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
+}
+
+const ASCTIME = /^[a-z]{3} [a-z]{3} [ \d]\d \d{2}:\d{2}:\d{2} \d{4}$/i;
+const RFC850 = /^[a-z]+, (\d{2})-([a-z]{3})-(\d{2}) (\d{2}:\d{2}:\d{2}) GMT$/i;
+
+/**
+ * An HTTP-date in any of its three forms, all GMT (RFC 9110, section 5.6.7), as `@nestjs/ai` reads
+ * it: `Date.parse()` alone reads an asctime date in the local time zone, and a two-digit RFC 850
+ * year as 1950-2049 rather than as the year at most 50 years ahead.
+ */
+function httpDate(value: string): number {
+  if (ASCTIME.test(value)) return Date.parse(`${value} GMT`);
+  const rfc850 = RFC850.exec(value);
+  if (rfc850 === null) return Date.parse(value);
+  const [, day, month, shortYear, time] = rfc850;
+  const thisYear = new Date().getUTCFullYear();
+  let year = thisYear - (thisYear % 100) + Number(shortYear);
+  if (year > thisYear + 50) year -= 100;
+  return Date.parse(`${day} ${month} ${year} ${time} GMT`);
 }
 
 const UNITS: Record<string, number> = {
