@@ -1137,9 +1137,13 @@ export class OpenCodeTurns implements OnApplicationShutdown {
       done = true;
       return milestone;
     });
+    // Only while this process still follows the turn. One let go (released on shutdown, taken over,
+    // cancelled) never ends here: its step stays pending, and whoever takes the run over resumes the
+    // session and reads its answer back.
+    const waiting = () => !done && !turn.finished && this.live.get(runId) === live;
     const timeoutMs = this.settings.turnTimeoutMs ?? DEFAULT_TURN_TIMEOUT_MS;
     const timer = setTimeout(() => {
-      if (!done) turn.fail('Timed out waiting for OpenCode.');
+      if (waiting()) turn.fail('Timed out waiting for OpenCode.');
     }, timeoutMs);
     timer.unref?.();
     if (client.session.wait !== undefined) {
@@ -1147,16 +1151,13 @@ export class OpenCodeTurns implements OnApplicationShutdown {
         .wait({ sessionID: handle.sessionId })
         .then(() => new Promise((resolve) => setTimeout(resolve, 2_000)))
         .then(async () => {
-          if (done || turn.finished) return;
+          if (!waiting()) return;
           await turn.catchUp().catch(() => undefined);
           // Let a milestone the catch-up reached settle this observation first.
           await new Promise((resolve) => setImmediate(resolve));
-          // Idle with nothing open: the execution ended while its last events were lost.
-          if (!done && !turn.finished)
-            turn.handle({
-              type: 'session.execution.succeeded',
-              data: { sessionID: handle.sessionId },
-            });
+          // Idle with nothing open: the execution ended while its last events were lost. What the
+          // session said is read back from its messages.
+          if (waiting()) turn.endMissed();
         })
         .catch(() => undefined);
     }

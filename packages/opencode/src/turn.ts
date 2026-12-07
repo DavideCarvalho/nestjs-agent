@@ -397,6 +397,15 @@ export class OpenCodeTurn {
   }
 
   /**
+   * The session went idle without this turn hearing its execution end (its event stream dropped):
+   * end it as that execution did, reading back from the session's messages what was not heard. A
+   * session that left nothing for the turn fails it ({@link LOST_ANSWER_ERROR}).
+   */
+  endMissed(): void {
+    this.enqueue(() => this.end({ status: 'succeeded' }, true));
+  }
+
+  /**
    * A component a tool pushed (`ctx.emitUi`, through the MCP surface): streamed as a `ui` frame and
    * persisted on the message being written, in the order it arrived. Pushing the same id again
    * replaces it.
@@ -1205,9 +1214,9 @@ export class OpenCodeTurn {
   }
 
   /**
-   * A turn rebuilt after a restart heard only what the session said once it re-attached: what it
-   * said in between — read back from the session's messages since the prompt, less what an earlier
-   * process already took ({@link TurnProgress}) and what this one heard — is taken now, as its
+   * A turn rebuilt after a restart, or one whose event stream dropped, heard only part of what the
+   * session said: the rest — read back from the session's messages since the prompt, less what an
+   * earlier process already took ({@link TurnProgress}) and what this one heard — is taken now, as its
    * events would have been: text, reasoning, tool calls and results, each step's usage. A session
    * that left nothing for the turn fails it ({@link LOST_ANSWER_ERROR}) rather than reading as an
    * empty answer.
@@ -1220,20 +1229,23 @@ export class OpenCodeTurn {
       return undefined;
     });
     const before = this.a.progress;
-    const text: Array<{ text: string; continues: boolean }> = [];
+    // A rebuilt turn heard the end of each message (from when it re-attached); one that followed the
+    // session from the start, until its stream dropped, heard the beginning.
+    const heardTail = this.a.resumed === true;
+    const lacking = (parts: OpenCodeMessagePart[], type: 'text' | 'reasoning', id: string) => {
+      const head = (type === 'text' ? before?.text : before?.reasoning)?.[id] ?? 0;
+      const heard = (type === 'text' ? this.took.text : this.took.reasoning).get(id) ?? 0;
+      return heardTail ? missed(parts, type, head, heard) : missed(parts, type, head + heard, 0);
+    };
+    const text: Piece[] = [];
     let reasoning = '';
     let lastError: string | undefined;
     for (const message of messages ?? []) {
       if (message.type !== 'assistant') continue;
       const id = message.id;
       const parts = message.content ?? [];
-      text.push(...missed(parts, 'text', before?.text[id] ?? 0, this.took.text.get(id) ?? 0));
-      reasoning += missed(
-        parts,
-        'reasoning',
-        before?.reasoning[id] ?? 0,
-        this.took.reasoning.get(id) ?? 0,
-      )
+      text.push(...lacking(parts, 'text', id));
+      reasoning += lacking(parts, 'reasoning', id)
         .map((piece) => piece.text)
         .join('');
       for (const part of parts) if (part.type === 'tool') await this.missedTool(part);
@@ -1251,16 +1263,24 @@ export class OpenCodeTurn {
       .map((piece) => piece.text)
       .join('\n\n')
       .trimStart();
-    if (recovered.trim()) {
+    if (recovered.trim() && heardTail) {
       await this.step();
       const joint = this.segment.text && !text.at(-1)?.continues ? '\n\n' : '';
       this.segment.text = `${recovered}${joint}${this.segment.text}`;
       this.sawText = true;
       await this.write({ kind: 'text', text: recovered });
+    } else if (recovered.trim()) {
+      await this.step();
+      const joint = this.segment.text && !text[0]?.resumes ? '\n\n' : '';
+      this.segment.text = `${this.segment.text}${joint}${recovered}`;
+      this.sawText = true;
+      await this.write({ kind: 'text', text: `${joint}${recovered}` });
     }
     if (reasoning) {
       await this.step();
-      this.segment.reasoning = `${reasoning}${this.segment.reasoning}`;
+      this.segment.reasoning = heardTail
+        ? `${reasoning}${this.segment.reasoning}`
+        : `${this.segment.reasoning}${reasoning}`;
       await this.write({ kind: 'reasoning', text: reasoning });
     }
     if (outcome.status !== 'succeeded') return outcome;
@@ -1269,6 +1289,12 @@ export class OpenCodeTurn {
     if (idle?.outcome === 'failed')
       return { status: 'failed', error: lastError ?? this.stepError ?? 'the execution failed' };
     if (idle?.outcome === 'interrupted') return { status: 'interrupted' };
+    if (this.saidNothing()) return { status: 'failed', error: LOST_ANSWER_ERROR };
+    return outcome;
+  }
+
+  /** Nothing of the turn, this process's or an earlier one's: no text, call, step or message. */
+  private saidNothing(): boolean {
     const s = this.segment;
     const said = s.text || s.reasoning || s.calls.length > 0 || s.ui.length > 0;
     const progress = this.progress();
@@ -1276,9 +1302,7 @@ export class OpenCodeTurn {
       Object.keys(progress.text).length > 0 ||
       progress.called.length > 0 ||
       progress.steps.length > 0;
-    if (!said && !this.wroteMessage && !tookAny)
-      return { status: 'failed', error: LOST_ANSWER_ERROR };
-    return outcome;
+    return !said && !this.wroteMessage && !tookAny;
   }
 
   /** A tool part of a message the turn did not hear: its call, its result, whichever it lacks. */
@@ -1315,16 +1339,19 @@ export class OpenCodeTurn {
     );
   }
 
-  private async end(ended: TurnOutcome): Promise<void> {
+  /** `missed`: the turn did not hear how the execution ended, so it may lack what led there. */
+  private async end(ended: TurnOutcome, missed = false): Promise<void> {
     if (this.ended) return;
     this.ended = true;
     const outcome =
-      this.a.resumed === true
-        ? await this.recover(ended).catch((error: unknown) => {
+      this.a.resumed === true || missed
+        ? await this.recover(ended).catch((error: unknown): TurnOutcome => {
             this.a.logger.warn(
               `run ${this.a.runId}: ${errorText(error, 'could not recover the turn')}`,
             );
-            return ended;
+            return ended.status === 'succeeded' && this.saidNothing()
+              ? { status: 'failed', error: LOST_ANSWER_ERROR }
+              : ended;
           })
         : ended;
     await this.unreported().catch((error: unknown) =>
@@ -1349,27 +1376,41 @@ export class OpenCodeTurn {
 }
 
 /**
- * The `type` parts' characters a turn lacks: those after the `head` an earlier process took and
- * before the `tail` this one heard, one piece per part. `continues`: the piece stops inside its part
- * (the heard tail goes on with it).
+ * A piece of a part the turn lacks. `continues`: it stops inside its part (the heard tail goes on
+ * with it). `resumes`: it starts inside its part (it goes on with the heard head).
+ */
+interface Piece {
+  text: string;
+  continues: boolean;
+  resumes: boolean;
+}
+
+/**
+ * The `type` parts' characters a turn lacks: those after the `head` already taken and before the
+ * `tail` this turn heard, one piece per part.
  */
 function missed(
   parts: OpenCodeMessagePart[],
   type: 'text' | 'reasoning',
   head: number,
   tail: number,
-): Array<{ text: string; continues: boolean }> {
+): Piece[] {
   const texts = parts.flatMap((p) =>
     p.type === type && typeof p.text === 'string' ? [p.text] : [],
   );
   const total = texts.reduce((n, t) => n + t.length, 0);
   const end = total - tail;
-  const out: Array<{ text: string; continues: boolean }> = [];
+  const out: Piece[] = [];
   let at = 0;
   for (const t of texts) {
     const from = Math.max(head, at);
     const to = Math.min(end, at + t.length);
-    if (to > from) out.push({ text: t.slice(from - at, to - at), continues: to < at + t.length });
+    if (to > from)
+      out.push({
+        text: t.slice(from - at, to - at),
+        continues: to < at + t.length,
+        resumes: from > at,
+      });
     at += t.length;
   }
   return out;
