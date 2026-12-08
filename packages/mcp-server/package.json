@@ -61,7 +61,7 @@
     "@dudousxd/nestjs-agent-core": "workspace:*",
     "@dudousxd/nestjs-agent-dashboard": "workspace:*",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
-    "@dudousxd/nestjs-diagnostics": ">=0.7.0 <1.0.0",
+    "@dudousxd/nestjs-diagnostics": "0.8.0",
     "@modelcontextprotocol/client": "2.4.0",
     "@nestjs/authorization": "1.0.0",
     "@nestjs/common": "12.0.4",
