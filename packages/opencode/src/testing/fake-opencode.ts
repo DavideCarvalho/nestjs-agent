@@ -65,6 +65,8 @@ export class FakeOpenCode implements OpenCodeClient {
    * request's round trip). Events emitted before then are not delivered to it — as with OpenCode.
    */
   connectDelayMs = 0;
+  /** How many `session.wait` calls fail before one waits (a client timeout, a dropped proxy). */
+  waitFailures = 0;
   /** What each session spent so far, as `session.get` reports it (set by a test). */
   readonly usage = new Map<string, { cost: number; tokens: OpenCodeTokens }>();
 
@@ -309,6 +311,10 @@ export class FakeOpenCode implements OpenCodeClient {
     },
     wait: async (args: { sessionID: string }) => {
       this.record('session.wait', args);
+      if (this.waitFailures > 0) {
+        this.waitFailures -= 1;
+        throw new Error('Headers Timeout Error');
+      }
       if (!this.idle) await new Promise<void>((resolve) => this.idleWaiters.push(resolve));
       return {};
     },

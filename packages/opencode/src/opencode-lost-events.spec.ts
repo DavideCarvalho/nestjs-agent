@@ -106,6 +106,37 @@ describe('a turn whose event stream dropped', () => {
   });
 });
 
+describe('a turn whose wait for idle failed', () => {
+  let h: Harness | undefined;
+  afterEach(async () => {
+    await h?.app.close();
+    h = undefined;
+  });
+
+  it('asks again, and still reads back the answer it did not hear', async () => {
+    h = await boot((box) => async (t) => {
+      t.emit('session.step.started', { model });
+      // Give the first waits time to fail before the session goes idle.
+      await pause(600);
+      t.unheard('session.text.delta', { delta: 'Done.' });
+      t.unheard('session.step.ended', { tokens: tokens(10, 2) });
+      t.unheard('session.execution.succeeded');
+      box.h?.fake.goIdle();
+    });
+    h.fake.waitFailures = 2;
+    const { turns, input, runId, handle, threadId } = await prompted(h, 'hello?');
+
+    const milestone = await turns.observe(runId, input, handle, emptyUsage());
+
+    expect(milestone).toMatchObject({ kind: 'finished', outcome: { status: 'succeeded' } });
+    expect(h.fake.callsOf('session.wait').length).toBe(3);
+    if (milestone.kind !== 'finished') throw new Error('not finished');
+    await turns.settle(runId, input, milestone.outcome, 0, milestone.usage);
+    const answer = (await h.store.getThread(threadId))?.messages.at(-1);
+    expect(answer).toMatchObject({ role: 'assistant', content: 'Done.' });
+  });
+});
+
 describe('a turn released on shutdown', () => {
   let h: Harness | undefined;
   afterEach(async () => {
