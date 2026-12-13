@@ -291,6 +291,9 @@ interface Grant {
 }
 
 const DEFAULT_TURN_TIMEOUT_MS = 30 * 60_000;
+/** The first pause before `session.wait` is asked again after it failed; it doubles up to the max. */
+const WAIT_RETRY_FIRST_MS = 250;
+const WAIT_RETRY_MAX_MS = 15_000;
 const DEFAULT_TOOLS_TTL_MS = 7 * 24 * 60 * 60_000;
 const DEFAULT_HOOK_TIMEOUT_MS = 5_000;
 /** The waits between a parked turn's rereads of its ask after its execution ended. */
@@ -1147,8 +1150,7 @@ export class OpenCodeTurns implements OnApplicationShutdown {
     }, timeoutMs);
     timer.unref?.();
     if (client.session.wait !== undefined) {
-      void client.session
-        .wait({ sessionID: handle.sessionId })
+      void this.untilIdle(client, handle.sessionId, waiting)
         .then(() => new Promise((resolve) => setTimeout(resolve, 2_000)))
         .then(async () => {
           if (!waiting()) return;
@@ -1165,6 +1167,30 @@ export class OpenCodeTurns implements OnApplicationShutdown {
       return await this.reached(runId, input, handle, await next);
     } finally {
       clearTimeout(timer);
+    }
+  }
+
+  /**
+   * Resolves once the session is idle, asking again while `waiting` holds when a wait fails: the
+   * request stays open for the whole execution, so a client timeout, a proxy that drops a long
+   * request or a server restart ends it early, and the safety net it arms must not go with it.
+   */
+  private async untilIdle(
+    client: OpenCodeClient,
+    sessionId: string,
+    waiting: () => boolean,
+  ): Promise<void> {
+    const wait = client.session.wait;
+    if (wait === undefined) return;
+    let delayMs = WAIT_RETRY_FIRST_MS;
+    while (waiting()) {
+      try {
+        await wait.call(client.session, { sessionID: sessionId });
+        return;
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        delayMs = Math.min(delayMs * 2, WAIT_RETRY_MAX_MS);
+      }
     }
   }
 
