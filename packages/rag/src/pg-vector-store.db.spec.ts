@@ -322,12 +322,20 @@ describe('PgVectorStore constructed from a Drizzle database (real pgvector)', ()
       })),
     );
 
+    // pgvector 1.0 turns the iterative scan on by default, so ef_search is the setting to watch.
+    const efSearch = async () =>
+      (
+        (await pool.query(`SELECT current_setting('hnsw.ef_search', true) AS v`)).rows as {
+          v: string | null;
+        }[]
+      )[0]?.v;
+    const before = await efSearch();
+    expect(before).not.toBe('64');
+
     const hits = await drizzleStore.search([1, 0, 0], { topK: 3, filter: { tenant: 'rare' } });
     expect(hits.map((hit) => hit.id)).toEqual(['d0', 'd20', 'd40']);
     // The SET LOCAL stayed inside the search's transaction.
-    const [setting] = (await pool.query(`SELECT current_setting('hnsw.iterative_scan', true) AS v`))
-      .rows as { v: string | null }[];
-    expect(setting?.v ?? 'off').not.toBe('strict_order');
+    expect(await efSearch()).toBe(before);
   });
 });
 
