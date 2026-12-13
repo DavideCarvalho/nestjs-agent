@@ -364,6 +364,13 @@ export interface AgentModuleOptions {
   /** Route prefix the controllers mount under. Defaults to `'agent'` (→ `/agent/chat`, …). */
   path?: string;
   /**
+   * How often, in ms, a chat stream that has nothing to send writes an SSE comment (`: keepalive`),
+   * so a proxy or load balancer that closes idle connections (an AWS ALB's default is 60 s) does
+   * not cut a stream while a long tool call runs. Default 15000; 0 turns it off. Clients ignore
+   * comments, and the frames' sequence numbers do not count them.
+   */
+  streamKeepAliveMs?: number;
+  /**
    * Run each turn as a durable workflow instead of in-process: each model call and each tool call
    * is a journaled step, a turn parked on a person survives restarts, and a crashed turn resumes
    * where it was. See {@link AgentDurableOptions} for the two engines; `true` is

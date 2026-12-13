@@ -1,5 +1,6 @@
 import {
   AGENT_ACTOR_RESOLVER,
+  AGENT_OPTIONS,
   type ActorResolver,
   AgentStreamError,
   type AttachmentRef,
@@ -21,6 +22,7 @@ import {
   Res,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import type { AgentModuleOptions } from '../agent.options.js';
 import { AgentService, type ChatSendMode } from '../agent.service.js';
 import { MAX_ATTACHMENTS_PER_MESSAGE } from '../attachment-limits.js';
 import { readerGone } from './reader-gone.js';
@@ -112,6 +114,7 @@ export class ChatController {
   constructor(
     private readonly agent: AgentService,
     @Inject(AGENT_ACTOR_RESOLVER) private readonly actorResolver: ActorResolver,
+    @Inject(AGENT_OPTIONS) private readonly options: AgentModuleOptions,
   ) {}
 
   /**
@@ -223,6 +226,14 @@ export class ChatController {
       res.setHeader('X-Agent-Thread-Id', threadId);
     }
     res.write(`event: meta\ndata: ${JSON.stringify({ runId, threadId })}\n\n`);
+    const keepAliveMs = this.options.streamKeepAliveMs ?? DEFAULT_STREAM_KEEPALIVE_MS;
+    let keepAlive: ReturnType<typeof setInterval> | undefined;
+    if (keepAliveMs > 0) {
+      keepAlive = setInterval(() => {
+        if (!res.writableEnded) res.write(': keepalive\n\n');
+      }, keepAliveMs);
+      keepAlive.unref?.();
+    }
     // The sink now carries NDJSON `AgentStreamEvent`s (one `{...}\n` per write). Forward each line
     // as an SSE `data:` frame verbatim — the client transport maps them to the AI SDK UI-message
     // chunk protocol. Buffer across chunk boundaries in case a transport batches multiple writes.
@@ -269,10 +280,15 @@ export class ChatController {
           ? { code: error.code, message: error.message }
           : streamFailure(error);
       res.write(`event: error\ndata: ${JSON.stringify(payload)}\n\n`);
+    } finally {
+      clearInterval(keepAlive);
     }
     res.end();
   }
 }
+
+/** How often a silent chat stream writes an SSE comment, unless `streamKeepAliveMs` says otherwise. */
+const DEFAULT_STREAM_KEEPALIVE_MS = 15_000;
 
 /** A non-negative integer sequence cursor, or `undefined` for anything else (absent, malformed). */
 function parseCursor(raw: unknown): number | undefined {
