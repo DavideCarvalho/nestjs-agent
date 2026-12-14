@@ -944,8 +944,8 @@ importers:
         specifier: 1.0.3
         version: 1.0.3(react@19.3.0)
       '@streamdown/mermaid':
-        specifier: 1.0.4
-        version: 1.0.4(react@19.3.0)
+        specifier: 1.0.5
+        version: 1.0.5(react@19.3.0)
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -3422,8 +3422,8 @@ packages:
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
-  '@streamdown/mermaid@1.0.4':
-    resolution: {integrity: sha512-27Ggo/h/onTDal4hhspNpNVQHdCcbykd31not+7YcFur7ImdY8y56N2GZzj1OdnRzG9eu6SUqRwFd3BKsMu25Q==}
+  '@streamdown/mermaid@1.0.5':
+    resolution: {integrity: sha512-RmIIgtyyDhyk+kox1XKIhI/jl4TGVbi59a6z/HNfjjzI3kBkyXrQFmblmTS01V/GXKSeXMNIj0Oi5/Qztp5Szw==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
@@ -9925,7 +9925,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@streamdown/mermaid@1.0.4(react@19.3.0)':
+  '@streamdown/mermaid@1.0.5(react@19.3.0)':
     dependencies:
       mermaid: 11.17.2
       react: 19.3.0
