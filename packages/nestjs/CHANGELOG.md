@@ -1,5 +1,11 @@
 # @dudousxd/nestjs-agent
 
+## 4.2.0
+
+### Minor Changes
+
+- [#467](https://github.com/DavideCarvalho/nestjs-agent/pull/467) [`9b2fb40`](https://github.com/DavideCarvalho/nestjs-agent/commit/9b2fb4003ec1a575d1283950c0a436d232befc52) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - The AG-UI adapter's stream writes an SSE comment (`: keepalive`) every `streamKeepAliveMs` while a run is silent, as the native chat stream does, so a load balancer that closes idle connections (an AWS ALB's default is 60 s) does not cut it during a long tool call. The A2UI adapter's JSON Lines stream writes none, since JSON Lines has no comment.
+
 ## 4.1.0
 
 ### Minor Changes
