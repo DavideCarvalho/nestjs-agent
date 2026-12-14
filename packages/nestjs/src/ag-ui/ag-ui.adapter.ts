@@ -51,6 +51,7 @@ import type { AgentModuleOptions } from '../agent.options.js';
 import { AgentService, NO_USER_MESSAGE_CODE } from '../agent.service.js';
 import { attachmentLimits } from '../attachment-limits.js';
 import { readerGone } from '../controller/reader-gone.js';
+import { startStreamKeepAlive } from '../controller/stream-keep-alive.js';
 import { answers as boundedAnswers, rejectReason } from '../controller/tool-call.controller.js';
 import { GENUI_CATALOG } from '../genui/agent-genui.module.js';
 import type { AgentProtocolAdapter } from '../protocol-adapter.js';
@@ -423,7 +424,8 @@ export class AgUiRunHandler {
   /**
    * Pipe a run to the client as AG-UI 1.0 over SSE: one event per `data:` line, from `RUN_STARTED`
    * to the run's terminal event. It ends when the run stops to ask — the library run stays parked,
-   * and the request that answers re-attaches to it.
+   * and the request that answers re-attaches to it. While the run is silent (a long tool call) it
+   * writes an SSE comment every `streamKeepAliveMs`, as the native stream does.
    */
   private async pipe(res: Response, runId: string, options: AgUiStreamOptions): Promise<void> {
     res.status(200);
@@ -434,6 +436,7 @@ export class AgUiRunHandler {
     res.setHeader('X-Agent-Run-Id', runId);
     res.flushHeaders();
     let terminal = false;
+    const stopKeepAlive = startStreamKeepAlive(res, this.options.streamKeepAliveMs);
     // Every event goes out with the run's own sequence number as its SSE `id:`, so a consumer can
     // follow the rest of the run on `chat/:runId/stream?after=<id>` once this AG-UI run ends.
     const cursor = { seq: 0 };
@@ -455,6 +458,8 @@ export class AgUiRunHandler {
           }),
         );
       }
+    } finally {
+      stopKeepAlive();
     }
     res.end();
   }
