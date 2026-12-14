@@ -367,7 +367,9 @@ export interface AgentModuleOptions {
    * How often, in ms, a chat stream that has nothing to send writes an SSE comment (`: keepalive`),
    * so a proxy or load balancer that closes idle connections (an AWS ALB's default is 60 s) does
    * not cut a stream while a long tool call runs. Default 15000; 0 turns it off. Clients ignore
-   * comments, and the frames' sequence numbers do not count them.
+   * comments, and the frames' sequence numbers do not count them. The AG-UI adapter's stream writes
+   * them too; the A2UI adapter's JSON Lines stream does not, since JSON Lines has no comment and a
+   * blank line is not a message.
    */
   streamKeepAliveMs?: number;
   /**
