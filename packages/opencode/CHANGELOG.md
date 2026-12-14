@@ -1,5 +1,11 @@
 # @dudousxd/nestjs-agent-opencode
 
+## 2.1.2
+
+### Patch Changes
+
+- [#462](https://github.com/DavideCarvalho/nestjs-agent/pull/462) [`ddaa571`](https://github.com/DavideCarvalho/nestjs-agent/commit/ddaa571bcb85f887500fd96f195cadc542c804d2) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - A turn whose `session.wait` failed (a client timeout, a proxy that drops a long request, a server restart) asks again while it still waits, so the safety net for a missed end of execution stays armed and the turn no longer waits out `turnTimeoutMs` with its answer already in the session.
+
 ## 2.1.1
 
 ### Patch Changes

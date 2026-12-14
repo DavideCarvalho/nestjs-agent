@@ -1,5 +1,12 @@
 # agent-demo
 
+## 0.0.118
+
+### Patch Changes
+
+- Updated dependencies [[`23e199f`](https://github.com/DavideCarvalho/nestjs-agent/commit/23e199f13fb85d6bc267891f90a8315de07c6d74)]:
+  - @dudousxd/nestjs-agent@4.1.0
+
 ## 0.0.117
 
 ### Patch Changes

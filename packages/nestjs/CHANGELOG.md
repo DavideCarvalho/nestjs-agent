@@ -1,5 +1,11 @@
 # @dudousxd/nestjs-agent
 
+## 4.1.0
+
+### Minor Changes
+
+- [#463](https://github.com/DavideCarvalho/nestjs-agent/pull/463) [`23e199f`](https://github.com/DavideCarvalho/nestjs-agent/commit/23e199f13fb85d6bc267891f90a8315de07c6d74) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - The chat stream writes an SSE comment (`: keepalive`) every 15 seconds while it has nothing to send, so a proxy or load balancer that closes idle connections (an AWS ALB closes them after 60 seconds by default) no longer cuts a stream while a long tool call runs. `streamKeepAliveMs` sets the interval; 0 turns it off.
+
 ## 4.0.2
 
 ### Patch Changes
