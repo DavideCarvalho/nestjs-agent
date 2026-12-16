@@ -212,7 +212,7 @@ jobs:
         if: steps.version.outputs.superseded != 'true'
         uses: changesets/action@v2.2.0
         with:
-          publish: pnpm release
+          publish-script: pnpm release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # No npm token at all: every @dudousxd/nestjs-agent* package has this workflow
