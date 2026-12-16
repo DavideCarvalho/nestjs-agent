@@ -52,7 +52,7 @@
     "@nestjs/common": "^10.0.0 || ^11.0.0 || ^12.0.0"
   },
   "devDependencies": {
-    "@dudousxd/nestjs-agent-core": "^0.66.0",
+    "@dudousxd/nestjs-agent-core": "workspace:*",
     "@dudousxd/nestjs-agent-rag": "workspace:*",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
     "@mikro-orm/core": "^7.2.14",

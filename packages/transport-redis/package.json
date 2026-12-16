@@ -48,7 +48,7 @@
     "@dudousxd/nestjs-agent-core": ">=0.57.0 <2.0.0"
   },
   "devDependencies": {
-    "@dudousxd/nestjs-agent-core": "^0.66.0",
+    "@dudousxd/nestjs-agent-core": "workspace:*",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
     "@testcontainers/redis": "12.2.3",
     "ioredis": "6.2.0",

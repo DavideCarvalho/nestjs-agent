@@ -50,7 +50,7 @@
     "@dudousxd/nestjs-diagnostics": "^0.13.0 || ^1.0.0"
   },
   "devDependencies": {
-    "@dudousxd/nestjs-agent-core": "^0.66.0",
+    "@dudousxd/nestjs-agent-core": "workspace:*",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
     "tsup": "9.0.0",
     "typescript": "7.0.2",

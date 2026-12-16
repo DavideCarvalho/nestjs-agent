@@ -70,7 +70,7 @@
   },
   "devDependencies": {
     "@base-ui/react": "1.9.0",
-    "@dudousxd/nestjs-agent-core": "^0.66.0",
+    "@dudousxd/nestjs-agent-core": "workspace:*",
     "@dudousxd/nestjs-agent-transport-redis": "workspace:*",
     "@fontsource/jetbrains-mono": "5.3.1",
     "@fontsource/sora": "5.3.1",

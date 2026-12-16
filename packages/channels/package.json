@@ -58,8 +58,8 @@
     }
   },
   "devDependencies": {
-    "@dudousxd/nestjs-agent": "^4.2.0",
-    "@dudousxd/nestjs-agent-core": "^0.66.0",
+    "@dudousxd/nestjs-agent": "workspace:*",
+    "@dudousxd/nestjs-agent-core": "workspace:*",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
     "@dudousxd/nestjs-durable-core": "^0.108.0",
     "@nestjs/common": "^12.7.0",

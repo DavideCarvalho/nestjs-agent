@@ -63,7 +63,7 @@
     "@standard-schema/spec": "1.1.0"
   },
   "devDependencies": {
-    "@dudousxd/nestjs-agent-core": "^0.66.0",
+    "@dudousxd/nestjs-agent-core": "workspace:*",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
     "@nestjs/common": "^12.7.0",
     "@nestjs/core": "12.7.1",
