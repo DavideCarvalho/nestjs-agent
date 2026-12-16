@@ -30,7 +30,7 @@
     "release": "pnpm --filter './packages/*' build && pnpm check:exports && pnpm check:package && pnpm check:dist && changeset publish"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
+    "@arethetypeswrong/cli": "0.18.6",
     "@biomejs/biome": "1.9.4",
     "@changesets/changelog-github": "0.7.0",
     "@changesets/cli": "2.31.1",
