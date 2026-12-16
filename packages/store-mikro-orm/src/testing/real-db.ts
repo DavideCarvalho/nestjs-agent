@@ -79,7 +79,10 @@ export async function createScratchDatabase(
     };
   }
   const run = async (statement: string) => {
-    const connection = await mysql.createConnection(admin);
+    const connection = await mysql.createConnection({
+      uri: admin,
+      allowPublicKeyRetrieval: true,
+    });
     try {
       await connection.query(statement);
     } finally {
@@ -108,6 +111,7 @@ export async function openOrmAt(
     entities,
     allowGlobalContext: true,
     pool: { min: 0, max: 5 },
+    ...(dialect === 'mysql' ? { driverOptions: { allowPublicKeyRetrieval: true } } : {}),
   } as never)) as unknown as MikroORM;
 }
 
@@ -138,13 +142,22 @@ export async function openAgentOrm(
   const replicas: MikroORM[] = [];
   const connect = async (url: string): Promise<MikroORM> => {
     const init = dialect === 'postgres' ? PgOrm.init.bind(PgOrm) : MySqlOrm.init.bind(MySqlOrm);
+    const config = options.config ?? {};
+    const driverOptions =
+      dialect === 'mysql'
+        ? {
+            allowPublicKeyRetrieval: true,
+            ...((config.driverOptions as Record<string, unknown> | undefined) ?? {}),
+          }
+        : config.driverOptions;
     return (await init({
       driver: dialect === 'postgres' ? PostgreSqlDriver : MySqlDriver,
       clientUrl: url,
       entities,
       allowGlobalContext: true,
       pool: { min: 0, max: 5 },
-      ...options.config,
+      ...config,
+      ...(driverOptions !== undefined ? { driverOptions } : {}),
     } as never)) as unknown as MikroORM;
   };
   if (dialect === 'sqlite') {

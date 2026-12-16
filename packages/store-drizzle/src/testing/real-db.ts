@@ -103,7 +103,10 @@ async function adminRun(dialect: 'postgres' | 'mysql', statement: string): Promi
     }
     return;
   }
-  const connection = await mysql.createConnection(admin);
+  const connection = await mysql.createConnection({
+    uri: admin,
+    allowPublicKeyRetrieval: true,
+  });
   try {
     await connection.query(statement);
   } finally {
@@ -226,6 +229,7 @@ export async function openAgentDb(
       const pool = mysql.createPool({
         uri: url.toString(),
         connectionLimit: 5,
+        allowPublicKeyRetrieval: true,
         ...(options.mysqlFlags !== undefined ? { flags: options.mysqlFlags } : {}),
       });
       closers.unshift(() => pool.end());
