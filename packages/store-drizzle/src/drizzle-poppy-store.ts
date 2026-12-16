@@ -1,4 +1,5 @@
 import {
+  newEventId,
   type PoppyContext,
   type PoppyConversationPatch,
   type PoppyConversationRecord,
@@ -11,7 +12,6 @@ import {
   type PoppyStatus,
   type PoppyStore,
   type StoredPoppyEvent,
-  newEventId,
 } from '@dudousxd/nestjs-agent-core';
 import { and, desc, eq, gt, isNull, lt, lte, or } from 'drizzle-orm';
 import {

@@ -1,12 +1,12 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { transitionActionProposalClaim } from '@dudousxd/nestjs-agent-core';
 import type {
   ActionProposalScope,
   CreateActionProposal,
   ListActionProposals,
 } from '@dudousxd/nestjs-agent-core';
+import { transitionActionProposalClaim } from '@dudousxd/nestjs-agent-core';
 import {
   ACTION_PROPOSAL_STORE_CONTRACT,
   ACTION_PROPOSAL_WORKER_STORE_CONTRACT,

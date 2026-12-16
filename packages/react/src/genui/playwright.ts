@@ -1,5 +1,5 @@
 import type { Browser, LaunchOptions, Page } from 'playwright-core';
-import { type CaptureAdapter, type CaptureOptions, boundedCaptureOptions } from './server.js';
+import { boundedCaptureOptions, type CaptureAdapter, type CaptureOptions } from './server.js';
 
 export interface PlaywrightCaptureOptions {
   /** Caller-owned browser; the adapter closes only its own contexts and pages. */

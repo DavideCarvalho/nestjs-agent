@@ -6,7 +6,7 @@ import { EventEmitterTransport } from '@dudousxd/nestjs-durable-transport-event-
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { afterEach, describe, expect, it } from 'vitest';
-import { type Harness, bootEngine, frames } from '../testing/harness.js';
+import { bootEngine, frames, type Harness } from '../testing/harness.js';
 import { openCodeDurable } from './index.js';
 
 const actor: Actor = { id: 'u1', roles: ['ADMIN'], tenantRef: 't1' };

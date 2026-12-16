@@ -9,7 +9,7 @@
 //
 //   node scripts/check-dist-react.mjs            every packages/*/dist
 //   node scripts/check-dist-react.mjs <dir> ...  these directories
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { BUILTIN_COMPONENTS, Chart, LAYOUT_COMPONENTS } from './builtins.js';
 import { defineCatalog, defineComponent } from './catalog.js';
 import {
-  type GenuiChannels,
   canRenderOnChannel,
   channelButtonAction,
   channelCatalog,
+  type GenuiChannels,
   renderChannelMessages,
   resolveGenuiChannel,
   turnChannel,

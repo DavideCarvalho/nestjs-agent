@@ -9,7 +9,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { afterEach, describe, expect, it } from 'vitest';
 import { InMemoryOpenCodeSessionStore } from '../host.js';
 import { FakeOpenCode, type FakeScript } from '../testing/fake-opencode.js';
-import { type Harness, bootEngine, eventually } from '../testing/harness.js';
+import { bootEngine, eventually, type Harness } from '../testing/harness.js';
 import type { OpenCodeTurnHooks } from '../turn-limits.js';
 import { OpenCodeTurns } from '../turns.js';
 import { openCodeDurable } from './index.js';

@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { z } from 'zod';
 import { defineCatalog } from './genui/catalog.js';
 import { createNegotiatedUiCollector } from './negotiated-tool-ui.js';
+
 it('validates unsupported UI and collects complete text fallback instead of emitting a component', async () => {
   const catalog = defineCatalog([
     {

@@ -6,6 +6,8 @@ import {
   type AgentLoopHooks,
   type AgentStreamEvent,
   DefaultRolesPolicy,
+  decodeStreamEvent,
+  encodeStreamEvent,
   type InputProcessor,
   type ModelMessage,
   type ModelProvider,
@@ -15,12 +17,10 @@ import {
   OutputRejectedError,
   ProcessorFailedError,
   type RecordUsageInput,
+  runAgentLoop,
   type SinkWriter,
   ToolRegistry,
   type ToolResult,
-  decodeStreamEvent,
-  encodeStreamEvent,
-  runAgentLoop,
 } from './index.js';
 
 const RUN_ID = 'run-1';

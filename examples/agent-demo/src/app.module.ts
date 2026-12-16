@@ -6,9 +6,9 @@ import {
   type PromptContext,
   SystemPrompt,
 } from '@dudousxd/nestjs-agent';
+import { AgentDurableModule } from '@dudousxd/nestjs-agent/durable';
 import { AgentDashboardModule } from '@dudousxd/nestjs-agent-dashboard';
 import { InMemoryAgentStore, InMemoryGovernanceQueries } from '@dudousxd/nestjs-agent-testing';
-import { AgentDurableModule } from '@dudousxd/nestjs-agent/durable';
 import { DurableModule } from '@dudousxd/nestjs-durable';
 import { InMemoryStateStore } from '@dudousxd/nestjs-durable-core';
 import { Global, Injectable, Module } from '@nestjs/common';

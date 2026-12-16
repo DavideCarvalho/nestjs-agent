@@ -1,5 +1,5 @@
 import { BigIntType, EntityRepository, EntityRepositoryType, EntitySchema } from '@mikro-orm/core';
-import { LongTextType, identityCollation } from './column-types';
+import { identityCollation, LongTextType } from './column-types';
 
 /**
  * Text channels' short-lived state (`@dudousxd/nestjs-agent-channels`), one row per key: the provider

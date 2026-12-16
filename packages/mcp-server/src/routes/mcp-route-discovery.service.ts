@@ -1,28 +1,28 @@
 import {
   AGENT_TOOL_REGISTRY,
-  type ToolRegistry,
   readCanDeclarations,
+  type ToolRegistry,
 } from '@dudousxd/nestjs-agent-core';
 import { Inject, Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { DiscoveryService, MetadataScanner } from '@nestjs/core';
 import type { AgentMcpServerModuleOptions } from '../agent-mcp-server.options.js';
 import { AGENT_MCP_ROUTE_TOOLS, AGENT_MCP_SERVER_OPTIONS } from '../tokens.js';
 import {
-  McpRouteDispatcher,
-  type McpRoutePrincipalFactory,
-  defaultMcpRoutePrincipal,
-} from './mcp-route-dispatcher.js';
-import {
-  type McpRouteTool,
-  assertRouteToolNamesAreFree,
-  buildRouteTool,
-  routeToolRef,
-} from './mcp-route-tools.js';
-import {
   McpRouteDeclarationError,
   type McpRouteOptions,
   readMcpRouteMetadata,
 } from './mcp.decorator.js';
+import {
+  defaultMcpRoutePrincipal,
+  McpRouteDispatcher,
+  type McpRoutePrincipalFactory,
+} from './mcp-route-dispatcher.js';
+import {
+  assertRouteToolNamesAreFree,
+  buildRouteTool,
+  type McpRouteTool,
+  routeToolRef,
+} from './mcp-route-tools.js';
 import { ROUTE_PARAM, readNestRoute } from './nest-route-metadata.js';
 
 /**

@@ -1,8 +1,8 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import type { ChatTranscript, TranscriptSource } from '@dudousxd/nestjs-agent-react';
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { ChatFollowUps } from './chat-follow-ups';
 import { ChatMessage } from './chat-message';
 import type { RenderToolPartFn } from './chat-tool-group';

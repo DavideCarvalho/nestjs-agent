@@ -1,10 +1,10 @@
 import type { AttachmentLimits } from '@dudousxd/nestjs-agent';
 import {
-  type TextActionProposalVocabulary,
-  type ToolConfirmation,
   humanizeToolName,
   ptBrActionProposalText,
   resolveToolConfirmation,
+  type TextActionProposalVocabulary,
+  type ToolConfirmation,
 } from '@dudousxd/nestjs-agent-core';
 import {
   type ChannelQuestionTexts,

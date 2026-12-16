@@ -273,9 +273,9 @@ function sha256(value: string): Buffer {
  * constant time), else `unauthenticated`. Header only. An empty token throws here, at config time.
  * The allow names its caller `token:<first 12 hex of sha256(token)>`, never the token.
  */
-export function authorizeByToken(options: { token: string | undefined }): (
-  context: ExecutionContext,
-) => ConsoleAuthorizeResult {
+export function authorizeByToken(options: {
+  token: string | undefined;
+}): (context: ExecutionContext) => ConsoleAuthorizeResult {
   const token = options.token;
   if (typeof token !== 'string' || token === '') {
     throw new Error('authorizeByToken: `token` is empty; set it (e.g. from an env var).');

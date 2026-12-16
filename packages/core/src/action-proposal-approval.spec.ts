@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { resolveActionProposalApproval } from './action-proposal-approval.js';
+
 const actor = { id: 'actor', roles: [] };
 const thread = { threadId: 'thread', runId: 'run' };
 const tool = { name: 'send', kind: 'action' as const };

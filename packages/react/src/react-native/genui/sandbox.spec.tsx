@@ -1,20 +1,20 @@
 import {
-  SANDBOX_MESSAGE,
   buildSandboxDocument,
   defineCatalog,
   defineSandbox,
+  SANDBOX_MESSAGE,
 } from '@dudousxd/nestjs-agent-core/genui';
 // @vitest-environment jsdom
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import {
+  createNativeSandboxRenderer,
   GenerativeUI,
   GenuiActionProvider,
   GenuiProvider,
   NATIVE_SANDBOX_WEBVIEW_PROPS,
   NativeSandboxView,
-  createNativeSandboxRenderer,
 } from './index.js';
 import {
   checkSandboxSend,

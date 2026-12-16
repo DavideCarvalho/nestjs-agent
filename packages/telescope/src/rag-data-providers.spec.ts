@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type RagRetrieval,
   meanChunks,
   percentile,
+  type RagRetrieval,
   readRetrievals,
   toCollectionRows,
   toLatencyDistribution,

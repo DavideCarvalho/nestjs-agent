@@ -3,8 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { type ConsoleFederation, agentClient, selectedApp } from '../client/agent-client';
-import { AppSelector, FederatedAppNotice, appHref } from './AppSelector';
+import { agentClient, type ConsoleFederation, selectedApp } from '../client/agent-client';
+import { AppSelector, appHref, FederatedAppNotice } from './AppSelector';
 
 afterEach(() => {
   cleanup();

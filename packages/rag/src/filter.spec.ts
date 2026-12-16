@@ -5,7 +5,7 @@ import { filterMatchesNothing, matchesFilter } from './filter.js';
 import { FilteredRetriever } from './filtered-retriever.js';
 import { ingestDocuments } from './ingest.js';
 import { MemoryVectorStore } from './memory-vector-store.js';
-import { UnsafeRemovalError, documentIdOf } from './vector-store.js';
+import { documentIdOf, UnsafeRemovalError } from './vector-store.js';
 
 describe('matchesFilter', () => {
   it('scalar values keep exact-match (backward compatible)', () => {

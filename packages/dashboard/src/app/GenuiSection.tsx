@@ -3,7 +3,6 @@ import type { GenuiErrorRow, GenuiStats, UsageTrendPoint } from '../client/agent
 import { formatModelLabel } from '../client/format-model';
 import { formatCount, formatDurationMs, formatPercent, formatUsd } from '../client/format-usd';
 import type { TrendMetric } from '../client/trend-summary';
-import { TrendChart } from './TrendChart';
 import {
   ActivityIcon,
   AlertIcon,
@@ -15,15 +14,16 @@ import {
   TrendIcon,
   XIcon,
 } from './icons';
+import { TrendChart } from './TrendChart';
 import { Badge, type BadgeProps } from './ui/badge';
-import { Empty, Panel, Stat, relTime } from './ui/kit';
+import { Empty, Panel, relTime, Stat } from './ui/kit';
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
-  TableHeadRow,
   TableHeader,
+  TableHeadRow,
   TableRow,
 } from './ui/table';
 import { Tabs, TabsList, TabsTrigger } from './ui/tabs';

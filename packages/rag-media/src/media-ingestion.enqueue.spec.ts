@@ -3,7 +3,7 @@ import { FakeEmbeddingProvider } from '@dudousxd/nestjs-agent-testing';
 import { describe, expect, it } from 'vitest';
 import { AgentMediaIngestionService } from './agent-media-ingestion.service.js';
 import type { MediaAttachEvent } from './media-events.js';
-import { type MediaIngestJob, applyMediaIngestJob } from './media-ingest-job.js';
+import { applyMediaIngestJob, type MediaIngestJob } from './media-ingest-job.js';
 import type { MediaIngestionDeps, ReadFile } from './media-ingestion.js';
 import { defaultTextExtractor } from './text-extractor.js';
 

@@ -1,7 +1,7 @@
 export {
-  applyCompletion,
   type AutocompleteItem,
   type AutocompleteSource,
+  applyCompletion,
   type CompletionEdit,
   filterAutocompleteItems,
   findActiveTrigger,
@@ -10,14 +10,14 @@ export {
 } from './model.js';
 export {
   createSkillsSource,
-  type SkillsSourceOptions,
   type SkillSuggestionData,
+  type SkillsSourceOptions,
 } from './skills-source.js';
 export {
   type AutocompleteInputProps,
   type AutocompleteListboxProps,
   type AutocompleteOptionProps,
   type ComposerAutocomplete,
-  useComposerAutocomplete,
   type UseComposerAutocompleteOptions,
+  useComposerAutocomplete,
 } from './use-composer-autocomplete.js';

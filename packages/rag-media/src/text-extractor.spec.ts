@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MimeTextExtractor,
-  UnsupportedMimeTypeError,
   defaultTextExtractor,
+  MimeTextExtractor,
   normalizeMimeType,
+  UnsupportedMimeTypeError,
 } from './text-extractor.js';
 
 describe('defaultTextExtractor', () => {

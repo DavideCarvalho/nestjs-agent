@@ -2,7 +2,6 @@ import type {
   ActorSpendRow,
   AgentGovernanceQueries,
   ApprovalWhere,
-  GovernancePage,
   GovernancePageQuery,
   GovernanceRange,
   GovernanceThreadDetailQuery,
@@ -67,9 +66,9 @@ import {
   toRunTrendRows,
   toThreadSpendRows,
   toToolStatTableRows,
-  toUsageTrendRows,
   totalCostUsd,
   totalTokens,
+  toUsageTrendRows,
 } from './agent-governance-providers.js';
 
 const MODEL_ROWS: ModelSpendRow[] = [

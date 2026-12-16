@@ -3,9 +3,9 @@ import type { AgentService } from '@dudousxd/nestjs-agent';
 import {
   type ActionProposalView,
   type Actor,
+  humanizeToolName,
   type PageContext,
   SCOPE_ROLE_PREFIX,
-  humanizeToolName,
   scopeRole,
 } from '@dudousxd/nestjs-agent-core';
 import { type AgUiSourceFrame, agUiFramesFromNdjson } from '@dudousxd/nestjs-agent-core/ag-ui';

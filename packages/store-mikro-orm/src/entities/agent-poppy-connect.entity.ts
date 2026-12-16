@@ -1,5 +1,5 @@
 import { BigIntType, EntityRepository, EntityRepositoryType, EntitySchema } from '@mikro-orm/core';
-import { LongTextType, identityCollation } from './column-types';
+import { identityCollation, LongTextType } from './column-types';
 
 /**
  * A Poppy sign-in in flight, started by the `connect` tool and completed on this app's connect page.

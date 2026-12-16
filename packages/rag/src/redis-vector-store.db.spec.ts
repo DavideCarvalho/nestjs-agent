@@ -2,7 +2,7 @@
 // FT.CREATE/HSET/FT.SEARCH KNN ranking + TAG metadata filtering — the parts a fake can't. Runs only
 // under `pnpm test:db`.
 import type { EmbeddingProvider } from '@dudousxd/nestjs-agent-core';
-import { type RedisClientType, createClient } from 'redis';
+import { createClient, type RedisClientType } from 'redis';
 import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { EmbeddingRetriever } from './embedding-retriever.js';
@@ -10,7 +10,7 @@ import { HybridRetriever } from './hybrid-retriever.js';
 import { LexicalRetriever } from './lexical-retriever.js';
 import type { RedisSearchClient } from './redis-vector-store.js';
 import { RedisVectorSchemaMismatchError, RedisVectorStore } from './redis-vector-store.js';
-import { UnsafeRemovalError, isLexicalVectorStore } from './vector-store.js';
+import { isLexicalVectorStore, UnsafeRemovalError } from './vector-store.js';
 
 let container: StartedTestContainer;
 let client: RedisClientType;
@@ -171,25 +171,23 @@ describe('RedisVectorStore (real RediSearch)', () => {
     await store.remove('moved');
   });
 
-  it(
-    'overlapping removeMany calls in opposite orders, with duplicates, do not deadlock',
-    { timeout: 20_000 },
-    async () => {
-      const ids = Array.from({ length: 20 }, (_, index) => `overlap-${index}`);
-      for (let round = 0; round < 5; round++) {
-        await store.upsert(ids.map((id) => ({ id, text: 'x', embedding: [1, 0, 0] })));
-        await Promise.all([
-          store.removeMany(ids),
-          store.removeMany([...ids].reverse()),
-          store.removeMany([ids[3] as string, ids[3] as string]),
-        ]);
-      }
-      for (const id of ids) {
-        expect(await store.listChunks(id)).toEqual([]);
-        expect(await client.exists(`test_idx:replace-lock:${id}`)).toBe(0);
-      }
-    },
-  );
+  it('overlapping removeMany calls in opposite orders, with duplicates, do not deadlock', {
+    timeout: 20_000,
+  }, async () => {
+    const ids = Array.from({ length: 20 }, (_, index) => `overlap-${index}`);
+    for (let round = 0; round < 5; round++) {
+      await store.upsert(ids.map((id) => ({ id, text: 'x', embedding: [1, 0, 0] })));
+      await Promise.all([
+        store.removeMany(ids),
+        store.removeMany([...ids].reverse()),
+        store.removeMany([ids[3] as string, ids[3] as string]),
+      ]);
+    }
+    for (const id of ids) {
+      expect(await store.listChunks(id)).toEqual([]);
+      expect(await client.exists(`test_idx:replace-lock:${id}`)).toBe(0);
+    }
+  });
 
   it('a search during replaceDocument never sees old and new chunks together', async () => {
     const version = (text: string, length: number) =>

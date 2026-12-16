@@ -5,7 +5,6 @@ import type { MikroORM } from '@mikro-orm/sqlite';
 import { type DynamicModule, Logger } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ensureAgentSchema } from './ensure-schema';
-import { agentEntities } from './entities';
 import {
   RagIngestionLog,
   RagIngestionLogRepository,

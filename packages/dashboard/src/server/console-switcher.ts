@@ -1,6 +1,7 @@
 import { CanAnyone } from '@dudousxd/nestjs-agent-core';
 import {
   Controller,
+  createParamDecorator,
   type ExecutionContext,
   Get,
   Header,
@@ -10,7 +11,6 @@ import {
   type OnModuleDestroy,
   type OnModuleInit,
   Query,
-  createParamDecorator,
 } from '@nestjs/common';
 import { DashboardConsoleAccess } from './console-authorize.guard.js';
 import { DashboardService } from './dashboard.service.js';
@@ -23,13 +23,7 @@ export const AVIARY_CONSOLES_SLOT = Symbol.for('@dudousxd/aviary:consoles');
 
 /** The icon a console shows in the switcher. An unknown value renders as `generic`. */
 export type AviaryConsoleIcon =
-  | 'workflow'
-  | 'telescope'
-  | 'media'
-  | 'payments'
-  | 'agent'
-  | 'identity'
-  | 'generic';
+  'workflow' | 'telescope' | 'media' | 'payments' | 'agent' | 'identity' | 'generic';
 
 /** What a console's `authorize` answers; only `allowed: true` lists it. */
 export interface AviaryConsoleDecision {

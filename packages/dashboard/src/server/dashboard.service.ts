@@ -45,8 +45,8 @@ import type { ActorDirectory } from './actor-directory.js';
 import {
   type AgentConsoleFederation,
   type ConsoleFederationView,
-  DASHBOARD_FEDERATION,
   currentFederatedApp,
+  DASHBOARD_FEDERATION,
   describeFederation,
 } from './federation.js';
 import { parseApprovalDecision } from './parse-approval-decision.js';

@@ -2,9 +2,9 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LiveSection, summarize } from './LiveSection';
+import { MOCK_RELIABILITY, MOCK_RUN_DETAIL, MOCK_RUNS_PAGE } from './mock-data';
 import { ReliabilitySection } from './ReliabilitySection';
 import { RunDetailPanel } from './RunDetailPanel';
-import { MOCK_RELIABILITY, MOCK_RUNS_PAGE, MOCK_RUN_DETAIL } from './mock-data';
 import { TooltipProvider } from './ui/tooltip';
 
 /**

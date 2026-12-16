@@ -21,10 +21,10 @@ export type {
   PoppyPrincipal,
 } from './auth.js';
 export {
-  POPPY_AUTHENTICATE_SLOT,
-  POPPY_ISSUER_SLOT,
   globalPoppyAuthenticate,
   globalPoppyIssuer,
+  POPPY_AUTHENTICATE_SLOT,
+  POPPY_ISSUER_SLOT,
 } from './auth.js';
 export type {
   PoppyActionFormatter,
@@ -40,15 +40,15 @@ export type {
 } from './conversations.js';
 export {
   DEFAULT_POPPY_TEXTS,
-  PoppyConversations,
   formatPoppyAction,
+  PoppyConversations,
   poppyActorId,
 } from './conversations.js';
 export type { PoppyEndpoints } from './endpoints.js';
 export {
-  POPPY_ENDPOINTS_SLOT,
-  announcePoppyEndpoints,
   announcedPoppyEndpoints,
+  announcePoppyEndpoints,
+  POPPY_ENDPOINTS_SLOT,
   poppyConversationsUrl,
 } from './endpoints.js';
 export type {

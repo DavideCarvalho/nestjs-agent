@@ -1,5 +1,5 @@
 import type { MediaAttachEvent } from './media-events.js';
-import { type MediaIngestionDeps, ingestMediaFile, removeMedia } from './media-ingestion.js';
+import { ingestMediaFile, type MediaIngestionDeps, removeMedia } from './media-ingestion.js';
 
 /** Identifies one owner's collection to reconcile. */
 export interface ReconcileQuery {

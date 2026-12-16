@@ -10,7 +10,7 @@ import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import type { FakeTurn } from '../testing/fake-opencode.js';
-import { type Harness, bootEngine, eventually, frames, framesUntil } from '../testing/harness.js';
+import { bootEngine, eventually, frames, framesUntil, type Harness } from '../testing/harness.js';
 import { OpenCodeTurns } from '../turns.js';
 import { openCodeDurable } from './index.js';
 import { OPENCODE_TOOL_WORKFLOW } from './tool-workflow.js';

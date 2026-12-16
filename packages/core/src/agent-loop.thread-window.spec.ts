@@ -9,12 +9,12 @@ import {
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
+  runAgentLoop,
   type StoredMessage,
   type ThreadTurnPage,
   type ThreadTurnQuery,
   type ThreadTurnReader,
   ToolRegistry,
-  runAgentLoop,
   windowHistory,
 } from './index.js';
 

@@ -5,25 +5,25 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  buildSandboxDocument,
+  SANDBOX_MESSAGE,
+  sandboxCsp,
+  sandboxSharedAssetsWanted,
+} from '../sandbox.js';
+import {
   classTokensOf,
   compressClassNames,
   extractCssVocabulary,
   purgeCss,
   vocabularyToModelText,
 } from '../sandbox-styles.js';
-import {
-  SANDBOX_MESSAGE,
-  buildSandboxDocument,
-  sandboxCsp,
-  sandboxSharedAssetsWanted,
-} from '../sandbox.js';
 import { resolveSandboxServer, sandboxKitDiscovery } from './discover.js';
 import {
   assertSandboxKitName,
   sandboxKitDescriptorPath,
   sandboxKitManifestKeys,
 } from './plugin.js';
-import { type SandboxKitStyles, purgeSandboxKitStyles } from './styles.js';
+import { purgeSandboxKitStyles, type SandboxKitStyles } from './styles.js';
 
 /*
  * What a sandbox frame weighs: the shared-asset document (no kit, styles or Tailwind runtime in each
@@ -152,7 +152,7 @@ describe('purging the compiled styles', () => {
   ].join('');
 
   it('Tailwind v4: only the utilities the kit names stay; theme, base, components and at-rules stay whole', () => {
-    const used = classTokensOf('cn("flex hover:bg-gold", `sm:flex ${x}`, "text-[13px]")');
+    const used = classTokensOf('cn("flex hover:bg-gold", `sm:flex $' + '{x}`, "text-[13px]")');
     const out = purgeCss(TAILWIND, { keep: (name) => used.has(name), scope: 'utilities' });
     expect(out).toContain('.flex{display:flex}');
     expect(out).toContain('.hover\\:bg-gold:hover');

@@ -24,22 +24,22 @@ import { dirname, join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import type { SandboxKitComponentDoc, SandboxKitDescriptor } from '../sandbox-kit.js';
 import { themeVarsFromCss } from '../sandbox-theme.js';
-import { type SandboxKitBundle, buildSandboxKitBundle, kitDocsFromBundle } from './bundle.js';
+import { buildSandboxKitBundle, kitDocsFromBundle, type SandboxKitBundle } from './bundle.js';
 import { generateSandboxKitDocs } from './docs.js';
 import {
+  resolveSandboxKitFiles,
   type SandboxKitFiles,
   type SandboxKitSourceOptions,
-  resolveSandboxKitFiles,
 } from './files.js';
 import {
-  STYLE_EXTENSIONS,
-  type SandboxKitPurgeOption,
-  type SandboxKitStyles,
   buildSandboxKitStyles,
   discoverStyleEntries,
   purgeSandboxKitStyles,
   readStylesGuide,
   resolveStyleEntries,
+  type SandboxKitPurgeOption,
+  type SandboxKitStyles,
+  STYLE_EXTENSIONS,
   stylesDocs,
   tailwindVitePluginFor,
 } from './styles.js';

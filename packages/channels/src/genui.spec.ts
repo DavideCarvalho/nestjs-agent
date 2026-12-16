@@ -1,14 +1,14 @@
 import { AgentModule } from '@dudousxd/nestjs-agent';
+import { AgentGenuiModule } from '@dudousxd/nestjs-agent/genui';
 import { InMemoryAgentStore } from '@dudousxd/nestjs-agent-core';
 import {
-  type GenuiChannels,
-  Sandbox,
   defineCatalog,
   defineComponent,
+  type GenuiChannels,
+  Sandbox,
 } from '@dudousxd/nestjs-agent-core/genui';
 import { BUILTIN_COMPONENTS, LAYOUT_COMPONENTS } from '@dudousxd/nestjs-agent-core/genui/builtins';
 import { FakeModelProvider } from '@dudousxd/nestjs-agent-testing';
-import { AgentGenuiModule } from '@dudousxd/nestjs-agent/genui';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import http from 'supertest';
@@ -17,13 +17,12 @@ import { telegram } from './adapters/telegram.js';
 import { AgentChannelsModule } from './agent-channels.module.js';
 import { AgentChannelsService } from './agent-channels.service.js';
 import {
-  type ScriptedFrame,
-  actor,
   channel,
   fakeAdapter,
   fakeService,
   inbound,
   request,
+  type ScriptedFrame,
 } from './channels.spec-helper.js';
 import type { ChannelCapabilities } from './types.js';
 

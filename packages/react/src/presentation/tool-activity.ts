@@ -5,7 +5,7 @@ import type {
 } from '@dudousxd/nestjs-agent-core';
 import { getToolName } from 'ai';
 import type { AnyToolUIPart, TranscriptToolCall } from '../transcript/model.js';
-import { type ToolCatalog, fillTemplate, phraseFor } from './phrasing.js';
+import { fillTemplate, phraseFor, type ToolCatalog } from './phrasing.js';
 import { type ResolvedResultView, resolveResultView } from './result-view.js';
 
 /**

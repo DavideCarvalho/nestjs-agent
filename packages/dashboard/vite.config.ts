@@ -21,8 +21,8 @@ export default defineConfig({
       // mock-data entry used only for visual verification of the console with no backend. Both are
       // listed explicitly so `vite build` keeps emitting the SPA while also compiling the preview.
       input: {
-        index: resolve(__dirname, 'index.html'),
-        preview: resolve(__dirname, 'preview.html'),
+        index: resolve(import.meta.dirname, 'index.html'),
+        preview: resolve(import.meta.dirname, 'preview.html'),
       },
       output: {
         // TanStack Charts (with its d3 scales/shapes) and Base UI are the heaviest dependencies in
@@ -34,39 +34,16 @@ export default defineConfig({
         // root barrel reaches every primitive in the library, so naming it here would pull the
         // accordion, the menubar and thirty others into the chunk that tree-shaking had correctly
         // left out. Add a line when a new primitive is vendored under `src/app/ui/` or `src/aviary-kit/ui/`.
-        manualChunks: {
-          charts: [
-            '@tanstack/charts/area',
-            '@tanstack/charts/bar',
-            '@tanstack/charts/group',
-            '@tanstack/charts/line',
-            '@tanstack/charts/mark/decorative',
-            '@tanstack/charts/polar',
-            '@tanstack/charts/react',
-            '@tanstack/charts/scales/band',
-            '@tanstack/charts/scales/linear',
-            '@tanstack/charts/scales/point',
-            '@tanstack/charts/scene',
-            '@tanstack/charts/stack',
-            '@tanstack/charts/tooltip',
-            '@tanstack/charts/tooltip/portal',
-          ],
-          'base-ui': [
-            '@base-ui/react/avatar',
-            '@base-ui/react/button',
-            '@base-ui/react/collapsible',
-            '@base-ui/react/dialog',
-            '@base-ui/react/drawer',
-            '@base-ui/react/input',
-            '@base-ui/react/menu',
-            '@base-ui/react/merge-props',
-            '@base-ui/react/popover',
-            '@base-ui/react/scroll-area',
-            '@base-ui/react/select',
-            '@base-ui/react/tabs',
-            '@base-ui/react/separator',
-            '@base-ui/react/tooltip',
-            '@base-ui/react/use-render',
+        codeSplitting: {
+          groups: [
+            {
+              name: 'charts',
+              test: /node_modules[\\/]@tanstack[\\/]charts[\\/]/,
+            },
+            {
+              name: 'base-ui',
+              test: /node_modules[\\/]@base-ui[\\/]react[\\/]/,
+            },
           ],
         },
       },

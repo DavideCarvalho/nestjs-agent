@@ -1,8 +1,8 @@
 import {
   type Actor,
+  findCatalogModel,
   type ModelCatalog,
   type ModelCatalogView,
-  findCatalogModel,
 } from '@dudousxd/nestjs-agent-core';
 
 /** A model an agent or persona names in its config (`@Agent({ model })`, `Persona.model`). */

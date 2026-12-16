@@ -1,7 +1,7 @@
 import type { CompanyClient } from './company.js';
 import { ConversationClient, newMessageId, poppyProtocol } from './conversations.js';
 import { PoppyError, ResourceAuthError } from './errors.js';
-import { type McpConnection, connectMcp } from './mcp.js';
+import { connectMcp, type McpConnection } from './mcp.js';
 import type { ConversationEvent, MessageContext } from './types.js';
 import type { FetchLike } from './util.js';
 

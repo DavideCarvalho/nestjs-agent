@@ -7,10 +7,7 @@ import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException } from '
  * answers (`invalid_dpop_proof`, `use_dpop_nonce`).
  */
 export type McpChallengeError =
-  | 'invalid_token'
-  | 'insufficient_scope'
-  | 'sign_in_required'
-  | (string & {});
+  'invalid_token' | 'insufficient_scope' | 'sign_in_required' | (string & {});
 
 /** What one refusal tells the client beyond its status. */
 export interface McpChallenge {

@@ -1,5 +1,5 @@
-import { cn } from '@/lib/utils';
 import type * as React from 'react';
+import { cn } from '@/lib/utils';
 
 /** A text field. */
 export function Input({ className, ...props }: React.ComponentProps<'input'>) {

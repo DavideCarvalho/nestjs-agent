@@ -20,13 +20,7 @@ import type { AgentSqliteDb } from './dialect.js';
 import { DrizzleAgentStore } from './drizzle-agent-store.js';
 import { DrizzlePricingStore } from './drizzle-pricing-store.js';
 import { ensureAgentSchema } from './ensure-schema.js';
-import {
-  type AgentRunStatus,
-  agentMessage,
-  agentRun,
-  agentSchema,
-  agentToolCall,
-} from './schema.js';
+import { type AgentRunStatus, agentSchema } from './schema.js';
 import {
   type AgentDbHandle,
   columnsOf,

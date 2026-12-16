@@ -17,9 +17,9 @@ import type {
 } from '../spi/processors.js';
 import type { AiToolCtx, ToolHandler } from '../spi/tool.js';
 import type { Actor, ModelMessage, ToolResult } from '../types.js';
-import { type ToolDefinitionText, scoreToolText, toolText } from './detectors/tool-poisoning.js';
+import { scoreToolText, type ToolDefinitionText, toolText } from './detectors/tool-poisoning.js';
 import { type GuardHit, type ScanOptions, type ScanResult, scan } from './engine.js';
-import { type Slot, jsonSlots } from './segments.js';
+import { jsonSlots, type Slot } from './segments.js';
 import type {
   Finding,
   GuardContext,

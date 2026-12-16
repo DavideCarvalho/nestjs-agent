@@ -13,30 +13,29 @@ import {
   AGENT_ROLES_POLICY,
   AGENT_RUNNER,
   AGENT_SINK,
-  AGENT_SKILLS,
   AGENT_SKILL_SOURCES,
+  AGENT_SKILLS,
   AGENT_STORE,
   AGENT_TOOL_REGISTRY,
   AGENT_WORKFLOWS_RUNNER,
   AgentRegistry,
   type AgentRunner,
   type AgentStore,
-  CONTEXT_ACCESSOR,
   ClosedRolesPolicy,
+  CONTEXT_ACCESSOR,
   DefaultRolesPolicy,
   InMemoryAgentStore,
   type ModelCatalog,
   type ModelProvider,
-  type QuotaProvider,
-  type RolesPolicy,
-  ToolRegistry,
   namedModels,
   personalAgentGate,
   personalAgentScopes,
+  type QuotaProvider,
+  type RolesPolicy,
+  ToolRegistry,
   withControllerDecorators,
 } from '@dudousxd/nestjs-agent-core';
 import {
-  type CanActivate,
   type DynamicModule,
   Global,
   Logger,
@@ -45,8 +44,6 @@ import {
   type Type,
 } from '@nestjs/common';
 import { DiscoveryModule, ModulesContainer, RouterModule } from '@nestjs/core';
-import { AgentDepsFactory } from './agent-deps.factory.js';
-import { AGENT_SERVICE } from './agent-service.token.js';
 import {
   type AgentModuleAsyncOptions,
   type AgentModuleOptions,
@@ -54,6 +51,8 @@ import {
   durableEngineOf,
 } from './agent.options.js';
 import { AgentService } from './agent.service.js';
+import { AgentDepsFactory } from './agent-deps.factory.js';
+import { AGENT_SERVICE } from './agent-service.token.js';
 import { AgentApprovalPortAdapter } from './approval-port.adapter.js';
 import { AgentsController } from './controller/agents.controller.js';
 import { AttachmentsController } from './controller/attachments.controller.js';
@@ -75,12 +74,12 @@ import type { AgentEngine } from './engine.js';
 import { InProcessTokenStreamSink } from './in-process-sink.js';
 import { LedgerQuotaProvider } from './ledger-quota-provider.js';
 import { defaultAgentFunctionCaller } from './nest-ai/agent-functions.js';
-import { NestAuthorizationBinding, authorizationGate } from './nest-ai/authorization.js';
+import { authorizationGate, NestAuthorizationBinding } from './nest-ai/authorization.js';
 import { NestAiModelsBinding } from './nest-ai/nest-ai-models.binding.js';
 import { PricingBootService } from './pricing-boot.service.js';
-import { ActionProposalWorkerService } from './proposals/action-proposal-worker.service.js';
 import { ActionProposalController } from './proposals/action-proposal.controller.js';
 import { ActionProposalService } from './proposals/action-proposal.service.js';
+import { ActionProposalWorkerService } from './proposals/action-proposal-worker.service.js';
 import type { AgentProtocolAdapter } from './protocol-adapter.js';
 import { ChatQueueService } from './queue/chat-queue.service.js';
 import { AGENT_CHAT_QUEUE } from './queue/chat-queue.token.js';

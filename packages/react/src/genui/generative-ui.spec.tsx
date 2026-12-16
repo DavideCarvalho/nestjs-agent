@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// biome-ignore-all lint/correctness/noReactNativeRawText: web React DOM markup; the package also ships a separate React Native entry
 import { defineCatalog } from '@dudousxd/nestjs-agent-core/genui';
 import { BUILTIN_COMPONENTS, LAYOUT_COMPONENTS } from '@dudousxd/nestjs-agent-core/genui/builtins';
 import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
@@ -16,6 +17,18 @@ import {
 import { GENUI_TREE_COMPONENT, type GenuiRegistry } from './types.js';
 
 afterEach(cleanup);
+
+function OwnArticle({ children }: { children?: ReactNode }) {
+  return <article data-testid="own">{children}</article>;
+}
+
+function OwnBold({ text }: { text: string }) {
+  return <b>{text}</b>;
+}
+
+function OwnCallout({ text }: { text: string }) {
+  return <em>{`own ${text}`}</em>;
+}
 
 const registry: GenuiRegistry = {
   Callout: ({ text, tone }: { text: string; tone?: string }) => (
@@ -248,12 +261,7 @@ describe('json-render adapter', () => {
   });
 
   it('jsonRender takes a json-render registry of its own', () => {
-    const own = toJsonRenderRegistry({
-      Card: ({ children }: { children?: ReactNode }) => (
-        <article data-testid="own">{children}</article>
-      ),
-      Text: ({ text }: { text: string }) => <b>{text}</b>,
-    });
+    const own = toJsonRenderRegistry({ Card: OwnArticle, Text: OwnBold });
     render(
       <JsonRenderGenuiProvider registry={registry} jsonRender={own}>
         <GenerativeUI part={block(GENUI_TREE_COMPONENT, { root })} />
@@ -286,7 +294,7 @@ describe('<GenuiProvider>', () => {
       <GenuiProvider registry={registry} fallback={<i>provider fallback</i>}>
         <GenerativeUI
           part={block('Callout', { text: 'mine' })}
-          registry={{ Callout: ({ text }: { text: string }) => <em>{`own ${text}`}</em> }}
+          registry={{ Callout: OwnCallout }}
         />
         <GenerativeUI part={block('Mystery', {})} fallback={<i>own fallback</i>} />
       </GenuiProvider>,

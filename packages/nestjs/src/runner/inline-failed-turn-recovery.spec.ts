@@ -1,10 +1,10 @@
 import { subscribe, unsubscribe } from 'node:diagnostics_channel';
 import {
+  exposeStreamErrorDetails,
   type ModelMessage,
   RUN_ENDED_BEFORE_TOOL_CALL,
   RUN_FAILED_MESSAGE,
   type UpdateToolCallInput,
-  exposeStreamErrorDetails,
 } from '@dudousxd/nestjs-agent-core';
 import {
   FakeModelProvider,

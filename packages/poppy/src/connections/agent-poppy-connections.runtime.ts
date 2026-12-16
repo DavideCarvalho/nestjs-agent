@@ -19,11 +19,11 @@ import {
 } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import type { AgentPoppyConnectionsModuleOptions } from './config.js';
-import { type PoppyConnectionsExchange, createPoppyConnectionsHandler } from './http.js';
+import { createPoppyConnectionsHandler, type PoppyConnectionsExchange } from './http.js';
 import {
+  continueAfterConnect,
   type PoppyFollow,
   type PoppyResumeStore,
-  continueAfterConnect,
   resumeAfterConnect,
 } from './resume.js';
 import { PoppyConnections } from './service.js';

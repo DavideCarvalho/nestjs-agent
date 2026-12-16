@@ -3,8 +3,8 @@ import type { Actor, AgentRunInput } from '@dudousxd/nestjs-agent-core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openCode } from './engine.js';
 import type { FakeScript } from './testing/fake-opencode.js';
-import { type Harness, bootEngine } from './testing/harness.js';
-import { LOST_ANSWER_ERROR, type Milestone, emptyUsage } from './turn.js';
+import { bootEngine, type Harness } from './testing/harness.js';
+import { emptyUsage, LOST_ANSWER_ERROR, type Milestone } from './turn.js';
 import { OpenCodeTurns } from './turns.js';
 
 const actor: Actor = { id: 'u1', roles: ['ADMIN'] };

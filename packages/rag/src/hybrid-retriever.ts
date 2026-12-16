@@ -1,5 +1,5 @@
 import type { Passage, RetrieveOptions, Retriever } from '@dudousxd/nestjs-agent-core';
-import { type RetrievalDescriptor, describeSharedSource } from './retrieval-descriptor.js';
+import { describeSharedSource, type RetrievalDescriptor } from './retrieval-descriptor.js';
 
 export interface HybridRetrieverOptions {
   /** RRF constant — larger flattens the rank weighting. Default 60 (the value from the original paper). */

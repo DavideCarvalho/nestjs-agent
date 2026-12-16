@@ -11,8 +11,8 @@ import {
   type AgentLoopHooks,
   type AgentRunInput,
   DefaultRolesPolicy,
-  ToolRegistry,
   runAgentLoop,
+  ToolRegistry,
 } from './index.js';
 
 function buildRegistry(): ToolRegistry {

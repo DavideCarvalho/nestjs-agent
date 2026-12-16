@@ -40,6 +40,11 @@ function fakeBackend(): AgentBackend {
   };
 }
 
+function Probe({ report }: { report: (provider: unknown, ambient: unknown) => void }) {
+  report(useGenuiProvider(), useAmbientRenderUi());
+  return null;
+}
+
 describe('AgentProvider', () => {
   it('builds one AgentClient from the connection props and hands it to every hook', async () => {
     const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => json({ data: [] }));
@@ -133,14 +138,14 @@ describe('AgentProvider', () => {
     const registry = { Card: () => null };
     let seen: unknown = null;
     let ambient: unknown = null;
-    function Probe() {
-      seen = useGenuiProvider();
-      ambient = useAmbientRenderUi();
-      return null;
-    }
     render(
       <AgentProvider genui={{ registry }}>
-        <Probe />
+        <Probe
+          report={(provider, ambientUi) => {
+            seen = provider;
+            ambient = ambientUi;
+          }}
+        />
       </AgentProvider>,
     );
     expect((seen as { registry: unknown }).registry).toBe(registry);

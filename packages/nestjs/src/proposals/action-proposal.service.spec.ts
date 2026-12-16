@@ -1,6 +1,7 @@
 import { InMemoryAgentStore, ptBrActionProposalText } from '@dudousxd/nestjs-agent-core';
 import { expect, it } from 'vitest';
 import { ActionProposalService } from './action-proposal.service.js';
+
 it('authorizes scoped requester decisions after origin completion and never treats approval as execution success', async () => {
   const store = new InMemoryAgentStore();
   await store.createThread({ id: 't', actor: { id: 'a', tenantRef: 'tenant' } });

@@ -7,9 +7,9 @@ import { AgentPoppyModule } from './agent-poppy.module.js';
 import type { AgentPoppyModuleOptions } from './agent-poppy.options.js';
 import { POPPY_AUTHENTICATE_SLOT } from './auth.js';
 import {
-  POPPY_ENDPOINTS_SLOT,
-  announcePoppyEndpoints,
   announcedPoppyEndpoints,
+  announcePoppyEndpoints,
+  POPPY_ENDPOINTS_SLOT,
   poppyConversationsUrl,
 } from './endpoints.js';
 import { fakeResolver } from './poppy.spec-helper.js';

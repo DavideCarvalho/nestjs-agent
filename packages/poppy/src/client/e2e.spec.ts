@@ -1,8 +1,8 @@
 import { stat } from 'node:fs/promises';
-import { assert, afterEach, describe, it, vi } from 'vitest';
+import { afterEach, assert, describe, it, vi } from 'vitest';
 import { callOpenApi } from './api.js';
 import { autoSubmitFormHtml, createBrowserAssertion, serveOneShotPage } from './browser.js';
-import { ConversationClient, type StreamItem, newMessageId } from './conversations.js';
+import { ConversationClient, newMessageId, type StreamItem } from './conversations.js';
 import { ConversationError, ResourceAuthError } from './errors.js';
 import { waitForRelayedCallback } from './identity-server.js';
 import { ask } from './llm.js';

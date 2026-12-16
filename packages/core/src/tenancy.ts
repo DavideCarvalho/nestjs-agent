@@ -6,11 +6,11 @@
 import {
   type Tenancy as ReaderTenancy,
   type TenancyOption as ReaderTenancyOption,
+  readTenancy as readContextTenancy,
+  tenantLabels as readTenantLabels,
   type TenantFilter,
   type TenantLevel,
   type TenantRef,
-  readTenancy as readContextTenancy,
-  tenantLabels as readTenantLabels,
 } from './tenancy-reader.js';
 import type { Actor } from './types.js';
 

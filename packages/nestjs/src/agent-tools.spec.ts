@@ -3,8 +3,8 @@
 // is offered tools through, so a chat never narrates a tool the model cannot call.
 import type { ToolCatalogEntry, ToolPresentation } from '@dudousxd/nestjs-agent-core';
 import { FakeModelProvider, InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
-import { Injectable } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';

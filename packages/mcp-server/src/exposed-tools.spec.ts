@@ -1,9 +1,9 @@
 import type { ToolKind } from '@dudousxd/nestjs-agent-core';
 import { describe, expect, it } from 'vitest';
 import {
-  McpToolNotExposedError,
   assertToolExposedOverMcp,
   isToolExposedOverMcp,
+  McpToolNotExposedError,
   mcpExposureRefusal,
 } from './exposed-tools.js';
 

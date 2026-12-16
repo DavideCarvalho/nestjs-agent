@@ -6,7 +6,7 @@ import type {
 } from '@dudousxd/nestjs-agent-core';
 import { BigIntType, EntityRepository, EntityRepositoryType, EntitySchema } from '@mikro-orm/core';
 import { AgentThread } from './agent-thread.entity';
-import { LongTextType, identityCollation } from './column-types';
+import { identityCollation, LongTextType } from './column-types';
 
 /**
  * Generative-UI telemetry (`AgentStore.recordGenuiCalls`): one row per UI tool call, keyed by the

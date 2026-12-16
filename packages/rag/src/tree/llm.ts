@@ -1,5 +1,5 @@
 import type { ModelProvider, SinkWriter } from '@dudousxd/nestjs-agent-core';
-import { HttpModelError, errorMessageOf } from '../openai-embeddings.js';
+import { errorMessageOf, HttpModelError } from '../openai-embeddings.js';
 
 /**
  * The structured side of every tree-LLM request: what is being asked, as data. The prompt says the

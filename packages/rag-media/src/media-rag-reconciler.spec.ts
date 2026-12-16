@@ -2,7 +2,7 @@ import { MemoryVectorStore } from '@dudousxd/nestjs-agent-rag';
 import { FakeEmbeddingProvider } from '@dudousxd/nestjs-agent-testing';
 import { describe, expect, it } from 'vitest';
 import type { MediaAttachEvent } from './media-events.js';
-import { type MediaIngestionDeps, ingestMediaFile } from './media-ingestion.js';
+import { ingestMediaFile, type MediaIngestionDeps } from './media-ingestion.js';
 import {
   type MediaRagReconcilerDeps,
   type MediaSource,

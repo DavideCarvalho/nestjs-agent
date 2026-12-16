@@ -1,6 +1,6 @@
 import { type AiToolCtx, createNoopEmitUi } from '@dudousxd/nestjs-agent-core';
 import { describe, expect, it } from 'vitest';
-import { type QueryRunner, createExecuteSqlTool } from './execute-sql.tool.js';
+import { createExecuteSqlTool, type QueryRunner } from './execute-sql.tool.js';
 import { GroupTableAccessPolicy } from './table-access.js';
 import { TenantScopeRewriter } from './tenant-scope.js';
 

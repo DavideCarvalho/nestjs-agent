@@ -14,8 +14,8 @@ import {
   DefaultRolesPolicy,
   type Persona,
   type PromptContext,
-  ToolRegistry,
   runAgentLoop,
+  ToolRegistry,
 } from './index.js';
 
 const RUN_ID = 'run-1';

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// biome-ignore-all lint/correctness/noReactNativeRawText: web React DOM markup; the package also ships a separate React Native entry
 
 import { defineCatalog } from '@dudousxd/nestjs-agent-core/genui';
 import { Card, Chart, KpiCards } from '@dudousxd/nestjs-agent-core/genui/builtins';

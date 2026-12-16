@@ -9,11 +9,11 @@ import { openCode } from '../engine.js';
 import type { OpenCodeRunResult } from '../host.js';
 import type { FakeScript } from '../testing/fake-opencode.js';
 import {
-  type Harness,
   bootEngine,
   eventually,
   frames,
   framesUntil,
+  type Harness,
   textOf,
 } from '../testing/harness.js';
 import type { OpenCodeTurnHooks, OpenCodeTurnLimits } from '../turn-limits.js';
@@ -147,7 +147,7 @@ describe('openCodeDurable turn limits', () => {
       },
     });
     const { runId } = await h.service.chat({ actor, message: 'go' });
-    const { fs, error } = await stopped(h, runId);
+    const { error } = await stopped(h, runId);
 
     expect(error).toMatchObject({ name: 'AgentStreamError', code: 'opencode_stopped' });
     expect(h.fake.callsOf('session.interrupt')).toHaveLength(1);
@@ -173,13 +173,15 @@ describe('openCodeDurable turn limits', () => {
       },
     });
     const { runId } = await h.service.chat({ actor, message: 'go' });
-    const { fs, error } = await stopped(h, runId);
+    const { error } = await stopped(h, runId);
 
     expect(error).toMatchObject({ name: 'AgentStreamError', code: 'opencode_stopped' });
     expect((await result(h, runId)).output).toEqual({ outcome: 'failed', stop: 'wall-clock' });
     const [stop] = r.of('onStop');
     expect(stop).toMatchObject({ turnId: runId, reason: 'wall-clock' });
-    expect((stop?.counts as { elapsedMs: number }).elapsedMs).toBeGreaterThanOrEqual(80);
+    expect((stop?.counts as { elapsedMs: number } | undefined)?.elapsedMs).toBeGreaterThanOrEqual(
+      80,
+    );
   });
 
   it("counts only the turn's own session, and tells onTurnEvent only types and ids", async () => {
@@ -293,7 +295,7 @@ describe('openCodeDurable turn limits', () => {
     const { runId } = await h.service.chat({ actor, message: 'go' });
     await eventually(() => r.of('onTurnEvent').length > 0, 'the turn runs');
     expect(await turns.stopTurn(runId, 'credentials-revoked')).toBe('aborted');
-    const { fs, error } = await stopped(h, runId);
+    const { error } = await stopped(h, runId);
 
     expect(error).toMatchObject({ name: 'AgentStreamError', code: 'opencode_stopped' });
     expect((await result(h, runId)).output).toEqual({
@@ -360,7 +362,7 @@ describe('openCodeDurable turn limits', () => {
     expect(h.fake.callsOf('session.interrupt')).toHaveLength(0);
     // The person approves, but the turn is being stopped: the action is refused, never run.
     await h.service.approve(actor, 'per_1');
-    const { fs, error } = await stopped(h, runId);
+    const { error } = await stopped(h, runId);
     expect(h.fake.callsOf('permission.reply').map((c) => c.args.decision)).toEqual(['reject']);
     expect((await h.store.toolCallApproval?.('per_1'))?.status).toBe('rejected');
 
@@ -737,7 +739,7 @@ describe('openCode (in memory) turn limits', () => {
       },
     });
     const { runId } = await h.service.chat({ actor, message: 'go' });
-    const { fs, error } = await stopped(h, runId);
+    const { error } = await stopped(h, runId);
     expect(error).toMatchObject({ name: 'AgentStreamError', code: 'opencode_stopped' });
     expect(stops).toEqual(['steps']);
   });

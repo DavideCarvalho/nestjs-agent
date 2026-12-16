@@ -1,13 +1,13 @@
 import { AgentModule, AgentService, AiTool, HeaderActorResolver } from '@dudousxd/nestjs-agent';
 import {
+  type Actor,
   AGENT_ROLES_POLICY,
   AGENT_TOOL_REGISTRY,
-  type Actor,
   type AiToolCtx,
+  createNoopEmitUi,
   type RolesPolicy,
   ToolForbiddenError,
   type ToolRegistry,
-  createNoopEmitUi,
 } from '@dudousxd/nestjs-agent-core';
 import { FakeModelProvider, InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
@@ -18,8 +18,8 @@ import {
   ListToolsRequestSchema,
   type Tool,
 } from '@modelcontextprotocol/sdk/types.js';
-import { Injectable, Logger, Module } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { Injectable, Logger, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';

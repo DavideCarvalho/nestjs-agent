@@ -2,7 +2,7 @@ import { channel } from 'node:diagnostics_channel';
 import { publishAgentRunFinished } from '@dudousxd/nestjs-agent-core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { InMemoryScoreStore } from './in-memory-score-store.js';
-import { type LiveScoring, attachLiveScoring } from './live-scoring.js';
+import { attachLiveScoring, type LiveScoring } from './live-scoring.js';
 import { StaticRunSampleSource } from './sample-source.js';
 import { RunCompletionScorer } from './scorers/run-completion.scorer.js';
 import type { ScorableRun, ScoreResult, Scorer } from './types.js';

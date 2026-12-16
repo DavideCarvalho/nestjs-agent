@@ -2,10 +2,10 @@ import type { UIMessage } from 'ai';
 import { describe, expect, it, vi } from 'vitest';
 import {
   type AnyToolUIPart,
+  buildTranscriptBlocks,
   type ElicitationBlockOptions,
   type TranscriptElicitationBlock,
   type TranscriptToolBlock,
-  buildTranscriptBlocks,
 } from './model.js';
 
 const base = {

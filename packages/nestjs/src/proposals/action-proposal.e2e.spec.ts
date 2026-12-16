@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { AgentModule } from '../agent.module.js';
 import { AiTool } from '../decorator/ai-tool.decorator.js';
 import { ActionProposalWorkerService } from './action-proposal-worker.service.js';
+
 let effects = 0;
 @AiTool({
   name: 'send',

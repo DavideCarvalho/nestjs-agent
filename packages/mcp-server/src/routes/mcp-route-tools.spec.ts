@@ -1,17 +1,17 @@
-import { type Actor, ToolRegistry, createNoopEmitUi } from '@dudousxd/nestjs-agent-core';
+import { type Actor, createNoopEmitUi, ToolRegistry } from '@dudousxd/nestjs-agent-core';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
+import type { McpRouteOptions } from './mcp.decorator.js';
 import type { McpRouteRef } from './mcp-route-dispatcher.js';
 import {
-  type McpRouteTool,
-  McpRouteToolNameCollisionError,
   assertRouteToolNamesAreFree,
   buildRouteTool,
   defaultRouteToolName,
+  type McpRouteTool,
+  McpRouteToolNameCollisionError,
   routeToolRef,
   snakeCase,
 } from './mcp-route-tools.js';
-import type { McpRouteOptions } from './mcp.decorator.js';
 import type { NestRoute } from './nest-route-metadata.js';
 
 const ACTOR: Actor = { id: 'u-1', roles: ['ANALYST'] };

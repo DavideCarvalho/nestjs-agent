@@ -1,14 +1,14 @@
 import { ActionProposalWorkerService, AgentService } from '@dudousxd/nestjs-agent';
+import { AGENT_GENUI } from '@dudousxd/nestjs-agent/genui';
 import {
-  AGENT_CHANNEL_STORE,
-  AGENT_DURABLE_RUNNER,
   type ActionProposal,
   type Actor,
+  AGENT_CHANNEL_STORE,
+  AGENT_DURABLE_RUNNER,
   type ChannelFollower,
   type ChannelStore,
   InMemoryChannelStore,
 } from '@dudousxd/nestjs-agent-core';
-import { AGENT_GENUI } from '@dudousxd/nestjs-agent/genui';
 import {
   Inject,
   Injectable,

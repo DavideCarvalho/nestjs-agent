@@ -9,8 +9,8 @@ import {
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
-  ToolRegistry,
   runAgentLoop,
+  ToolRegistry,
   windowHistory,
 } from './index.js';
 

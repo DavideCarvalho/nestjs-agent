@@ -11,8 +11,8 @@ import type { UiAction } from './actions.js';
 import {
   type Catalog,
   type ComponentDefinition,
-  type GenuiStreaming,
   defineCatalog,
+  type GenuiStreaming,
 } from './catalog.js';
 import { type DefineSandboxOptions, defineSandbox, sandboxPolicyOf } from './sandbox.js';
 import { componentToText } from './text.js';

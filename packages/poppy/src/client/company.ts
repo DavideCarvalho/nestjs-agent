@@ -1,4 +1,4 @@
-import { type Discovered, HttpJsonCache, discover } from './discovery.js';
+import { type Discovered, discover, HttpJsonCache } from './discovery.js';
 import { DpopKey } from './dpop.js';
 import { ConversationError, OAuthError, PoppyError, ResourceAuthError } from './errors.js';
 import { PoppyHttp, type PoppyRequestInit, readJson } from './http.js';
@@ -7,7 +7,7 @@ import { generateEs256Key } from './keys.js';
 import type { AccountTokenRecord, CompanyState, StateStore, TokenRecord } from './store.js';
 import { type NarrowingParams, TokenClient, type TokenClientOptions } from './token-client.js';
 import type { AuthServerMetadata, PoppyDocument, TokenResponse } from './types.js';
-import { type FetchLike, type SecurityOptions, randomId, scopeSet, wwwAuthError } from './util.js';
+import { type FetchLike, randomId, type SecurityOptions, scopeSet, wwwAuthError } from './util.js';
 
 export interface PoppyAgentOptions extends SecurityOptions {
   store: StateStore;

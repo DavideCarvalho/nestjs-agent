@@ -1,4 +1,4 @@
-import { type SQL, type TablesRelationalConfig, is } from 'drizzle-orm';
+import { is, type SQL, type TablesRelationalConfig } from 'drizzle-orm';
 import {
   MySqlDatabase,
   type MySqlQueryResultHKT,
@@ -6,9 +6,9 @@ import {
 } from 'drizzle-orm/mysql-core';
 import { PgDatabase, type PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
+import { agentSchema } from './schema.js';
 import { mysqlAgentTables } from './schema-mysql.js';
 import { pgAgentTables } from './schema-pg.js';
-import { agentSchema } from './schema.js';
 
 /** The SQL dialects the stores in this package run on. */
 export type AgentDialect = 'sqlite' | 'postgres' | 'mysql';

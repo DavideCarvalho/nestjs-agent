@@ -1,61 +1,61 @@
 export {
-  type TextExtractor,
-  type ExtractFn,
-  MimeTextExtractor,
-  UnsupportedMimeTypeError,
-  normalizeMimeType,
-  defaultTextExtractor,
-  decodeUtf8,
-  extractHtmlText,
-  mimeFromFileName,
-} from './text-extractor.js';
+  type AgentMediaIngestionOptions,
+  AgentMediaIngestionService,
+  type MediaConversionIngestion,
+} from './agent-media-ingestion.service.js';
 export {
-  type MediaAttachEvent,
-  type MediaDeleteEvent,
-  type MediaConversionEvent,
+  outcomeContext,
+  publishRagMediaFailed,
+  publishRagMediaIngested,
+  publishRagMediaRemoved,
+  publishRagMediaSkipped,
+  type RagMediaFailedPayload,
+  type RagMediaIngestedPayload,
+  type RagMediaOutcomeContext,
+  type RagMediaRemovedPayload,
+  type RagMediaSkippedPayload,
+} from './diagnostics.js';
+export {
   isMediaAttachEvent,
-  isMediaDeleteEvent,
   isMediaConversionEvent,
+  isMediaDeleteEvent,
+  type MediaAttachEvent,
+  type MediaConversionEvent,
+  type MediaDeleteEvent,
 } from './media-events.js';
 export {
-  type MediaIngestionDeps,
-  type MediaIngestResult,
-  type MediaIngestSkipReason,
-  type MediaIngestFailureKind,
-  type ReadFile,
-  type StatFile,
-  ingestMediaFile,
-  mediaIngestFailureKind,
-  removeMedia,
-} from './media-ingestion.js';
-export {
-  type AgentMediaIngestionOptions,
-  type MediaConversionIngestion,
-  AgentMediaIngestionService,
-} from './agent-media-ingestion.service.js';
-export { AgentMediaIngestionModule } from './media-ingestion.module.js';
-export {
+  applyMediaIngestJob,
   type MediaIngestJob,
   type MediaIngestOutcome,
-  applyMediaIngestJob,
   runMediaIngestJob,
 } from './media-ingest-job.js';
 export {
-  type ReconcileQuery,
-  type MediaSource,
+  ingestMediaFile,
+  type MediaIngestFailureKind,
+  type MediaIngestionDeps,
+  type MediaIngestResult,
+  type MediaIngestSkipReason,
+  mediaIngestFailureKind,
+  type ReadFile,
+  removeMedia,
+  type StatFile,
+} from './media-ingestion.js';
+export { AgentMediaIngestionModule } from './media-ingestion.module.js';
+export {
   type MediaRagReconcilerDeps,
+  type MediaSource,
+  type ReconcileQuery,
   type ReconcileResult,
   reconcileMediaRag,
 } from './media-rag-reconciler.js';
 export {
-  type RagMediaIngestedPayload,
-  type RagMediaRemovedPayload,
-  type RagMediaSkippedPayload,
-  type RagMediaFailedPayload,
-  type RagMediaOutcomeContext,
-  outcomeContext,
-  publishRagMediaIngested,
-  publishRagMediaRemoved,
-  publishRagMediaSkipped,
-  publishRagMediaFailed,
-} from './diagnostics.js';
+  decodeUtf8,
+  defaultTextExtractor,
+  type ExtractFn,
+  extractHtmlText,
+  MimeTextExtractor,
+  mimeFromFileName,
+  normalizeMimeType,
+  type TextExtractor,
+  UnsupportedMimeTypeError,
+} from './text-extractor.js';

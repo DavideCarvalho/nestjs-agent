@@ -1,11 +1,11 @@
 import {
+  type Actor,
   AGENT_ATTACHMENT_STAGING,
   AGENT_DEPS_FACTORY,
   AGENT_OPTIONS,
   AGENT_QUOTA_PROVIDER,
   AGENT_SINK,
   AGENT_STORE,
-  type Actor,
   type AgentRunInput,
   type AgentRunner,
   type AgentStore,
@@ -13,20 +13,20 @@ import {
   type AttachmentStagingStore,
   type ChatQueueState,
   type ChatQueueStore,
-  type MessageAttachment,
-  type QueuePause,
-  type QueuePauseReason,
-  type QueuedMessage,
-  type QuotaProvider,
-  type TokenStreamSink,
   encodeStreamEvent,
   isChatQueueStore,
+  type MessageAttachment,
+  type QueuedMessage,
+  type QueuePause,
+  type QueuePauseReason,
+  type QuotaProvider,
   queuedMessageView,
+  type TokenStreamSink,
 } from '@dudousxd/nestjs-agent-core';
 import { Inject, Injectable, Logger, NotImplementedException, Optional } from '@nestjs/common';
+import type { AgentModuleOptions } from '../agent.options.js';
 import type { AgentDepsFactory } from '../agent-deps.factory.js';
 import { utcDay } from '../agent-deps.js';
-import type { AgentModuleOptions } from '../agent.options.js';
 import { publishQuotaBlocked } from '../quota-exceeded.js';
 import { threadPersona } from '../thread-persona.js';
 

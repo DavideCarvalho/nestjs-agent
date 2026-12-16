@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AgentApiController } from './agent-api.controller.js';
 import { AgentDashboardModule } from './agent-dashboard.module.js';
 import { AgentUiController } from './agent-ui.controller.js';
-import { CONSOLE_AUTHORIZE_MISSING_WARNING, authorizeByToken } from './console-authorize.js';
+import { authorizeByToken, CONSOLE_AUTHORIZE_MISSING_WARNING } from './console-authorize.js';
 
 @Injectable()
 class DenyAll implements CanActivate {

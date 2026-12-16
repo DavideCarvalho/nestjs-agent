@@ -197,7 +197,7 @@ describe('AgentGenuiModule — channels and the sandbox kit', () => {
     expect(genui.catalog.components).toHaveLength(1);
     const sandbox = genui.catalog.get('MiniApp');
     expect(
-      (sandbox?.props as { properties: Record<string, unknown> }).properties.jsx,
+      (sandbox?.props as { properties: Record<string, unknown> } | undefined)?.properties.jsx,
     ).toBeDefined();
     expect(sandbox?.description).toContain('- <Slider>');
   });

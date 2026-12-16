@@ -1,8 +1,8 @@
 import type { AgentRunner, AgentStore } from '@dudousxd/nestjs-agent-core';
 import { InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { describe, expect, it, vi } from 'vitest';
-import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { AgentService } from './agent.service.js';
+import type { AgentDepsFactory } from './agent-deps.factory.js';
 
 const runner: AgentRunner = {
   start: async () => ({ runId: 'run-1' }),
@@ -118,7 +118,10 @@ describe('AgentService — what a send reads off its thread', () => {
       resolvePersona: ({
         requested,
         threadPersona,
-      }: { requested?: string; threadPersona?: string }) => requested ?? threadPersona,
+      }: {
+        requested?: string;
+        threadPersona?: string;
+      }) => requested ?? threadPersona,
     } as unknown as AgentDepsFactory);
 
     await service.chat({ actor: { id: 'u1' }, message: 'hi', threadId: thread.id });

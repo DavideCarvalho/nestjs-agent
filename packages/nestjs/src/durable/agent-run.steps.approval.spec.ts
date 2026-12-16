@@ -1,9 +1,9 @@
-import { DefaultRolesPolicy, ToolRegistry, createFrameBuffer } from '@dudousxd/nestjs-agent-core';
+import { createFrameBuffer, DefaultRolesPolicy, ToolRegistry } from '@dudousxd/nestjs-agent-core';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import type { AgentDepsFactory } from '../agent-deps.factory.js';
-import { AgentRunSteps } from './agent-run.steps.js';
 import type { DispatchedToolInput } from './agent-run.steps.js';
+import { AgentRunSteps } from './agent-run.steps.js';
 
 function stepsFor(execute: () => Promise<unknown>, toolAllowList?: string[]): AgentRunSteps {
   const registry = new ToolRegistry();

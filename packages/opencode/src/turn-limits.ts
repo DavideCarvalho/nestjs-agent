@@ -99,8 +99,7 @@ export interface OpenCodeTurnHooks {
 
 /** The limits as an option: fixed, or per turn. */
 export type OpenCodeTurnLimitsOption =
-  | OpenCodeTurnLimits
-  | ((input: AgentRunInput) => OpenCodeTurnLimits | undefined);
+  OpenCodeTurnLimits | ((input: AgentRunInput) => OpenCodeTurnLimits | undefined);
 
 /** The error code a stopped turn's run row and stream failure carry. */
 export const STOPPED_ERROR_CODE = 'opencode_stopped';

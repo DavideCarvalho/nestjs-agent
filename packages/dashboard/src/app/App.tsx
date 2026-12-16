@@ -1,8 +1,8 @@
 import { useQueryStates } from 'nuqs';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '../aviary-kit/blocks/page-header';
-import { readShellConfig } from '../aviary-kit/shell-config';
 import { AppShell, type NavSection, PageBody } from '../aviary-kit/shell/app-shell';
+import { readShellConfig } from '../aviary-kit/shell-config';
 import { subscribeHashUrl } from '../aviary-kit/url-state/hash-url';
 import { NuqsHashAdapter } from '../aviary-kit/url-state/nuqs-hash-adapter';
 import type { GovernanceRange } from '../client/agent-client';
@@ -10,9 +10,6 @@ import { defaultRange, isIsoDay } from '../client/default-range';
 import type { FeedEvent } from '../client/merge-live-events';
 import { AccessDenied } from './AccessDenied';
 import { AppSelector, FederatedAppNotice } from './AppSelector';
-import { LiveSection } from './LiveSection';
-import { OrganizationChip } from './OrganizationChip';
-import { SectionBoundary } from './SectionBoundary';
 import { ActorsContainer } from './containers/ActorsContainer';
 import { ApprovalsContainer } from './containers/ApprovalsContainer';
 import { GenuiContainer } from './containers/GenuiContainer';
@@ -23,7 +20,7 @@ import { RunsToolsContainer } from './containers/RunsToolsContainer';
 import { SpendContainer } from './containers/SpendContainer';
 import { ToolsContainer } from './containers/ToolsContainer';
 import { DrillDownProvider } from './drill-down';
-import { DEFAULT_SECTION, type SectionKey, routeFromHash } from './hash-section';
+import { DEFAULT_SECTION, routeFromHash, type SectionKey } from './hash-section';
 import {
   ActivityIcon,
   CalendarIcon,
@@ -37,6 +34,9 @@ import {
   UsersIcon,
   WrenchIcon,
 } from './icons';
+import { LiveSection } from './LiveSection';
+import { OrganizationChip } from './OrganizationChip';
+import { SectionBoundary } from './SectionBoundary';
 import { Button } from './ui/button';
 import { BareInput } from './ui/input';
 import { StatusDot } from './ui/kit';

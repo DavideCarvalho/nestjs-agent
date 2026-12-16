@@ -9,7 +9,7 @@ const STOP = new Set(
 function terms(text: string): Set<string> {
   return new Set(
     (
-      text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}.\-]*[\p{L}\p{N}]|[\p{L}\p{N}]{3,}/gu) ?? []
+      text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}.-]*[\p{L}\p{N}]|[\p{L}\p{N}]{3,}/gu) ?? []
     ).filter((term) => term.length >= 3 && !STOP.has(term)),
   );
 }

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { RunDetailPanel } from './RunDetailPanel';
 import { MOCK_RUN_DETAIL } from './mock-data';
+import { RunDetailPanel } from './RunDetailPanel';
 
 /**
  * A delegated run's parent is on the row, and the drill-down is where an operator is standing when

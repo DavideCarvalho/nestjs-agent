@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// biome-ignore-all lint/correctness/noReactNativeRawText: web React DOM markup; the package also ships a separate React Native entry
 
 import { act, cleanup, render, screen } from '@testing-library/react';
 import type { UIMessage } from 'ai';

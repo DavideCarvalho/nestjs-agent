@@ -1,11 +1,11 @@
 import {
+  type Actor,
   AGENT_ROLES_POLICY,
   AGENT_TOOL_REGISTRY,
-  type Actor,
-  type RolesPolicy,
-  type ToolRegistry,
   closeEmptyRoles,
   personalAgentGate,
+  type RolesPolicy,
+  type ToolRegistry,
 } from '@dudousxd/nestjs-agent-core';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';

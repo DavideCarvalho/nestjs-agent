@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parsePartialJson } from '../partial-json.js';
 import type { PartialToolInput, ToolInputPreview } from '../spi/tool.js';
 import { Card, Chart, DataTable, KpiCards, Stack } from './builtins.js';
-import { Sandbox, defineCatalog, defineComponent, genuiTools, partialTree } from './index.js';
+import { defineCatalog, defineComponent, genuiTools, partialTree, Sandbox } from './index.js';
 
 const catalog = defineCatalog([Stack, Card, Chart, DataTable, KpiCards]);
 

@@ -3,8 +3,8 @@ import { type ChunkOptions, chunkText } from './chunk.js';
 import { EmbeddingRetriever, type EmbeddingRetrieverOptions } from './embedding-retriever.js';
 import { type EmbeddingUsage, embedCountingUsage } from './embedding-usage.js';
 import { FilteredRetriever } from './filtered-retriever.js';
-import { type RetrievalTool, createRetrievalTool } from './retrieval-tool.js';
-import { type VectorStore, replaceDocumentChunks } from './vector-store.js';
+import { createRetrievalTool, type RetrievalTool } from './retrieval-tool.js';
+import { replaceDocumentChunks, type VectorStore } from './vector-store.js';
 
 /** The metadata key separating models that share one store. Reserved: it always wins over yours. */
 export const RAG_ENTITY_KEY = 'ragEntity';

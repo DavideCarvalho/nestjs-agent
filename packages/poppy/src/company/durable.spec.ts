@@ -17,7 +17,7 @@ import {
 import { InMemoryStateStore } from '@dudousxd/nestjs-durable-core';
 import { type DynamicModule, Injectable, type Type } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PersonalAgentTurnService } from '../turn.js';
 import type { PoppyPrincipal } from './auth.js';
 import { PoppyConversations } from './conversations.js';
@@ -168,8 +168,10 @@ describe('Poppy over the durable runner (a single engine)', () => {
     });
     expect(await replyOf(conversations, conversationId, 6000)).toBe('Hello from the agent');
     expect(Date.now() - startedAt).toBeLessThan(5000);
-    const turns = await app.state.listRuns({ workflow: 'agent.run' });
-    expect(turns.map((run) => run.status)).toEqual(['completed']);
+    await vi.waitFor(async () => {
+      const turns = await app.state.listRuns({ workflow: 'agent.run' });
+      expect(turns.map((run) => run.status)).toEqual(['completed']);
+    });
     // The conversation settles: nothing left running for it.
     await sleep(50);
     expect((await conversations.read(principal, conversationId, {})).status).toBe('idle');
@@ -198,8 +200,10 @@ describe('Poppy over the durable runner (a single engine)', () => {
       message: { id: 'msg_1', sender: 'agent', text: 'coordinate' },
     });
     expect(await replyOf(conversations, conversationId, 7000)).toContain('All done.');
-    const runs = await app.state.listRuns({ workflow: 'agent.run' });
-    // The orchestrator's turn and the helper's, both finished.
-    expect(runs.map((run) => run.status)).toEqual(['completed', 'completed']);
+    await vi.waitFor(async () => {
+      const runs = await app.state.listRuns({ workflow: 'agent.run' });
+      // The orchestrator's turn and the helper's, both finished.
+      expect(runs.map((run) => run.status)).toEqual(['completed', 'completed']);
+    });
   });
 });

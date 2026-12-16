@@ -8,8 +8,8 @@ import type {
 import { InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
-import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { AgentService } from './agent.service.js';
+import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { LedgerQuotaProvider } from './ledger-quota-provider.js';
 import { ActionProposalService } from './proposals/action-proposal.service.js';
 import { AnonymousActorResolver } from './resolver/anonymous-actor-resolver.js';

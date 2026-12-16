@@ -1,25 +1,25 @@
 import { InMemoryAgentStore, InMemoryTokenStreamSink } from '@dudousxd/nestjs-agent-testing';
 import { describe, expect, it } from 'vitest';
-import {
-  type GenuiCallRow,
-  GenuiRunRecorder,
-  GenuiTurnTelemetry,
-  classifyGenuiError,
-  observeGenuiFrames,
-  scrubGenuiError,
-  summarizeGenuiCalls,
-} from './genui-telemetry.js';
 import { defineCatalog } from './genui/catalog.js';
 import { defineSandbox } from './genui/sandbox.js';
 import { genuiTools } from './genui/tools.js';
 import {
+  classifyGenuiError,
+  type GenuiCallRow,
+  GenuiRunRecorder,
+  GenuiTurnTelemetry,
+  observeGenuiFrames,
+  scrubGenuiError,
+  summarizeGenuiCalls,
+} from './genui-telemetry.js';
+import {
   DefaultRolesPolicy,
+  encodeStreamEvent,
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
-  ToolRegistry,
-  encodeStreamEvent,
   runAgentLoop,
+  ToolRegistry,
 } from './index.js';
 
 describe('classifyGenuiError', () => {

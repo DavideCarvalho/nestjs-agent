@@ -7,9 +7,9 @@ import type {
 } from '@dudousxd/nestjs-agent-core';
 import { ResourceAuthError } from '../client/index.js';
 import {
+  normalizeDomain,
   type PoppyConnectionToolsOptions,
   type TwoStepConvention,
-  normalizeDomain,
 } from './config.js';
 import { OAuthError, PoppyCompanyNotAllowedError, type PoppyConnections } from './service.js';
 

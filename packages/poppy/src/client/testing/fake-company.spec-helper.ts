@@ -6,16 +6,16 @@
  * recorded in `violations` so tests can assert there were none.
  */
 import { createHash, randomBytes } from 'node:crypto';
-import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import {
-  EmbeddedJWK,
-  type JWK,
   calculateJwkThumbprint,
   createLocalJWKSet,
   decodeProtectedHeader,
+  EmbeddedJWK,
+  type JWK,
   jwtVerify,
 } from 'jose';
 import { z } from 'zod';

@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import {
+  createNoopEmitUi,
   DefaultRolesPolicy,
   ToolInputDriftError,
   ToolRegistry,
-  createNoopEmitUi,
 } from './index.js';
+
 const ctx = {
   actor: { id: 'owner' },
   threadId: 'thread',

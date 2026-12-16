@@ -1,11 +1,11 @@
 import type { ModelProvider, ModelTurnArgs, ModelTurnResult } from '@dudousxd/nestjs-agent-core';
 import {
   type Catalog,
-  GENUI_TREE_COMPONENT,
-  type GenuiCatalogScope,
   componentToText,
   defineCatalog,
   defineComponent,
+  GENUI_TREE_COMPONENT,
+  type GenuiCatalogScope,
   treeToText,
 } from '@dudousxd/nestjs-agent-core/genui';
 import { InMemoryAgentStore, InMemoryTokenStreamSink } from '@dudousxd/nestjs-agent-testing';

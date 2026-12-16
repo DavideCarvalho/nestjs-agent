@@ -32,7 +32,9 @@ import type {
   ThreadWhere,
   TimestampRange,
   ToolCallActivityRow,
+  ToolCallStatus,
   ToolCallWhere,
+  ToolKind,
   ToolStatRow,
   UsageBreakdownFilter,
   UsageBreakdownRow,
@@ -51,7 +53,6 @@ import {
   truncateDetailContent,
   usageRangeBounds,
 } from '@dudousxd/nestjs-agent-core';
-import type { ToolCallStatus, ToolKind } from '@dudousxd/nestjs-agent-core';
 import type { EntityManager } from '@mikro-orm/core';
 import { sql } from '@mikro-orm/core';
 import { AgentGenuiCall } from './entities/agent-genui-call.entity';

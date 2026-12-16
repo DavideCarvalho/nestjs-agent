@@ -16,7 +16,6 @@ import type { MikroORM } from '@mikro-orm/sqlite';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { agentSchemaSql } from './agent-schema-sql';
 import { agentManagedTables, ensureAgentSchema } from './ensure-schema';
-import { agentEntities } from './entities';
 import { AgentMessage } from './entities/agent-message.entity';
 import { AgentRun, type AgentRunStatus } from './entities/agent-run.entity';
 import { AgentThread } from './entities/agent-thread.entity';

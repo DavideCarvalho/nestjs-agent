@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
+import { buildSandboxDocument, defineSandbox, sandboxPartialProps } from '../sandbox.js';
 import { prepareSandboxJsx, transpileJsx } from '../sandbox-jsx.js';
 import { kitDocsToModelText, sandboxJsxRuntime } from '../sandbox-kit.js';
 import { tailwindDirectivesFromCss } from '../sandbox-styles.js';
@@ -13,11 +14,10 @@ import {
   themeToModelText,
   themeVarsFromCss,
 } from '../sandbox-theme.js';
-import { buildSandboxDocument, defineSandbox, sandboxPartialProps } from '../sandbox.js';
 import { resolveSandboxServer, sandboxKitDiscovery } from './discover.js';
 import { generateSandboxKitDocs } from './docs.js';
 import { globToRegExp, resolveSandboxKitFiles } from './files.js';
-import { type GenuiSandboxKitOptions, createGenuiSandboxKitPlugin } from './plugin.js';
+import { createGenuiSandboxKitPlugin, type GenuiSandboxKitOptions } from './plugin.js';
 import { writeSandboxKitDocs } from './write.js';
 
 /** The plugin with the defaults `@dudousxd/nestjs-agent/vite`'s `genuiSandboxKit()` passes. */
@@ -234,7 +234,7 @@ describe('kit docs generator', () => {
     expect(button?.inherits).toBe('button');
     expect(button?.props.find((prop) => prop.name === 'variant')).toEqual({
       name: 'variant',
-      type: '"default" | "outline" | "ghost" | "destructive"',
+      type: '"default" | "destructive" | "ghost" | "outline"',
       required: false,
       description: 'How the button looks.',
       default: '"default"',
@@ -251,7 +251,7 @@ describe('kit docs generator', () => {
     );
     const text = kitDocsToModelText({ components: docs });
     expect(text).toContain('- <Button> A button');
-    expect(text).toContain('variant?: "default" | "outline" | "ghost" | "destructive" = "default"');
+    expect(text).toContain('variant?: "default" | "destructive" | "ghost" | "outline" = "default"');
     expect(text).toContain('…and every <button> attribute');
   }, 60_000);
 

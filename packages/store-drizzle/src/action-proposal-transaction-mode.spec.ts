@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { actionProposalTransactionMode } from './action-proposal-transaction-mode.js';
+
 it.each([
   'D1Database',
   'NeonHttpDatabase',

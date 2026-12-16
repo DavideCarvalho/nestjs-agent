@@ -9,11 +9,11 @@ import { z } from 'zod';
 import {
   type AgentLoopDeps,
   type AgentLoopHooks,
+  agentFailureCode,
   DefaultRolesPolicy,
   RunCancelledError,
-  ToolRegistry,
-  agentFailureCode,
   runAgentLoop,
+  ToolRegistry,
 } from './index.js';
 
 const RUN_ID = 'run-1';

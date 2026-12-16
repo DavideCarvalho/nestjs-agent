@@ -158,13 +158,12 @@ export class AgentChatTransport implements ChatTransport<UIMessage> {
   private currentThreadId: string | undefined;
 
   /**
-   * One attempt at a time. The AI SDK keeps a single in-flight response per chat and decides
-   * whether its streamed message REPLACES the list's last entry or is appended by comparing that
-   * response's message id against the last entry alone. Two attempts writing into one chat
-   * therefore append alternating copies of each other's message, and the list ends up holding
-   * several entries under each id — which React renders as duplicate keys.
+   * Live attempts, by token. The SDK keeps one active response/resume request and aborts the
+   * previous one before starting the next (including React StrictMode's doubled mount effect), so
+   * an attempt may still be settling when its replacement calls in. Track each separately: the
+   * chat is busy while any is live, and ending an aborted one must not clear its replacement.
    */
-  private attemptLive = false;
+  private readonly activeAttempts = new Set<symbol>();
 
   private readonly backend: AgentBackend;
 
@@ -198,14 +197,24 @@ export class AgentChatTransport implements ChatTransport<UIMessage> {
    * attempt the SDK lets a transport decline.
    */
   get isAttemptLive(): boolean {
-    return this.attemptLive;
+    return this.activeAttempts.size > 0;
+  }
+
+  private beginAttempt(): symbol {
+    const token = Symbol('agent-chat-attempt');
+    this.activeAttempts.add(token);
+    return token;
+  }
+
+  private endAttempt(token: symbol): void {
+    this.activeAttempts.delete(token);
   }
 
   async sendMessages(
     options: Parameters<ChatTransport<UIMessage>['sendMessages']>[0],
   ): Promise<ReadableStream<UIMessageChunk>> {
     this.options.onAttemptStart?.();
-    this.attemptLive = true;
+    const attempt = this.beginAttempt();
     try {
       const lastMessage = options.messages.at(-1);
       const message = lastMessage ? extractText(lastMessage) : '';
@@ -225,20 +234,24 @@ export class AgentChatTransport implements ChatTransport<UIMessage> {
       if (response.queued !== undefined) {
         // The thread already had a turn running (another tab, another device): the server queued
         // the message instead. Nothing streams; the chat learns it through a transient part.
-        this.attemptLive = false;
+        this.endAttempt(attempt);
         return queuedChunkStream(response.queued);
       }
       this.captureHeaderMeta(response);
       if (response.proposalDecision !== undefined) {
-        this.attemptLive = false;
+        this.endAttempt(attempt);
         return proposalDecisionChunkStream(response.proposalDecision);
       }
-      return this.toChunkStream(response, {
-        ...(headers !== undefined ? { headers } : {}),
-        ...(options.abortSignal ? { signal: options.abortSignal } : {}),
-      });
+      return this.toChunkStream(
+        response,
+        {
+          ...(headers !== undefined ? { headers } : {}),
+          ...(options.abortSignal ? { signal: options.abortSignal } : {}),
+        },
+        attempt,
+      );
     } catch (error) {
-      this.attemptLive = false;
+      this.endAttempt(attempt);
       throw error;
     }
   }
@@ -246,37 +259,46 @@ export class AgentChatTransport implements ChatTransport<UIMessage> {
   async reconnectToStream(
     options: Parameters<ChatTransport<UIMessage>['reconnectToStream']>[0],
   ): Promise<ReadableStream<UIMessageChunk> | null> {
-    // Already attached: a second reconnect replays the SAME buffered frames into the SAME chat, so
-    // it adds a duplicate of the message the first attempt is writing rather than a second turn.
-    // React StrictMode runs the SDK's resume effect twice on mount, which makes this the ordinary
-    // case and not an edge one. `null` is the SDK's own "nothing to resume" answer and, unlike a
-    // throw, leaves it holding no state for an attempt that never happened.
-    if (this.attemptLive) return null;
     this.options.onAttemptStart?.();
     const runId = this.options.getResumeRunId?.();
     // No buffered run → resolve null without a network round-trip so we
     // never surface a 404 from a doomed resume GET.
     if (runId === undefined) return null;
-    this.attemptLive = true;
+    // The SDK aborts its previous resume request before calling again (React StrictMode mounts the
+    // automatic-resume effect twice); that aborted request's stream cancels itself and only removes
+    // its own attempt token, so this replacement reconnect proceeds normally.
+    const attempt = this.beginAttempt();
     try {
+      // Let a StrictMode mount→cleanup→mount sequence abort its first, doomed resume before it
+      // opens a network request: the second call supersedes it with the one real GET.
+      await Promise.resolve();
+      if (options.abortSignal?.aborted === true) {
+        this.endAttempt(attempt);
+        return null;
+      }
       const headers = headerRecord(options.headers);
       const response = await this.backend.resumeChatStream({
         runId,
         ...(headers !== undefined ? { headers } : {}),
+        ...(options.abortSignal ? { signal: options.abortSignal } : {}),
       });
       if (response === null) {
-        this.attemptLive = false;
+        this.endAttempt(attempt);
         this.options.onResumeGone?.(runId);
         return null;
       }
       this.captureHeaderMeta(response);
       this.options.onResumeAttached?.(response.runId ?? runId);
-      return this.toChunkStream(response, {
-        runId,
-        ...(headers !== undefined ? { headers } : {}),
-      });
+      return this.toChunkStream(
+        response,
+        {
+          runId,
+          ...(headers !== undefined ? { headers } : {}),
+        },
+        attempt,
+      );
     } catch (error) {
-      this.attemptLive = false;
+      this.endAttempt(attempt);
       throw error;
     }
   }
@@ -314,6 +336,7 @@ export class AgentChatTransport implements ChatTransport<UIMessage> {
   private toChunkStream(
     source: ChatStreamResponse,
     context: { runId?: string; headers?: Record<string, string>; signal?: AbortSignal },
+    attempt: symbol,
   ): ReadableStream<UIMessageChunk> {
     let reader = source.body.getReader();
     let decoder = new TextDecoder();
@@ -403,7 +426,7 @@ export class AgentChatTransport implements ChatTransport<UIMessage> {
     // Every way out of the read loop below passes through here: the attempt is over the moment its
     // chunk stream terminates, and a latch left set would refuse every later turn.
     const endAttempt = () => {
-      this.attemptLive = false;
+      this.endAttempt(attempt);
     };
 
     return new ReadableStream<UIMessageChunk>({

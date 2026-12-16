@@ -1,5 +1,5 @@
 import type { Passage, RetrieveOptions, Retriever } from '@dudousxd/nestjs-agent-core';
-import { type RetrievalDescriptor, describeSource } from './retrieval-descriptor.js';
+import { describeSource, type RetrievalDescriptor } from './retrieval-descriptor.js';
 
 /**
  * Wraps a `Retriever` so every `retrieve` call ANDs a fixed metadata `filter` on top of whatever the

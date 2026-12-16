@@ -27,12 +27,10 @@ import { AgentPoppyModule } from './agent-poppy.module.js';
 import type { AgentPoppyModuleOptions } from './agent-poppy.options.js';
 import { POPPY_AUTHENTICATE_SLOT } from './auth.js';
 import { PoppyConversations } from './conversations.js';
-import { POPPY_ENDPOINTS_SLOT, announcedPoppyEndpoints } from './endpoints.js';
+import { announcedPoppyEndpoints, POPPY_ENDPOINTS_SLOT } from './endpoints.js';
 import {
-  ChunkedModel,
-  type Script,
-  U1,
   auth,
+  ChunkedModel,
   companyMessages,
   fakeResolver,
   get,
@@ -40,9 +38,11 @@ import {
   openSse,
   post,
   readUntil,
+  type Script,
   seen,
   settled,
   sleep,
+  U1,
 } from './poppy.spec-helper.js';
 
 const ran: string[] = [];

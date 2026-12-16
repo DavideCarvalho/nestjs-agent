@@ -1,5 +1,6 @@
 import {
   type DescribedModel,
+  encodeStreamEvent,
   type MessageAttachment,
   type MessageUsage,
   type ModelCatalog,
@@ -9,16 +10,16 @@ import {
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
+  schemaExtensionOf,
+  staticModelCatalog,
   type ToolCallRequest,
   type ToolDefinition,
   type ToolResult,
-  encodeStreamEvent,
-  schemaExtensionOf,
-  staticModelCatalog,
 } from '@dudousxd/nestjs-agent-core';
 import type { StandardJSONSchemaV1, StandardSchemaV1 } from '@standard-schema/spec';
 import {
   type AssistantContent,
+  asSchema,
   type CallSettings,
   type Experimental_DownloadFunction,
   type FilePart,
@@ -26,19 +27,18 @@ import {
   type ImagePart,
   type JSONSchema7,
   type JSONValue,
+  jsonSchema,
   type LanguageModel,
   type LanguageModelUsage,
   Output,
   type ProviderMetadata,
   type ModelMessage as SdkModelMessage,
+  streamText,
   type TextPart,
   type ToolCallPart,
   type ToolResultPart,
   type ToolSet,
   type TypedToolCall,
-  asSchema,
-  jsonSchema,
-  streamText,
   tool,
 } from 'ai';
 import type { ZodTypeAny } from 'zod';
@@ -693,5 +693,6 @@ function toFiniteNumber(value: JSONValue | undefined): number | undefined {
 function asJsonObject(
   value: JSONValue | undefined,
 ): { [key: string]: JSONValue | undefined } | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value) ? value : undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  return value as { [key: string]: JSONValue | undefined };
 }

@@ -55,29 +55,29 @@
     "typecheck:specs": "tsc -p tsconfig.spec.json"
   },
   "peerDependencies": {
-    "@dudousxd/nestjs-agent-core": ">=0.10.0 <1.0.0",
+    "@dudousxd/nestjs-agent-core": ">=0.10.0 <2.0.0",
     "@nestjs/common": "^10.0.0 || ^11.0.0 || ^12.0.0"
   },
   "dependencies": {
-    "@dudousxd/nestjs-diagnostics": ">=0.7.0 <1.0.0",
+    "@dudousxd/nestjs-diagnostics": "^0.13.0 || ^1.0.0",
     "@standard-schema/spec": "1.1.0"
   },
   "devDependencies": {
     "@dudousxd/nestjs-agent-core": "workspace:*",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
-    "@nestjs/common": "12.0.4",
-    "@nestjs/core": "12.0.4",
-    "@nestjs/testing": "12.0.4",
-    "@testcontainers/postgresql": "12.2.0",
+    "@nestjs/common": "^12.7.0",
+    "@nestjs/core": "12.7.1",
+    "@nestjs/testing": "12.7.1",
+    "@testcontainers/postgresql": "12.2.3",
     "@types/pg": "8.23.1",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
-    "redis": "6.2.1",
+    "redis": "6.4.0",
     "reflect-metadata": "0.2.2",
-    "testcontainers": "12.2.0",
-    "tsup": "8.5.1",
-    "typescript": "5.9.3",
-    "vitest": "2.1.9"
+    "testcontainers": "12.2.3",
+    "tsup": "9.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   },
   "peerDependenciesMeta": {
     "@nestjs/common": {

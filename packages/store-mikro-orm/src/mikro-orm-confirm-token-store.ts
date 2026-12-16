@@ -1,6 +1,7 @@
 import type { ConfirmTokenClaim, ConfirmTokenStore } from '@dudousxd/nestjs-agent-core';
 import type { EntityManager } from '@mikro-orm/core';
-import { type AgentSchemaOptions, assertAgentSchema, forkIn, tableIn } from './schema-name';
+import { type AgentSchemaOptions, assertAgentSchema, tableIn } from './schema-name';
+
 /** The table {@link import('./entities/agent-confirm-token.entity').AgentConfirmToken} maps. */
 const TABLE = 'agent_confirm_token';
 

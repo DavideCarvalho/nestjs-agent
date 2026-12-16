@@ -5,7 +5,10 @@ import {
   type Actor,
   type AiToolCtx,
   ClosedRolesPolicy,
+  closeEmptyRoles,
+  createNoopEmitUi,
   DefaultRolesPolicy,
+  filterToolsByAllowList,
   type RolesPolicy,
   ToolDisabledError,
   ToolForbiddenError,
@@ -14,9 +17,6 @@ import {
   ToolNotFoundError,
   ToolRegistry,
   type ToolSpec,
-  closeEmptyRoles,
-  createNoopEmitUi,
-  filterToolsByAllowList,
 } from './index.js';
 
 /** A hand-rolled Standard Schema (no Zod) — proves the registry is validation-library-agnostic. */

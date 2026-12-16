@@ -19,25 +19,25 @@ import { agentTokenUsageSchema } from './agent-token-usage.entity';
 import { agentToolCallSchema } from './agent-tool-call.entity';
 import { ragIngestionLogSchema } from './rag-ingestion-log.entity';
 
-export * from './rag-ingestion-log.entity';
-export * from './agent-thread.entity';
+export * from './agent-action-proposal.entity';
+export * from './agent-channel-state.entity';
+export * from './agent-confirm-token.entity';
+export * from './agent-genui-call.entity';
 export * from './agent-memory.entity';
 export * from './agent-message.entity';
-export * from './agent-queued-message.entity';
-export * from './agent-tool-call.entity';
-export * from './agent-token-usage.entity';
-export * from './agent-genui-call.entity';
 export * from './agent-model-pricing.entity';
-export * from './agent-run.entity';
-export * from './agent-stream-frame.entity';
-export * from './agent-confirm-token.entity';
-export * from './agent-channel-state.entity';
-export * from './agent-action-proposal.entity';
+export * from './agent-poppy-connect.entity';
+export * from './agent-poppy-connection.entity';
 export * from './agent-poppy-conversation.entity';
 export * from './agent-poppy-event.entity';
 export * from './agent-poppy-message.entity';
-export * from './agent-poppy-connection.entity';
-export * from './agent-poppy-connect.entity';
+export * from './agent-queued-message.entity';
+export * from './agent-run.entity';
+export * from './agent-stream-frame.entity';
+export * from './agent-thread.entity';
+export * from './agent-token-usage.entity';
+export * from './agent-tool-call.entity';
+export * from './rag-ingestion-log.entity';
 
 /** Default string collation baked into {@link AGENT_ENTITIES} for MySQL parity (§5). */
 export const AGENT_COLLATION = 'utf8mb4_unicode_ci';

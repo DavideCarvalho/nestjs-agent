@@ -47,7 +47,7 @@ describe('the bare-React scan', () => {
 
   it('does not mistake code written out as a string for a use', () => {
     expect(
-      bareReactUse("const tag = 'React.Fragment'; const c = `React.createElement(${tag})`;"),
+      bareReactUse("const tag = 'React.Fragment'; const c = `React.createElement($" + '{tag})`;'),
     ).toBeNull();
   });
 });

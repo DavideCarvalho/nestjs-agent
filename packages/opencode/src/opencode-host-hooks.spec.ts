@@ -10,12 +10,12 @@ import { openCode } from './engine.js';
 import type { OpenCodeAmendment, OpenCodeHost, OpenCodeRunResult } from './host.js';
 import type { FakeScript } from './testing/fake-opencode.js';
 import {
-  type Harness,
-  type TestHost,
   bootEngine,
   eventually,
   frames,
   framesUntil,
+  type Harness,
+  type TestHost,
 } from './testing/harness.js';
 import type { PendingAsk } from './turn.js';
 
@@ -207,7 +207,10 @@ describe('OpenCodeHost session hooks', () => {
             beforePrompt: async ({
               sessionId,
               created,
-            }: { sessionId: string; created: boolean }) => {
+            }: {
+              sessionId: string;
+              created: boolean;
+            }) => {
               calls.push({ sessionId, created });
             },
           }),

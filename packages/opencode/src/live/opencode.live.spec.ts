@@ -9,7 +9,7 @@ import type { OpenCodeClient } from '../client.js';
 import { openCodeDurable } from '../durable/index.js';
 import { openCode } from '../engine.js';
 import type { OpenCodeHost, OpenCodeServer } from '../host.js';
-import { type Harness, bootEngine, frames, framesUntil, textOf } from '../testing/harness.js';
+import { bootEngine, frames, framesUntil, type Harness, textOf } from '../testing/harness.js';
 import { OpenCodeTurns } from '../turns.js';
 import { realClient } from './client-shape.js';
 

@@ -1,8 +1,8 @@
 import {
   type Actor,
   type ActorResolver,
-  type TenancyOption,
   readTenancy,
+  type TenancyOption,
   withContextTenant,
 } from '@dudousxd/nestjs-agent-core';
 

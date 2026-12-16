@@ -4,9 +4,9 @@ import {
   AGENT_PRICING_STORE,
   type AgentPricingStore,
   type DescribedModel,
+  ensureModelPricing,
   type ModelProvider,
   type PriceCatalogEntry,
-  ensureModelPricing,
 } from '@dudousxd/nestjs-agent-core';
 import {
   Inject,

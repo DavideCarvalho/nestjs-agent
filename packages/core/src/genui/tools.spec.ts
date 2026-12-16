@@ -280,11 +280,16 @@ describe('genuiTools with a per-request catalog', () => {
     expect(passthrough?.issues).toBeUndefined();
     const described = await show?.handler.describe?.({ actor: actorOf('acme'), threadId: 't9' });
     expect(described?.description).toContain('Tenant card v3.');
-    const schema = (
-      described?.inputSchema?.['~standard'] as unknown as {
-        jsonSchema: { input(options: unknown): { properties: { component: { enum: string[] } } } };
-      }
-    ).jsonSchema.input({});
+    const inputSchema = described?.inputSchema?.['~standard'] as unknown as
+      | {
+          jsonSchema: {
+            input(options: unknown): { properties: { component: { enum: string[] } } };
+          };
+        }
+      | undefined;
+    expect(inputSchema).toBeDefined();
+    if (inputSchema === undefined) throw new Error('expected the resolved input schema');
+    const schema = inputSchema.jsonSchema.input({});
     expect(schema.properties.component.enum).toEqual(['DealCard', 'TenantCard']);
     expect(seen.at(-1)).toMatchObject({ tenant: 'acme', threadId: 't9' });
   });

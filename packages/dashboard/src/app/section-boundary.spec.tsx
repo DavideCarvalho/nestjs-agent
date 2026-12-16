@@ -24,7 +24,10 @@ function Wrapper({ queryClient, children }: { queryClient: QueryClient; children
 function Section({
   label,
   attempts,
-}: { label: string; attempts: { count: number; until: number } }) {
+}: {
+  label: string;
+  attempts: { count: number; until: number };
+}) {
   const query = useSuspenseQuery({
     queryKey: [label],
     queryFn: async () => {
@@ -39,6 +42,26 @@ function Section({
 function Healthy() {
   const query = useSuspenseQuery({ queryKey: ['healthy'], queryFn: async () => 'healthy loaded' });
   return <div>{query.data}</div>;
+}
+
+function Slow({ gate }: { gate: Promise<void> }) {
+  const query = useSuspenseQuery({
+    queryKey: ['slow'],
+    queryFn: async () => {
+      await gate;
+      return 'slow loaded';
+    },
+  });
+  return <div>{query.data}</div>;
+}
+
+function Broken(): never {
+  throw new Error('Cannot read properties of undefined');
+}
+
+function Mounted() {
+  useEffect(() => {}, []);
+  return <Broken />;
 }
 
 describe('SectionBoundary', () => {
@@ -105,21 +128,10 @@ describe('SectionBoundary', () => {
       release = resolve;
     });
 
-    function Slow() {
-      const query = useSuspenseQuery({
-        queryKey: ['slow'],
-        queryFn: async () => {
-          await gate;
-          return 'slow loaded';
-        },
-      });
-      return <div>{query.data}</div>;
-    }
-
     render(
       <Wrapper queryClient={queryClient}>
         <SectionBoundary label="Reliability">
-          <Slow />
+          <Slow gate={gate} />
         </SectionBoundary>
       </Wrapper>,
     );
@@ -131,16 +143,6 @@ describe('SectionBoundary', () => {
 
   it('renders a render-time throw, not only a failed query', async () => {
     const queryClient = client();
-    function Broken(): never {
-      throw new Error('Cannot read properties of undefined');
-    }
-    // A component that throws on FIRST render, so the boundary is the only thing between a bad
-    // read-model row and a blank console.
-    function Mounted() {
-      useEffect(() => {}, []);
-      return <Broken />;
-    }
-
     render(
       <Wrapper queryClient={queryClient}>
         <SectionBoundary label="Models">

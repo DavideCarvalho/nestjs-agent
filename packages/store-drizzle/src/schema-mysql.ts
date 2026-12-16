@@ -1,8 +1,12 @@
-import { canonicalActionProposalJson } from '@dudousxd/nestjs-agent-core';
 import type {
   ActionProposal,
   Actor,
+  AgentHostContext,
   AgentUiComponent,
+  CostSource,
+  GenuiErrorCategory,
+  GenuiToolMarker,
+  GenuiValidity,
   MemoryOrigin,
   MessageAttachment,
   MessageFeedback,
@@ -10,6 +14,8 @@ import type {
   MessageUsage,
   PageContext,
   QueuePause,
+  RecordGenuiCallInput,
+  RunStepTiming,
   ToolCallRequest,
   ToolCallStatus,
   ToolConfirmation,
@@ -17,15 +23,7 @@ import type {
   ToolResult,
   UsagePurpose,
 } from '@dudousxd/nestjs-agent-core';
-import type {
-  AgentHostContext,
-  CostSource,
-  GenuiErrorCategory,
-  GenuiToolMarker,
-  GenuiValidity,
-  RecordGenuiCallInput,
-  RunStepTiming,
-} from '@dudousxd/nestjs-agent-core';
+import { canonicalActionProposalJson } from '@dudousxd/nestjs-agent-core';
 import type { UiCapabilities } from '@dudousxd/nestjs-agent-core/genui';
 import {
   bigint,

@@ -1,4 +1,4 @@
-import { assert, afterEach, describe, it, vi } from 'vitest';
+import { afterEach, assert, describe, it, vi } from 'vitest';
 import { runCli } from './cli/main.js';
 import { type World, world } from './testing/setup.spec-helper.js';
 

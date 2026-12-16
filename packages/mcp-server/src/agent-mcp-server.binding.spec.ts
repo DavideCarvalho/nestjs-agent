@@ -3,7 +3,7 @@ import { AgentModule, AiTool } from '@dudousxd/nestjs-agent';
 import type { Actor } from '@dudousxd/nestjs-agent-core';
 import { FakeModelProvider, InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { Client } from '@modelcontextprotocol/client';
-import { InMemoryTransport, type McpServer } from '@modelcontextprotocol/server';
+import { InMemoryTransport } from '@modelcontextprotocol/server';
 import { type INestApplicationContext, Injectable } from '@nestjs/common';
 import { ModulesContainer } from '@nestjs/core';
 import { McpStdioServer, Tool } from '@nestjs/mcp';

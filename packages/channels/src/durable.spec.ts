@@ -3,12 +3,12 @@ import { InMemoryChannelStore } from '@dudousxd/nestjs-agent-core';
 import { InMemoryStateStore, WorkflowEngine } from '@dudousxd/nestjs-durable-core';
 import { describe, expect, it } from 'vitest';
 import {
-  type ScriptedFrame,
   channel,
   fakeAdapter,
   fakeService,
   inbound,
   request,
+  type ScriptedFrame,
   texts,
   until,
 } from './channels.spec-helper.js';

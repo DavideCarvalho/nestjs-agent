@@ -7,11 +7,12 @@ import { aiSdkModel, aiSdkModels, resetOpenRouterCostWarnings } from './ai-sdk-m
 // chunk `@openrouter/ai-sdk-provider@3` emits (`providerMetadata.openrouter.usage.cost`), so the
 // spec pins the key the provider ACTUALLY writes rather than one a hand-rolled fake made up.
 
-type StreamChunk = Awaited<ReturnType<MockLanguageModelV3['doStream']>> extends {
-  stream: ReadableStream<infer C>;
-}
-  ? C
-  : never;
+type StreamChunk =
+  Awaited<ReturnType<MockLanguageModelV3['doStream']>> extends {
+    stream: ReadableStream<infer C>;
+  }
+    ? C
+    : never;
 
 type FinishMetadata = Extract<StreamChunk, { type: 'finish' }>['providerMetadata'];
 

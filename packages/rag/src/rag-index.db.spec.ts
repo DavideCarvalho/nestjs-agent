@@ -5,7 +5,7 @@ import { pgTable, serial, text, uuid } from 'drizzle-orm/pg-core';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PgVectorStore } from './pg-vector-store.js';
-import { RagIndex, RagScopeRequiredError, anyOf } from './rag-index.js';
+import { anyOf, RagIndex, RagScopeRequiredError } from './rag-index.js';
 
 const documents = pgTable('rag_docs', {
   id: serial('id').primaryKey(),

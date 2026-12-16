@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  RUN_FAILED_MESSAGE,
   agentFailureCode,
   exposeStreamErrorDetails,
+  RUN_FAILED_MESSAGE,
   streamFailure,
   toolCallContext,
 } from './agent-loop.js';
 import {
-  RUN_ENDED_BEFORE_TOOL_CALL,
-  UNFINISHED_TOOL_CALL,
   danglingToolCallIds,
+  RUN_ENDED_BEFORE_TOOL_CALL,
   settleDanglingToolCalls,
+  UNFINISHED_TOOL_CALL,
 } from './dangling-tool-calls.js';
 import { settleDeadRun } from './dead-run.js';
 import { InMemoryAgentStore } from './in-memory-store.js';

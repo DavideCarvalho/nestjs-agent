@@ -5,7 +5,7 @@
 // suite (pg-vector-store.db.spec.ts) proves everything that needs a live engine.
 import { describe, expect, it, vi } from 'vitest';
 import type { PgClient } from './pg-vector-store.js';
-import { PgLexicalVectorStore, PgVectorStore, buildWhere } from './pg-vector-store.js';
+import { buildWhere, PgLexicalVectorStore, PgVectorStore } from './pg-vector-store.js';
 import { isLexicalVectorStore } from './vector-store.js';
 
 const NUL = String.fromCharCode(0);
@@ -243,8 +243,8 @@ describe('PgVectorStore.upsert (plain-object walk boundary)', () => {
 
     const metadataParam = calls[0]?.params[3];
     const parsed = JSON.parse(metadataParam as string) as Record<string, unknown>;
-    expect(Object.prototype.hasOwnProperty.call(parsed, '__proto__')).toBe(true);
-    expect(parsed.__proto__).toBe('admin');
+    expect(Object.hasOwn(parsed, '__proto__')).toBe(true);
+    expect(Object.getOwnPropertyDescriptor(parsed, '__proto__')?.value).toBe('admin');
   });
 });
 

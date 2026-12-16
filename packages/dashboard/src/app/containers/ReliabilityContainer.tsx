@@ -1,8 +1,8 @@
 import { parseAsString, useQueryStates } from 'nuqs';
 import type { GovernanceRange, RunFilter } from '../../client/agent-client';
-import { ReliabilitySection } from '../ReliabilitySection';
 import { useDrillDown } from '../drill-down';
 import { PAGE_SIZE, pagedTable } from '../paged-table';
+import { ReliabilitySection } from '../ReliabilitySection';
 import { pageParam, textParam } from '../url-state';
 import { useReliability, useRunsPage } from '../use-governance';
 

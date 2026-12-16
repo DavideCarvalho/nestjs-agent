@@ -5,7 +5,7 @@ import { math } from '@streamdown/math';
 import { mermaid } from '@streamdown/mermaid';
 // React must be in scope: the test transform (unplugin-swc) uses the classic JSX runtime,
 // matching the other components in this package (e.g. chat-input.tsx).
-import React, { type ComponentProps } from 'react';
+import { type ComponentProps } from 'react';
 import { Streamdown } from 'streamdown';
 
 type StreamdownProps = ComponentProps<typeof Streamdown>;

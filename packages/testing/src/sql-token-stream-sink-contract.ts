@@ -1,12 +1,18 @@
 import {
   AgentStreamError,
+  encodeStreamEvent,
   type SinkWriter,
-  type SqlTokenStreamSink,
   type SqlTokenStreamSinkOptions,
   type StreamError,
   type TokenStreamSink,
-  encodeStreamEvent,
 } from '@dudousxd/nestjs-agent-core';
+
+/** The SQL sink surface the contract drives: {@link TokenStreamSink} plus row-level checks. */
+export interface SqlSinkSubject extends TokenStreamSink {
+  open(runId: string): SinkWriter;
+  has(runId: string): Promise<boolean>;
+  purgeExpired(now?: number): Promise<number>;
+}
 
 /**
  * What a SQL sink under test needs: sink instances on "replicas" that share nothing but the
@@ -14,7 +20,7 @@ import {
  */
 export interface SqlSinkContractSubject {
   /** A sink on replica `replica` (0 = A, 1 = B), with the given options over the shared table. */
-  sinkOn(replica: number, options?: SqlTokenStreamSinkOptions): SqlTokenStreamSink;
+  sinkOn(replica: number, options?: SqlTokenStreamSinkOptions): SqlSinkSubject;
   /** How many rows the table holds for the run. */
   rowCount(runId: string): Promise<number>;
   /** The run's `seq` values, ascending. */

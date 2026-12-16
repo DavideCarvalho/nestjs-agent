@@ -1,10 +1,10 @@
 import {
   AgentStreamError,
+  encodeStreamEvent,
   type SinkWriter,
   type StreamError,
   type SubscribeOptions,
   type TokenStreamSink,
-  encodeStreamEvent,
 } from '@dudousxd/nestjs-agent-core';
 import type { Redis } from 'ioredis';
 

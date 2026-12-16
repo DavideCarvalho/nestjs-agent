@@ -7,13 +7,12 @@ import { describe, expect, it } from 'vitest';
 import {
   type AgentLoopDeps,
   type AgentLoopHooks,
-  type AgentStore,
   DefaultRolesPolicy,
   type HistoryPolicy,
   type ModelMessage,
   type RecordUsageInput,
-  ToolRegistry,
   runAgentLoop,
+  ToolRegistry,
   windowHistory,
 } from './index.js';
 

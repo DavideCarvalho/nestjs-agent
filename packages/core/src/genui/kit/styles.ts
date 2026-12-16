@@ -10,11 +10,11 @@ import { pathToFileURL } from 'node:url';
 import type { SandboxKitDocs } from '../sandbox-kit.js';
 import {
   type CssVocabulary,
-  type TailwindTokens,
   classTokensOf,
   extractCssVocabulary,
   isGeneratedClassName,
   purgeCss,
+  type TailwindTokens,
   tailwindDirectivesFromCss,
   tailwindTokensFromCss,
   tailwindV3ConfigToCss,

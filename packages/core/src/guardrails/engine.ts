@@ -14,7 +14,7 @@ import {
   type GuardrailStage,
   type Segment,
 } from './types.js';
-import { Vault, labelFor } from './vault.js';
+import { labelFor, Vault } from './vault.js';
 
 /**
  * One reported hit. `values` holds the distinct matched values so a caller can fingerprint them

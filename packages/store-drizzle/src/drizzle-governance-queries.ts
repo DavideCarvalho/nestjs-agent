@@ -54,10 +54,9 @@ import {
   usageRangeBounds,
 } from '@dudousxd/nestjs-agent-core';
 import {
-  type Column,
-  type SQL,
   and,
   asc,
+  type Column,
   count,
   desc,
   eq,
@@ -68,6 +67,7 @@ import {
   lt,
   lte,
   or,
+  type SQL,
   sql,
   sum,
 } from 'drizzle-orm';
@@ -84,7 +84,6 @@ import {
 import {
   type AgentRunStatus,
   agentGenuiCall,
-  agentMessage,
   agentRun,
   agentThread,
   agentTokenUsage,

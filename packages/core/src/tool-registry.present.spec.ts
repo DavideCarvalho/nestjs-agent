@@ -3,10 +3,10 @@ import { z } from 'zod';
 import { table } from './genui/index.js';
 import {
   type AiToolCtx,
-  DefaultRolesPolicy,
-  ToolRegistry,
   createFunctionalTool,
   createNoopEmitUi,
+  DefaultRolesPolicy,
+  ToolRegistry,
 } from './index.js';
 
 const ctx = (): AiToolCtx => ({

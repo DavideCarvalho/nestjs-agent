@@ -1,15 +1,16 @@
 import { AgentModule, AiTool } from '@dudousxd/nestjs-agent';
 import {
-  AGENT_TOOL_REGISTRY,
   type Actor,
-  type ToolRegistry,
+  AGENT_TOOL_REGISTRY,
   createNoopEmitUi,
+  type ToolRegistry,
 } from '@dudousxd/nestjs-agent-core';
 import { FakeModelProvider, InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import {
   All,
   type CanActivate,
   Controller,
+  createParamDecorator,
   type ExecutionContext,
   ForbiddenException,
   Get,
@@ -20,7 +21,6 @@ import {
   Scope,
   type Type,
   UseGuards,
-  createParamDecorator,
 } from '@nestjs/common';
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -29,8 +29,8 @@ import { AgentMcpServerModule } from '../agent-mcp-server.module.js';
 import type { AgentMcpServerModuleOptions } from '../agent-mcp-server.options.js';
 import { BearerTokenActorResolver } from '../bearer-token-actor-resolver.js';
 import { AGENT_MCP_ROUTE_TOOLS } from '../tokens.js';
-import { McpRouteDispatcher, defaultMcpRoutePrincipal } from './mcp-route-dispatcher.js';
 import { Mcp } from './mcp.decorator.js';
+import { defaultMcpRoutePrincipal, McpRouteDispatcher } from './mcp-route-dispatcher.js';
 
 const KEY = 'a-key-0123456789abcdef';
 const ACTOR: Actor = { id: 'u-1', roles: ['ANALYST'] };

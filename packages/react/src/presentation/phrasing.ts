@@ -1,8 +1,8 @@
 import {
-  type ToolCatalogEntry,
-  type ToolPresentation,
   fillPresentationTemplate,
   readPresentationPath,
+  type ToolCatalogEntry,
+  type ToolPresentation,
 } from '@dudousxd/nestjs-agent-core';
 
 /** Tool name → how the server said it is spoken about. */

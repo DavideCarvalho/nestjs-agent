@@ -77,7 +77,8 @@ class FakeRedis implements RedisPoppyClient, RedisPoppyConnectionClient {
 describe('RedisPoppyStore — the Poppy store contract', () => {
   for (const contractCase of POPPY_STORE_CONTRACT) {
     it(contractCase.name, async () =>
-      contractCase.run({ store: new RedisPoppyStore(new FakeRedis()) }));
+      contractCase.run({ store: new RedisPoppyStore(new FakeRedis()) }),
+    );
   }
 
   it('prefixes its keys', async () => {
@@ -118,7 +119,8 @@ describe('RedisPoppyStore — the Poppy store contract', () => {
 describe('RedisPoppyConnectionStore — the Poppy connection store contract', () => {
   for (const contractCase of POPPY_CONNECTION_STORE_CONTRACT) {
     it(contractCase.name, async () =>
-      contractCase.run({ store: new RedisPoppyConnectionStore(new FakeRedis()) }));
+      contractCase.run({ store: new RedisPoppyConnectionStore(new FakeRedis()) }),
+    );
   }
 
   it('expires a pending connect an hour after its own expiry, and keeps that on update', async () => {

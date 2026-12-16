@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import {
-  AGENT_DEPS_FACTORY,
-  AGENT_OPTIONS,
-  AGENT_STORE,
   type ActionProposal,
   ActionProposalExecutor,
   type ActionProposalOutcome,
   ActionProposalWorker,
+  AGENT_DEPS_FACTORY,
+  AGENT_OPTIONS,
+  AGENT_STORE,
   type AgentStore,
   assertIndependentActionCapabilities,
 } from '@dudousxd/nestjs-agent-core';
@@ -17,8 +17,8 @@ import {
   type OnModuleDestroy,
   type OnModuleInit,
 } from '@nestjs/common';
-import { AgentDepsFactory } from '../agent-deps.factory.js';
 import type { AgentModuleOptions } from '../agent.options.js';
+import { AgentDepsFactory } from '../agent-deps.factory.js';
 /** Called with a proposal the worker just settled (executed, or failed executing). */
 export type ActionProposalSettledListener = (proposal: ActionProposal) => void | Promise<void>;
 /** Called with a proposal outcome the worker just wrote to its thread. */

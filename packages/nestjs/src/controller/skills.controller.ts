@@ -1,11 +1,11 @@
 import {
+  type ActorResolver,
   AGENT_ACTOR_RESOLVER,
   AGENT_SKILLS,
-  type ActorResolver,
   CanAnyone,
+  offerSkills,
   type SkillCatalogEntry,
   type SkillsConfig,
-  offerSkills,
 } from '@dudousxd/nestjs-agent-core';
 import { Controller, Get, Inject, Optional, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';

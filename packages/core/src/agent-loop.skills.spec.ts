@@ -11,10 +11,10 @@ import {
   DefaultRolesPolicy,
   GLOBAL_SCOPE,
   type ModelTurnArgs,
+  runAgentLoop,
   type SkillProvider,
   type SkillSummary,
   ToolRegistry,
-  runAgentLoop,
 } from './index.js';
 
 const RUN_ID = 'run-1';

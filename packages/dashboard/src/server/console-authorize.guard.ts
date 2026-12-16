@@ -1,5 +1,6 @@
 import {
   type ArgumentsHost,
+  applyDecorators,
   type CanActivate,
   Catch,
   type ExceptionFilter,
@@ -11,7 +12,6 @@ import {
   SetMetadata,
   UseFilters,
   UseGuards,
-  applyDecorators,
 } from '@nestjs/common';
 import { HttpAdapterHost, ModuleRef } from '@nestjs/core';
 import {

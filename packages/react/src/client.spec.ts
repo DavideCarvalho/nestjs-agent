@@ -1,4 +1,4 @@
-import { type Mock, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, type Mock, vi } from 'vitest';
 import { AgentClient, AgentHttpError } from './client.js';
 
 function jsonResponse(body: unknown, init: { status?: number } = {}): Response {
@@ -109,7 +109,7 @@ describe('AgentClient', () => {
       expect(url).toBe('https://api.example.com/agent/attachments');
       expect(capturedInit?.method).toBe('POST');
       expect(capturedInit?.body).toBeInstanceOf(FormData);
-      expect((capturedInit?.body as FormData).get('file')).toBe(file);
+      expect((capturedInit?.body as FormData | undefined)?.get('file')).toBe(file);
       // No content-type header set — the browser must own the multipart boundary.
       const headers = new Headers(capturedInit?.headers);
       expect(headers.get('content-type')).toBeNull();

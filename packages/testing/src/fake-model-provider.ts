@@ -1,8 +1,8 @@
 import {
+  encodeStreamEvent,
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
-  encodeStreamEvent,
 } from '@dudousxd/nestjs-agent-core';
 
 /**

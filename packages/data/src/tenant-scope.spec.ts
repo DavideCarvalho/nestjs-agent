@@ -5,8 +5,10 @@ import { TenantScopeRewriter } from './tenant-scope.js';
 const scope = ({
   tables = ['vehicle'],
   ...options
-}: { onMissingTenant?: 'reject' | 'passthrough'; tables?: string[] } = {}) =>
-  new TenantScopeRewriter({ tenantColumn: 'base_id', scopedTables: tables, ...options });
+}: {
+  onMissingTenant?: 'reject' | 'passthrough';
+  tables?: string[];
+} = {}) => new TenantScopeRewriter({ tenantColumn: 'base_id', scopedTables: tables, ...options });
 
 /** How many times the tenant constraint was added to the rewritten SQL. */
 const predicates = (sql: string) => sql.match(/`\.`base_id` = 'tenant-a'/g)?.length ?? 0;

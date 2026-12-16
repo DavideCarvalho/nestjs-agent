@@ -6,7 +6,7 @@ import {
 import { FakeEmbeddingProvider } from '@dudousxd/nestjs-agent-testing';
 import { describe, expect, it, vi } from 'vitest';
 import type { MediaAttachEvent } from './media-events.js';
-import { type MediaIngestionDeps, ingestMediaFile, removeMedia } from './media-ingestion.js';
+import { ingestMediaFile, type MediaIngestionDeps, removeMedia } from './media-ingestion.js';
 import { defaultTextExtractor } from './text-extractor.js';
 
 function attachEvent(overrides: Partial<MediaAttachEvent> = {}): MediaAttachEvent {

@@ -4,14 +4,14 @@ import { z } from 'zod';
 import {
   type AgentLoopDeps,
   type AgentLoopHooks,
+  createNoopEmitUi,
   DefaultRolesPolicy,
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
-  ToolRegistry,
-  createNoopEmitUi,
   runAgentLoop,
   settleAll,
+  ToolRegistry,
 } from './index.js';
 
 const RUN_ID = 'run-1';

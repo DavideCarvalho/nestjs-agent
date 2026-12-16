@@ -1,13 +1,10 @@
 import type { ModelMessage } from '@dudousxd/nestjs-agent-core';
 import { FakeModelProvider, InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { MediaModule } from '@dudousxd/nestjs-media';
-import {
-  InMemoryDriver,
-  InMemoryMediaStore,
-  InMemoryUploadSessionStore,
-} from '@dudousxd/nestjs-media-testing';
+import { InMemoryMediaStore, InMemoryUploadSessionStore } from '@dudousxd/nestjs-media-testing';
 import { Injectable } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { InMemoryDisk, StorageModule } from '@nestjs/storage';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -32,9 +29,8 @@ async function boot() {
   const mediaStore = new InMemoryMediaStore();
   const moduleRef = await Test.createTestingModule({
     imports: [
+      StorageModule.forRoot({ default: 'mem', disks: { mem: new InMemoryDisk() } }),
       MediaModule.forRoot({
-        default: 'mem',
-        disks: { mem: new InMemoryDriver() },
         store: mediaStore,
         uploadSessions: new InMemoryUploadSessionStore(),
         tus: { disk: 'mem' },

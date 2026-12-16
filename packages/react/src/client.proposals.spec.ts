@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { AgentClient } from './client.js';
+
 it('uses scoped proposal endpoints and sends only decision body fields', async () => {
   const fetch = vi.fn(
     async (_url: RequestInfo | URL, _options?: RequestInit) =>

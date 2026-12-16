@@ -1,3 +1,4 @@
+// biome-ignore-all lint/correctness/noReactNativeRawText: web React DOM markup; the package also ships a separate React Native entry
 import type { UIMessage } from 'ai';
 import React from 'react';
 import { UiActionChip } from '../genui/ui-action-chip.js';

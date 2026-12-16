@@ -1,6 +1,6 @@
 import type { MemoryOrigin } from '@dudousxd/nestjs-agent-core';
 import { EntityRepository, EntityRepositoryType, EntitySchema } from '@mikro-orm/core';
-import { DATETIME, LongTextType, identityCollation } from './column-types';
+import { DATETIME, identityCollation, LongTextType } from './column-types';
 
 /**
  * One thing the assistant believes, held at one scope — the row behind

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { JudgeVerdictError, discardingSink, parseJudgeVerdict } from './judge.js';
+import { discardingSink, JudgeVerdictError, parseJudgeVerdict } from './judge.js';
 
 describe('parseJudgeVerdict', () => {
   it('normalizes the 0-5 band onto 0..1 and keeps the raw band in metadata', () => {

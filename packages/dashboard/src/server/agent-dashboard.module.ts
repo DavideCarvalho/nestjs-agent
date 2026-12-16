@@ -17,8 +17,8 @@ import { DashboardService } from './dashboard.service.js';
 import { AgentDevToolsRegistration } from './dev-tools.js';
 import {
   type AgentConsoleFederation,
-  DASHBOARD_FEDERATION,
   assertValidFederation,
+  DASHBOARD_FEDERATION,
 } from './federation.js';
 import { normalizeDashboardPath } from './normalize-path.js';
 import {

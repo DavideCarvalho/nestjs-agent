@@ -1,8 +1,9 @@
-import { type Server, createServer } from 'node:http';
+import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { AGENT_SERVICE, AgentModule, type AgentModuleOptions } from '@dudousxd/nestjs-agent';
 import {
   AGENT_TOOL_REGISTRY,
+  encodeStreamEvent,
   InMemoryPoppyStore,
   type ModelProvider,
   type ModelTurnArgs,
@@ -10,7 +11,6 @@ import {
   type PoppyEvent,
   type PoppyStore,
   type ToolRegistry,
-  encodeStreamEvent,
 } from '@dudousxd/nestjs-agent-core';
 import { InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { Test } from '@nestjs/testing';

@@ -36,9 +36,7 @@ export interface McpCustomTransportConfig {
 }
 
 export type McpTransportConfig =
-  | McpStdioTransportConfig
-  | McpHttpTransportConfig
-  | McpCustomTransportConfig;
+  McpStdioTransportConfig | McpHttpTransportConfig | McpCustomTransportConfig;
 
 /** Somewhere to report a server that misbehaved. Structurally satisfied by NestJS's `Logger`. */
 export interface McpLogger {

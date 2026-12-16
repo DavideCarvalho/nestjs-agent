@@ -2,9 +2,9 @@ import { AgentModule } from '@dudousxd/nestjs-agent';
 import { AGENT_GOVERNANCE_QUERIES } from '@dudousxd/nestjs-agent-core';
 import {
   AgentDashboardModule,
-  type ConsoleAuthorize,
   anyAuthorize,
   authorizeByToken,
+  type ConsoleAuthorize,
 } from '@dudousxd/nestjs-agent-dashboard';
 import { FakeModelProvider, InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';

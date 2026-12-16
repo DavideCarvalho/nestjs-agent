@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import type { ComponentPresentation } from '@dudousxd/nestjs-agent-core/genui';
-import { type ReactNode, createElement } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactComponentRegistry } from './react-registry.js';
+
 export { createReactComponentRegistry, type ReactComponentRegistry } from './react-registry.js';
 
 export interface CaptureOptions {

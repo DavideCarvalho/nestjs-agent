@@ -775,10 +775,7 @@ describe('DashboardService.decideApproval', () => {
  * seams under test: the explicit `approvalActorRef` extractor and the app's `ActorResolver` fallback.
  */
 function buildApiController(
-  overrides: {
-    extractor?: (req: unknown) => string | undefined;
-    resolver?: ActorResolver;
-  } = {},
+  overrides: { extractor?: (req: unknown) => string | undefined; resolver?: ActorResolver } = {},
 ) {
   const calls: { method: 'approve' | 'reject'; toolCallId: string; opts?: unknown }[] = [];
   const service = new DashboardService(

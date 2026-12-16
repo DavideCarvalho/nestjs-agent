@@ -4,8 +4,6 @@ import { parsePartialJson } from '../partial-json.js';
 import type { PartialToolInput, ToolInputPreview } from '../spi/tool.js';
 import { Card, Stack } from './builtins.js';
 import {
-  SANDBOX_COMPONENT,
-  Sandbox,
   buildSandboxDocument,
   componentToText,
   defineCatalog,
@@ -14,6 +12,8 @@ import {
   partialTree,
   previewHtml,
   readUiAction,
+  SANDBOX_COMPONENT,
+  Sandbox,
   sandboxAction,
   sandboxCsp,
   uiActionText,

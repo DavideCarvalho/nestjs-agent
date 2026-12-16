@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
-import { type Server, createServer } from 'node:http';
+import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { SANDBOX_MESSAGE, buildSandboxDocument } from '@dudousxd/nestjs-agent-core/genui';
-import { type Page, chromium } from 'playwright-core';
+import { buildSandboxDocument, SANDBOX_MESSAGE } from '@dudousxd/nestjs-agent-core/genui';
+import { chromium, type Page } from 'playwright-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 /*

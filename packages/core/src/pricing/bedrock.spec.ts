@@ -14,9 +14,9 @@ import {
   parseBedrockModelId,
 } from './bedrock.js';
 import {
-  type PriceCatalogEntry,
   ensureModelPricing,
   normalizePriceEntries,
+  type PriceCatalogEntry,
 } from './boot-pricing.js';
 import { modelsDevRefsFor } from './models-dev.js';
 

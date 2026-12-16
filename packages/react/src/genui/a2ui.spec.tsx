@@ -5,8 +5,8 @@
  * `@a2ui/react`'s v0.9 renderer (a `MessageProcessor` + `A2uiSurface`), button clicks included.
  * Lives in the React package because that is where React and jsdom are.
  */
-import { A2uiSurface, basicCatalog } from '@a2ui/react/v0_9';
-import { A2uiMessageSchema, MessageProcessor } from '@a2ui/web_core/v0_9';
+import { A2uiSurface } from '@a2ui/react/v0_9';
+import { A2uiMessageSchema, basicCatalog, MessageProcessor } from '@a2ui/web_core/v0_9';
 import {
   A2UI_BASIC_CATALOG_ID,
   A2UI_LEGACY_BASIC_CATALOG_ID,
@@ -24,9 +24,9 @@ import {
 } from '@dudousxd/nestjs-agent-core/a2ui';
 import { AgUiEncoder, readForwardedProps } from '@dudousxd/nestjs-agent-core/ag-ui';
 import {
-  Sandbox,
   defineCatalog,
   readUiActionText,
+  Sandbox,
   sandboxAction,
   uiActionSummary,
   uiActionText,

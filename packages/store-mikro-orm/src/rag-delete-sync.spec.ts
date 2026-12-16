@@ -2,7 +2,7 @@ import { EntityManager, EntitySchema } from '@mikro-orm/core';
 import { MikroORM } from '@mikro-orm/sqlite';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { RagDeleteSubscriber, provideRagDeleteSync } from './rag-delete-sync';
+import { provideRagDeleteSync, RagDeleteSubscriber } from './rag-delete-sync';
 
 class Doc {
   id!: number;

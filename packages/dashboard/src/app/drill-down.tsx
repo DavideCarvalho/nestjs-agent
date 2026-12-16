@@ -1,9 +1,9 @@
-import { type ReactNode, createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { DetailDrawer } from './DetailDrawer';
+import { hashForSection, routeFromHash } from './hash-section';
 import { RunDetailPanel } from './RunDetailPanel';
 import { InlineError } from './SectionBoundary';
 import { ThreadDetailPanel } from './ThreadDetailPanel';
-import { hashForSection, routeFromHash } from './hash-section';
 import { Card } from './ui/card';
 import { Empty } from './ui/kit';
 import { useRunDetail, useThreadDetail } from './use-governance';

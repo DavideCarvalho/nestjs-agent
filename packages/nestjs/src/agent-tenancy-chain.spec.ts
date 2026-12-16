@@ -2,8 +2,8 @@ import type { Actor, AgentRunner, AgentStore, TenancyOption } from '@dudousxd/ne
 import { InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { ForbiddenException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
-import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { AgentService } from './agent.service.js';
+import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { LedgerQuotaProvider } from './ledger-quota-provider.js';
 import { ActionProposalService } from './proposals/action-proposal.service.js';
 import { tenantFillingResolver } from './resolver/tenant-filling-resolver.js';

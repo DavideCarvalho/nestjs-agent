@@ -1,8 +1,7 @@
 import {
-  type SkillContext,
+  compositeSkillProvider,
   type SkillProvider,
   type SkillsConfig,
-  compositeSkillProvider,
 } from '@dudousxd/nestjs-agent-core';
 import type { AgentSkillsOptions } from './agent.options.js';
 import type { DeclaredSkill } from './discovery/skill-discovery.service.js';

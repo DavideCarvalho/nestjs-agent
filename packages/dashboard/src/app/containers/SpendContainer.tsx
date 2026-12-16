@@ -1,6 +1,6 @@
 import type { GovernanceRange } from '../../client/agent-client';
-import { SpendSection } from '../SpendSection';
 import { useDrillDown } from '../drill-down';
+import { SpendSection } from '../SpendSection';
 import { useSpendSection } from '../use-governance';
 
 /**

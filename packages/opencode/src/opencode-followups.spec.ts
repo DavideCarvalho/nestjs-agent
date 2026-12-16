@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { openCode } from './engine.js';
 import { keyValueOpenCodeSessionStore } from './host.js';
 import type { FakeTurn } from './testing/fake-opencode.js';
-import { type Harness, bootEngine, eventually, frames, framesUntil } from './testing/harness.js';
+import { bootEngine, eventually, frames, framesUntil, type Harness } from './testing/harness.js';
 import { OpenCodeTurns } from './turns.js';
 
 const actor: Actor = { id: 'u1', roles: ['ADMIN'] };

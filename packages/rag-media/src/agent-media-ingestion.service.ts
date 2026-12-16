@@ -3,12 +3,12 @@ import { channelName } from '@dudousxd/nestjs-diagnostics';
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { outcomeContext, publishRagMediaFailed } from './diagnostics.js';
 import {
-  type MediaAttachEvent,
-  type MediaConversionEvent,
   envelopePayload,
   isMediaAttachEvent,
   isMediaConversionEvent,
   isMediaDeleteEvent,
+  type MediaAttachEvent,
+  type MediaConversionEvent,
 } from './media-events.js';
 import { type MediaIngestJob, runMediaIngestJob } from './media-ingest-job.js';
 import type { MediaIngestionDeps } from './media-ingestion.js';

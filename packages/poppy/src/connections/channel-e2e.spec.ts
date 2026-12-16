@@ -1,10 +1,10 @@
 import { AgentModule } from '@dudousxd/nestjs-agent';
-import { AgentChannelsModule, AgentChannelsService } from '@dudousxd/nestjs-agent-channels';
 import type {
   ChannelAdapter,
   InboundMessage,
   OutboundMessage,
 } from '@dudousxd/nestjs-agent-channels';
+import { AgentChannelsModule, AgentChannelsService } from '@dudousxd/nestjs-agent-channels';
 import { InMemoryAgentStore, InMemoryPoppyConnectionStore } from '@dudousxd/nestjs-agent-core';
 import { FakeModelProvider } from '@dudousxd/nestjs-agent-testing';
 import type { INestApplication } from '@nestjs/common';
@@ -13,7 +13,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { generateEs256Key } from '../client/keys.js';
 import { FakeCompany } from '../client/testing/fake-company.spec-helper.js';
 import { AgentPoppyConnectionsModule } from './agent-poppy-connections.module.js';
-import { SECRET, direct, freePort, required } from './connections.spec-helper.js';
+import { direct, freePort, required, SECRET } from './connections.spec-helper.js';
 
 vi.setConfig({ testTimeout: 30_000 });
 

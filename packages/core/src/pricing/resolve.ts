@@ -12,9 +12,9 @@ import {
 import {
   type BootPricingLog,
   CATALOG_TIMEOUT_MS,
-  type PriceCatalogOptions,
   ensureModelPricing,
   normalizePriceEntries,
+  type PriceCatalogOptions,
 } from './boot-pricing.js';
 import { lookupModelsDevPricesEach, modelsDevRefsFor } from './models-dev.js';
 

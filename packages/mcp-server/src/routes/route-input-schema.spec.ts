@@ -195,9 +195,9 @@ describe('routeInputSchema — what it accepts', () => {
     }),
   );
 
-  it('reduces path and query values to the text a request carries', () => {
+  it('reduces path and query values to the text a request carries', async () => {
     // A ParseIntPipe parses a string, because on the wire there is nothing else to parse.
-    expect(
+    await expect(
       parsed(schema, { params: { id: 42 }, query: { limit: 10 }, body: { total: 3 } }),
     ).resolves.toEqual({
       params: { id: '42' },
@@ -232,9 +232,9 @@ describe('routeInputSchema — what it accepts', () => {
     expect(await issuesOf(schema, 'orders')).toMatch(/must be an object with "params"/);
   });
 
-  it('accepts nothing at all for a route that declares nothing', () => {
+  it('accepts nothing at all for a route that declares nothing', async () => {
     const bare = routeInputSchema(route({}));
-    expect(parsed(bare, undefined)).resolves.toEqual({
+    await expect(parsed(bare, undefined)).resolves.toEqual({
       params: {},
       query: {},
       body: undefined,

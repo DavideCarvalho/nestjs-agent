@@ -23,6 +23,7 @@ import {
   type RecordToolCallInput,
   type RecordUsageInput,
   type RunTimings,
+  sumUsage,
   type TenantTarget,
   type ThreadSettings,
   type ThreadSettingsReader,
@@ -30,15 +31,14 @@ import {
   type UpdateThreadInput,
   type UpdateToolCallInput,
   type UsageTotals,
-  sumUsage,
 } from './spi/agent-store.js';
 import { toolCallApprovalFromRow } from './spi/approval-policy.js';
 import type {
   ChatQueueStore,
   EnqueueMessageInput,
-  QueuePause,
   QueuedMessage,
   QueuedMessagePatch,
+  QueuePause,
 } from './spi/chat-queue.js';
 import { type AgentUiComponent } from './stream-events.js';
 import { type TenantRowFilter, tenantRowVisible } from './tenancy.js';

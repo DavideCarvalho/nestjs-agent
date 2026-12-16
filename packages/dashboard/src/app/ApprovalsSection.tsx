@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { ApprovalDecisionInput, PendingApprovalRow } from '../client/agent-client';
-import { InlineError } from './SectionBoundary';
 import { AlertIcon, CheckIcon, XIcon } from './icons';
 import type { PagedTable } from './paged-table';
+import { InlineError } from './SectionBoundary';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card } from './ui/card';

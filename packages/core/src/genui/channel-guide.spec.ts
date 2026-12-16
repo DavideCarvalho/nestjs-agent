@@ -6,18 +6,18 @@ import {
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
-  ToolRegistry,
   runAgentLoop,
+  ToolRegistry,
 } from '../index.js';
 import { createToolUiChannelGuide, withDelivered } from '../negotiated-tool-ui.js';
 import { BUILTIN_COMPONENTS, LAYOUT_COMPONENTS } from './builtins.js';
 import { defineCatalog, defineComponent } from './catalog.js';
 import {
   type ChannelRenderedMessage,
-  type GenuiChannels,
   channelPrompt,
   describeChannelComponents,
   describeChannelDelivery,
+  type GenuiChannels,
   resolveGenuiChannel,
 } from './channels.js';
 import { Sandbox } from './sandbox.js';

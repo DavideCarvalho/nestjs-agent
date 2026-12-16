@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { type ToolPresentation, type ToolSpec, markCanAnyone } from '@dudousxd/nestjs-agent-core';
+import { markCanAnyone, type ToolPresentation, type ToolSpec } from '@dudousxd/nestjs-agent-core';
 import { type AgentFunctionOptions, AgentFunction as NestAgentFunction } from '@nestjs/ai';
 
 const GOVERNANCE_METADATA = Symbol.for('@dudousxd/nestjs-agent:agent-function-governance');

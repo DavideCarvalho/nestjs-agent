@@ -3,10 +3,10 @@
 // a cancel issued outside a workflow hands it on from the runner.
 import {
   type AgentStreamEvent,
+  decodeStreamEvent,
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
-  decodeStreamEvent,
 } from '@dudousxd/nestjs-agent-core';
 import { InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { DurableModule } from '@dudousxd/nestjs-durable';

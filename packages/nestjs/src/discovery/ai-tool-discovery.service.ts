@@ -1,21 +1,21 @@
 import {
+  type Actor,
   AGENT_OPTIONS,
   AGENT_REGISTRY,
   AGENT_TOOL_REGISTRY,
-  type Actor,
   type AgentRegistry,
+  normalizeDelegation,
+  readCanDeclarations,
   type ToolDescribeScope,
   type ToolHandler,
   type ToolRegistry,
-  normalizeDelegation,
-  readCanDeclarations,
 } from '@dudousxd/nestjs-agent-core';
 import { type AiToolEntry, AiTools } from '@nestjs/ai';
 import { Inject, Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { DiscoveryService, ModuleRef } from '@nestjs/core';
 import { z } from 'zod';
-import { delegateToolName } from '../agent-deps.factory.js';
 import type { AgentModuleOptions } from '../agent.options.js';
+import { delegateToolName } from '../agent-deps.factory.js';
 import { readAiToolMetadata } from '../decorator/ai-tool.decorator.js';
 import { type FunctionalTool, isBrandedFunctionalTool } from '../functional-tool.js';
 import {

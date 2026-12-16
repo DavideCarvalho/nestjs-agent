@@ -1,10 +1,10 @@
 import {
+  type ActorResolver,
   AGENT_ACTOR_RESOLVER,
   AGENT_DEPS_FACTORY,
   AGENT_REGISTRY,
-  ALL_AGENTS,
-  type ActorResolver,
   AgentRegistry,
+  ALL_AGENTS,
   CanAnyone,
   type ToolCatalogEntry,
 } from '@dudousxd/nestjs-agent-core';

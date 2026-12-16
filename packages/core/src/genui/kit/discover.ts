@@ -6,8 +6,8 @@
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { SandboxClientConfig, SandboxKitDescriptor, SandboxKitDocs } from '../sandbox-kit.js';
 import type { DefineSandboxOptions } from '../sandbox.js';
+import type { SandboxClientConfig, SandboxKitDescriptor, SandboxKitDocs } from '../sandbox-kit.js';
 import { type GenuiSandboxKitApi, sandboxKitManifestKeys } from './plugin.js';
 
 export interface SandboxKitDiscoveryOptions {

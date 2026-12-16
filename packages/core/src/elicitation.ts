@@ -12,7 +12,6 @@ import type { StandardSchemaV1 } from '@standard-schema/spec';
 import {
   ELICITATION_INPUT_TYPES,
   type ElicitationInput,
-  isTypedQuestion,
   questionOptions,
   readElicitationInput,
   validateElicitationValue,

@@ -2,8 +2,8 @@ import type { AgentRunner, AgentStore, StagedAttachment } from '@dudousxd/nestjs
 import { InMemoryAgentStore, InMemoryAttachmentStagingStore } from '@dudousxd/nestjs-agent-testing';
 import { NotImplementedException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
-import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { AgentService } from './agent.service.js';
+import type { AgentDepsFactory } from './agent-deps.factory.js';
 
 const runner: AgentRunner = {
   start: async () => ({ runId: 'run-1' }),

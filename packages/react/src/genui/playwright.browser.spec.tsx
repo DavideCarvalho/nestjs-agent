@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
-import { type Server, createServer } from 'node:http';
+import { createServer, type Server } from 'node:http';
 import { createComponent } from '@dudousxd/nestjs-agent-core/genui';
 import { DataTable } from '@dudousxd/nestjs-agent-core/genui/builtins';
 import { chromium } from 'playwright-core';

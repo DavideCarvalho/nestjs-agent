@@ -1,10 +1,10 @@
 import type { EmbeddingProvider } from '@dudousxd/nestjs-agent-core';
 import {
   type ChunkOptions,
-  type VectorRecord,
-  type VectorStore,
   chunkDocuments,
   replaceDocumentChunks,
+  type VectorRecord,
+  type VectorStore,
 } from '@dudousxd/nestjs-agent-rag';
 import {
   outcomeContext,
@@ -14,9 +14,9 @@ import {
 } from './diagnostics.js';
 import type { MediaAttachEvent, MediaDeleteEvent } from './media-events.js';
 import {
+  defaultTextExtractor,
   type TextExtractor,
   UnsupportedMimeTypeError,
-  defaultTextExtractor,
 } from './text-extractor.js';
 
 /** Read a media file's bytes from its disk. Host wires `(disk, path) => media.disk(disk).get(path)`. */
@@ -73,8 +73,7 @@ export interface MediaIngestionDeps {
 export type MediaIngestSkipReason = 'unsupported-type' | 'too-large' | 'empty-text';
 
 export type MediaIngestResult =
-  | { status: 'ingested'; chunks: number }
-  | { status: 'skipped'; reason: MediaIngestSkipReason };
+  { status: 'ingested'; chunks: number } | { status: 'skipped'; reason: MediaIngestSkipReason };
 
 /**
  * WHICH PHASE of {@link ingestMediaFile} threw — the one thing a stringified message can't be parsed

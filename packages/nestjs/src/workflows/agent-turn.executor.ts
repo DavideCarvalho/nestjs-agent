@@ -7,20 +7,18 @@ import {
   type AgentRunInput,
   type AgentStore,
   type AgentStreamEvent,
+  agentFailureCode,
+  agentRunContext,
   type BufferedModelTurnResult,
   type Decision,
   type ElicitationReply,
+  encodeStreamEvent,
   type HumanReply,
+  isReplayIntegrityError,
   type LlmStepEnvelope,
+  publishAgentRunFailed,
   RUN_ENDED_BEFORE_TOOL_CALL,
   RunCancelledError,
-  type ToolCallRequest,
-  type ToolStepEnvelope,
-  agentFailureCode,
-  agentRunContext,
-  encodeStreamEvent,
-  isReplayIntegrityError,
-  publishAgentRunFailed,
   releaseThreadRun,
   runAgentLoop,
   runDurationMs,
@@ -29,6 +27,8 @@ import {
   settleDeadRun,
   settleUnsettledDelegation,
   streamFailure,
+  type ToolCallRequest,
+  type ToolStepEnvelope,
 } from '@dudousxd/nestjs-agent-core';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import {
@@ -40,9 +40,9 @@ import {
   type WorkflowContext,
   type WorkflowsModuleOptions,
 } from '@nestjs/workflows';
+import { type AgentModuleOptions, durableEngineOf } from '../agent.options.js';
 import type { AgentDepsFactory } from '../agent-deps.factory.js';
 import { childSinkWriter, utcDay } from '../agent-deps.js';
-import { type AgentModuleOptions, durableEngineOf } from '../agent.options.js';
 import type {
   ChatQueueService,
   QueuePlan,
@@ -52,14 +52,14 @@ import { AGENT_CHAT_QUEUE } from '../queue/chat-queue.token.js';
 import { runLlmStep, runToolStep } from '../runner/agent-step-bodies.js';
 import { AGENT_REPLY, type PendingReply, replyKey } from './agent-reply.signal.js';
 import {
-  SegmentBoundary,
-  TurnJournal,
-  type TurnOutcome,
   isEngineControlFlow,
   markControlFlow,
   rebuildTurnError,
+  SegmentBoundary,
   serializeTurnError,
   stepFailureCause,
+  TurnJournal,
+  type TurnOutcome,
 } from './turn-journal.js';
 
 /** The workflow a turn runs as. */

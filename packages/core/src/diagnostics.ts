@@ -1,5 +1,5 @@
-import { emit } from '@dudousxd/nestjs-diagnostics';
 import type { ChannelRegistry } from '@dudousxd/nestjs-diagnostics';
+import { emit } from '@dudousxd/nestjs-diagnostics';
 import type { RunStepTiming } from './spi/agent-store.js';
 import type { QuotaPeriod } from './spi/quota-provider.js';
 
@@ -367,11 +367,7 @@ export function publishAgentMemoryWritten(payload: AgentMemoryWritten): void {
  * (the generic bridge only records point traffic).
  */
 export type AgentSpanEvent =
-  | 'llm.turn'
-  | 'tool.execution'
-  | 'retrieval'
-  | 'follow-ups'
-  | 'structured-output';
+  'llm.turn' | 'tool.execution' | 'retrieval' | 'follow-ups' | 'structured-output';
 
 /** All span-only events, in a stable order — for a future span recorder to derive sub-channels from. */
 export const AGENT_SPAN_EVENTS: readonly AgentSpanEvent[] = [

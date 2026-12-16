@@ -14,10 +14,10 @@
  */
 import type { AgUiEvent, AgUiInterrupt } from '../ag-ui/types.js';
 import {
-  type UiAction,
-  type UiActionMessage,
   readUiAction,
   readUiActionText,
+  type UiAction,
+  type UiActionMessage,
 } from '../genui/actions.js';
 import type { Catalog } from '../genui/catalog.js';
 import { toJsonSchema } from '../genui/schema.js';

@@ -1,8 +1,8 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import type { TranscriptSource, TranscriptSourcesBlock } from '@dudousxd/nestjs-agent-react';
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { CheckIcon, DocumentIcon } from './icons';
 
 export interface ChatSourcesProps {

@@ -1,4 +1,4 @@
-import { type Context, type ReactNode, createContext, useContext } from 'react';
+import { type Context, createContext, type ReactNode, useContext } from 'react';
 import type { TranscriptUiBlock } from '../transcript/model.js';
 
 /** Draws a server-pushed component block. */

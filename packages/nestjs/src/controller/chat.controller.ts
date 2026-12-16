@@ -1,7 +1,7 @@
 import {
+  type ActorResolver,
   AGENT_ACTOR_RESOLVER,
   AGENT_OPTIONS,
-  type ActorResolver,
   AgentStreamError,
   type AttachmentRef,
   CanAnyone,

@@ -11,15 +11,15 @@ import {
   type AgentToolCallEvent,
   type AgentUsageRecorded,
   DefaultRolesPolicy,
+  encodeStreamEvent,
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
   type RecordRunEndInput,
-  ToolRegistry,
-  encodeStreamEvent,
   runAgentLoop,
   runDurationMs,
   runEndTimings,
+  ToolRegistry,
 } from './index.js';
 
 const ACTOR = { id: 'u1', roles: ['ADMIN'], tenantRef: 'tenant-1' };

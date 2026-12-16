@@ -1,7 +1,7 @@
 import type { MessageAttachment } from '@dudousxd/nestjs-agent-core';
 import { describe, expect, it, vi } from 'vitest';
 import { AgentClient } from '../client.js';
-import { MediaUploadError, createMediaUpload, mediaAttachments } from './index.js';
+import { createMediaUpload, MediaUploadError, mediaAttachments } from './index.js';
 
 interface Call {
   url: string;

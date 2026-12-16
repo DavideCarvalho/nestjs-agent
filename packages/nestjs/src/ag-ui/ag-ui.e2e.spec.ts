@@ -3,11 +3,11 @@ import type { BaseEvent, Interrupt, RunAgentInput } from '@ag-ui/core';
 import {
   AGENT_ATTACHMENT_STAGING,
   type AttachmentStagingStore,
+  encodeStreamEvent,
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
   type ToolDescribeScope,
-  encodeStreamEvent,
 } from '@dudousxd/nestjs-agent-core';
 import {
   AG_UI_MEDIA_PROVIDER,

@@ -3,7 +3,7 @@ import { HybridRetriever } from './hybrid-retriever.js';
 import { LexicalRetriever } from './lexical-retriever.js';
 import { MemoryVectorStore } from './memory-vector-store.js';
 import { type RedisSearchClient, RedisVectorStore } from './redis-vector-store.js';
-import { type LexicalVectorStore, isLexicalVectorStore } from './vector-store.js';
+import { isLexicalVectorStore, type LexicalVectorStore } from './vector-store.js';
 
 /** Captures the raw command args so we can assert on the exact FT.SEARCH query string emitted. */
 function fakeClient(reply: unknown = [0]): {

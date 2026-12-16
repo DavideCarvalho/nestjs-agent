@@ -1,6 +1,5 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import {
   type AnswerInput,
   type ApproveInput,
@@ -17,6 +16,7 @@ import {
 } from '@dudousxd/nestjs-agent-react';
 import type { UIMessage } from 'ai';
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { ChatCommandPalette, type ChatSuggestion } from './chat-command-palette';
 import { ChatComposer } from './chat-composer';
 import { type ChatContextSource, ChatContextStrip } from './chat-context-strip';

@@ -1,5 +1,5 @@
 import type { MemoryRecord, ScopeContext, StoreMemoryInput } from '@dudousxd/nestjs-agent-core';
-import { GLOBAL_SCOPE, actorScope, offerMemories, tenantScope } from '@dudousxd/nestjs-agent-core';
+import { actorScope, GLOBAL_SCOPE, offerMemories, tenantScope } from '@dudousxd/nestjs-agent-core';
 import { describe, expect, it } from 'vitest';
 import { InMemoryMemoryProvider } from './in-memory-memory-provider.js';
 import { everyMemoryField, expectedMemoryRecord } from './memory-fixture.js';

@@ -15,13 +15,13 @@
  * `AgentGenuiOptions.sandboxKit`).
  */
 import {
+  createGenuiSandboxKitPlugin,
   type GenuiSandboxKitApi,
   type GenuiSandboxKitOptions,
   type GenuiSandboxKitPlugin,
   SANDBOX_KIT_DEV_PREFIX,
   SANDBOX_KIT_MANIFEST_KEYS,
   SANDBOX_KIT_UPDATE_EVENT,
-  createGenuiSandboxKitPlugin,
 } from '@dudousxd/nestjs-agent-core/genui/kit';
 
 /**

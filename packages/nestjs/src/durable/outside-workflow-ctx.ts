@@ -1,4 +1,4 @@
-import { type WorkflowCtx, runInWorkflowCtx } from '@dudousxd/nestjs-durable-core';
+import { runInWorkflowCtx, type WorkflowCtx } from '@dudousxd/nestjs-durable-core';
 
 /**
  * Run `fn` outside the ambient workflow ctx.

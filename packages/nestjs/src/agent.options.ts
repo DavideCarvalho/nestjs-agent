@@ -2,15 +2,11 @@ import type {
   ActionApprovalMode,
   ActionProposal,
   ActionProposalOutcome,
-  BackgroundActorResolver,
-  PriceCatalogOptions,
-  TextActionProposalConfig,
-} from '@dudousxd/nestjs-agent-core';
-import type {
   ActorResolver,
   AgentHistoryWindow,
   AgentStore,
   ApprovalPolicy,
+  BackgroundActorResolver,
   EmptyRoles,
   HistoryPolicy,
   InputProcessor,
@@ -18,6 +14,7 @@ import type {
   ModelCatalog,
   ModelProvider,
   OutputProcessor,
+  PriceCatalogOptions,
   PromptBuilder,
   QuotaProvider,
   Retriever,
@@ -25,16 +22,11 @@ import type {
   ScopeResolver,
   SkillProvider,
   TenancyOption,
+  TextActionProposalConfig,
   TokenStreamSink,
   ToolTransientRetrySetting,
 } from '@dudousxd/nestjs-agent-core';
-import type {
-  CanActivate,
-  InjectionToken,
-  ModuleMetadata,
-  OptionalFactoryDependency,
-  Type,
-} from '@nestjs/common';
+import type { InjectionToken, ModuleMetadata, OptionalFactoryDependency } from '@nestjs/common';
 import type { AgentEngine } from './engine.js';
 import type { FunctionalTool } from './functional-tool.js';
 import type { QuotaLimits, QuotaPer } from './ledger-quota-provider.js';

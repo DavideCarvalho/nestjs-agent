@@ -15,7 +15,6 @@ import { generateEs256Key } from '../client/keys.js';
 import { FakeCompany } from '../client/testing/fake-company.spec-helper.js';
 import {
   type App,
-  SECRET,
   capture,
   connectLink,
   ctx,
@@ -23,6 +22,7 @@ import {
   owner,
   preflight,
   required,
+  SECRET,
   setup,
   tool,
   until,

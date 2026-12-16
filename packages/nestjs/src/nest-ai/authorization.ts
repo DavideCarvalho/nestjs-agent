@@ -1,10 +1,10 @@
 import {
   type Actor,
   DEFAULT_ROLES_OF,
-  type RolesPolicy,
-  type ToolSpec,
   defaultRolesOf,
+  type RolesPolicy,
   requiresAbility,
+  type ToolSpec,
 } from '@dudousxd/nestjs-agent-core';
 import type { AuthorizationService } from '@nestjs/authorization';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';

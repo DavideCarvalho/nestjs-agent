@@ -25,9 +25,9 @@ import {
   runSql,
 } from '../dialect.js';
 import { ensureAgentSchema } from '../ensure-schema.js';
+import { agentSchema } from '../schema.js';
 import { mysqlAgentSchema } from '../schema-mysql.js';
 import { pgAgentSchema } from '../schema-pg.js';
-import { agentSchema } from '../schema.js';
 import { trackPostgresPoolShutdown } from './postgres-pool-close.js';
 
 declare module 'vitest' {
@@ -103,7 +103,10 @@ async function adminRun(dialect: 'postgres' | 'mysql', statement: string): Promi
     }
     return;
   }
-  const connection = await mysql.createConnection(admin);
+  const connection = await mysql.createConnection({
+    uri: admin,
+    allowPublicKeyRetrieval: true,
+  });
   try {
     await connection.query(statement);
   } finally {
@@ -226,6 +229,7 @@ export async function openAgentDb(
       const pool = mysql.createPool({
         uri: url.toString(),
         connectionLimit: 5,
+        allowPublicKeyRetrieval: true,
         ...(options.mysqlFlags !== undefined ? { flags: options.mysqlFlags } : {}),
       });
       closers.unshift(() => pool.end());

@@ -1,5 +1,5 @@
-import { DefaultApprovalPolicy } from './spi/approval-policy.js';
 import type { ApprovalPolicy, ApprovalThreadRef, ApprovalToolRef } from './spi/approval-policy.js';
+import { DefaultApprovalPolicy } from './spi/approval-policy.js';
 import type { Actor } from './types.js';
 export type ClaimedActionApproval =
   | { mode: 'auto' }

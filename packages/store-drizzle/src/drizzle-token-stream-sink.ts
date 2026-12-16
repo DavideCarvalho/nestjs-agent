@@ -17,7 +17,6 @@ import {
   isUniqueViolation,
   runSql,
 } from './dialect.js';
-import { agentStreamFrame } from './schema.js';
 
 /** {@link StreamFrameTable} over `agent_stream_frame`, through a Drizzle handle on any dialect. */
 export class DrizzleStreamFrameTable implements StreamFrameTable {

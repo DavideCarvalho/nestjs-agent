@@ -5,6 +5,8 @@
  * `defineComponent`, `defineCatalog`, validation, text fallbacks — is re-exported from
  * `@dudousxd/nestjs-agent-core/genui`, the isomorphic entry a browser imports too.
  */
+
+export * from '@dudousxd/nestjs-agent-core/genui';
 export {
   AGENT_GENUI,
   AgentGenui,
@@ -18,4 +20,3 @@ export {
   GenuiCatalogResolver,
   InjectGenuiCatalog,
 } from './agent-genui.module.js';
-export * from '@dudousxd/nestjs-agent-core/genui';

@@ -10,9 +10,9 @@ import {
   type AgentLoopDeps,
   type AgentLoopHooks,
   DefaultRolesPolicy,
-  ToolRegistry,
   namedModels,
   runAgentLoop,
+  ToolRegistry,
 } from './index.js';
 
 function buildRegistry(): ToolRegistry {

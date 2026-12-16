@@ -14,10 +14,10 @@ import { Injectable, type Type } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { AgentModule } from './agent.module.js';
 import type { AgentModuleOptions } from './agent.options.js';
 import { AgentService } from './agent.service.js';
+import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { Agent } from './decorator/agent.decorator.js';
 import { HeaderActorResolver } from './resolver/header-actor-resolver.js';
 

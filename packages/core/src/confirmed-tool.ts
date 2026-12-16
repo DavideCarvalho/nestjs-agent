@@ -1,7 +1,7 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import {
-  DEFAULT_CONFIRM_TTL_MS,
   confirmTokenExpiry,
+  DEFAULT_CONFIRM_TTL_MS,
   hashConfirmToken,
   signConfirmToken,
   verifyConfirmToken,

@@ -1,4 +1,4 @@
-import { type Column, type SQL, getTableName, sql } from 'drizzle-orm';
+import { type Column, getTableName, type SQL, sql } from 'drizzle-orm';
 import { getTableConfig as mysqlTableConfig } from 'drizzle-orm/mysql-core';
 import { getTableConfig as pgTableConfig } from 'drizzle-orm/pg-core';
 import { getTableConfig as sqliteTableConfig } from 'drizzle-orm/sqlite-core';

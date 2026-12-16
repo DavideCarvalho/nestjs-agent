@@ -1,4 +1,4 @@
-import { type JWK, calculateJwkThumbprint, exportJWK, generateKeyPair, importJWK } from 'jose';
+import { calculateJwkThumbprint, exportJWK, generateKeyPair, importJWK, type JWK } from 'jose';
 
 /** An ES256 key pair as stored in the state file. */
 export interface StoredKey {

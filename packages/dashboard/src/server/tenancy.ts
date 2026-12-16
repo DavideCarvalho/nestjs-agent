@@ -3,9 +3,9 @@
 // context reads as tenancy off.
 import type { TenantRowFilter } from '@dudousxd/nestjs-agent-core';
 import {
+  readTenancy,
   type TenancyOption,
   type TenantLevel,
-  readTenancy,
   tenantLabels,
 } from './tenancy-reader.js';
 

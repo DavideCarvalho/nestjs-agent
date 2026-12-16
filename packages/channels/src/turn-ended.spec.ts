@@ -2,14 +2,14 @@ import { InMemoryStateStore, WorkflowEngine } from '@dudousxd/nestjs-durable-cor
 import { Logger } from '@nestjs/common';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  type FakeService,
-  type ScriptedFrame,
   actor,
   channel,
+  type FakeService,
   fakeAdapter,
   fakeService,
   inbound,
   request,
+  type ScriptedFrame,
   texts,
   until,
 } from './channels.spec-helper.js';

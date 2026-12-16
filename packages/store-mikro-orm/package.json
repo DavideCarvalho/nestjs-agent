@@ -46,7 +46,7 @@
     "typecheck:specs": "tsc -p tsconfig.spec.json"
   },
   "peerDependencies": {
-    "@dudousxd/nestjs-agent-core": ">=0.57.0 <1.0.0",
+    "@dudousxd/nestjs-agent-core": ">=0.57.0 <2.0.0",
     "@mikro-orm/core": "^6.0.0 || ^7.0.0",
     "@mikro-orm/nestjs": "^6.0.0 || ^7.0.0",
     "@nestjs/common": "^10.0.0 || ^11.0.0 || ^12.0.0"
@@ -55,22 +55,22 @@
     "@dudousxd/nestjs-agent-core": "workspace:*",
     "@dudousxd/nestjs-agent-rag": "workspace:*",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
-    "@mikro-orm/core": "7.2.14",
+    "@mikro-orm/core": "^7.2.14",
     "@mikro-orm/mysql": "7.2.14",
-    "@mikro-orm/nestjs": "7.1.0",
+    "@mikro-orm/nestjs": "^7.1.0",
     "@mikro-orm/postgresql": "7.2.14",
     "@mikro-orm/sqlite": "7.2.14",
-    "@nestjs/common": "12.0.4",
-    "@nestjs/core": "12.0.4",
-    "@nestjs/testing": "12.0.4",
-    "@testcontainers/postgresql": "12.2.0",
+    "@nestjs/common": "^12.7.0",
+    "@nestjs/core": "12.7.1",
+    "@nestjs/testing": "12.7.1",
+    "@testcontainers/postgresql": "12.2.3",
     "@types/pg": "8.23.1",
-    "mysql2": "3.24.5",
+    "mysql2": "3.27.0",
     "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
-    "testcontainers": "12.2.0",
-    "tsup": "8.5.1",
-    "typescript": "5.9.3"
+    "testcontainers": "12.2.3",
+    "tsup": "9.0.0",
+    "typescript": "7.0.2"
   },
   "engines": {
     "node": ">=24"

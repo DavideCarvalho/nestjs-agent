@@ -14,7 +14,6 @@ import {
   agentTablesFor,
   asBuilder,
 } from './dialect.js';
-import { agentModelPricing } from './schema.js';
 
 /**
  * {@link AgentPricingStore} backed by Drizzle ORM — the write side of the pricing table

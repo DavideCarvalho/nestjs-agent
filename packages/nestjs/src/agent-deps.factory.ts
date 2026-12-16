@@ -1,15 +1,10 @@
 import {
   type ActionProposal,
   type Actor,
-  type ModelCatalog,
-  type ToolUiChannelGuide,
-  assertIndependentActionCapabilities,
-  createToolUiChannelGuide,
-} from '@dudousxd/nestjs-agent-core';
-import {
   AGENT_MEMORY,
   AGENT_MODEL,
   AGENT_MODEL_CATALOG,
+  AGENT_OPTIONS,
   AGENT_PRICING_STORE,
   AGENT_PROMPT_CONTRIBUTORS,
   AGENT_REGISTRY,
@@ -23,31 +18,34 @@ import {
   type AgentPricingStore,
   AgentRegistry,
   type AgentStore,
+  assertIndependentActionCapabilities,
+  createToolUiChannelGuide,
+  findPersona,
   type HistoryPolicy,
+  intersectAllowLists,
   type MemoryConfig,
+  type ModelCatalog,
   type ModelProvider,
+  normalizeDelegation,
   type Persona,
   type PersonaCatalogEntry,
   type PromptBuilder,
   type PromptContext,
   type PromptContributor,
+  personaCatalogEntry,
   type RolesPolicy,
+  resolvePersonaAlias,
   type SkillsConfig,
+  summarizeWithModel,
   type TokenStreamSink,
   ToolRegistry,
-  findPersona,
-  intersectAllowLists,
-  normalizeDelegation,
-  personaCatalogEntry,
-  resolvePersonaAlias,
-  summarizeWithModel,
+  type ToolUiChannelGuide,
   windowHistory,
 } from '@dudousxd/nestjs-agent-core';
-import { AGENT_OPTIONS } from '@dudousxd/nestjs-agent-core';
 import type { Catalog } from '@dudousxd/nestjs-agent-core/genui';
 import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import type { AgentDeps } from './agent-deps.js';
 import type { AgentModuleOptions } from './agent.options.js';
+import type { AgentDeps } from './agent-deps.js';
 import {
   AGENT_GENUI,
   type AgentGenui,

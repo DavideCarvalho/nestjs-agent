@@ -2,10 +2,10 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   type CallToolResult,
-  McpServer,
   createMcpHandler,
   hostHeaderValidationResponse,
   localhostAllowedOrigins,
+  McpServer,
   originValidationResponse,
 } from '@modelcontextprotocol/server';
 import {
@@ -44,9 +44,9 @@ import {
 } from './contract.js';
 import { type ConsoleDecide, resolveDevToolsAuthorize } from './endpoint-authorize.js';
 import {
+  capDevToolResult,
   DEV_TOOLS_MAX_BYTES,
   DEV_TOOLS_MAX_ROWS,
-  capDevToolResult,
   redactDevToolOutput,
   truncateText,
 } from './limits.js';

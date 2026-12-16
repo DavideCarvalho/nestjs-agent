@@ -3,10 +3,10 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import {
   type AutocompleteItem,
   type AutocompleteSource,
-  type TriggerMatch,
   applyCompletion,
   filterAutocompleteItems,
   findActiveTrigger,
+  type TriggerMatch,
 } from './model.js';
 
 export interface UseComposerAutocompleteOptions {

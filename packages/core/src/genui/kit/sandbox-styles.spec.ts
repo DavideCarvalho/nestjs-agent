@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
+import { defineSandbox } from '../sandbox.js';
 import { sandboxJsxRuntime } from '../sandbox-kit.js';
 import {
   compressClassNames,
@@ -14,17 +15,15 @@ import {
   vocabularyToModelText,
 } from '../sandbox-styles.js';
 import { themeToModelText, themeVarsFromCss } from '../sandbox-theme.js';
-import { defineSandbox } from '../sandbox.js';
 import { buildSandboxKitBundle, kitDocsFromBundle } from './bundle.js';
 import { resolveSandboxKitFiles } from './files.js';
-import { type GenuiSandboxKitOptions, createGenuiSandboxKitPlugin } from './plugin.js';
+import { createGenuiSandboxKitPlugin, type GenuiSandboxKitOptions } from './plugin.js';
 import {
   buildSandboxKitStyles,
   collectStyleSources,
   discoverStyleEntries,
   resolveStyleImport,
 } from './styles.js';
-import { writeSandboxKitDocs } from './write.js';
 
 /** The plugin with the defaults `@dudousxd/nestjs-agent/vite`'s `genuiSandboxKit()` passes. */
 const genuiSandboxKit = (options: GenuiSandboxKitOptions = {}) =>

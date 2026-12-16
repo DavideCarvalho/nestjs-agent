@@ -1,6 +1,7 @@
 import type { ChatTransport, UIMessage, UIMessageChunk } from 'ai';
 import { expect, it } from 'vitest';
 import { AgentChatTransport } from './agent-chat-transport.js';
+
 it('turns a safe text decision into truthful assistant text without starting or resuming a run', async () => {
   const decision = {
     threadId: 'thread',

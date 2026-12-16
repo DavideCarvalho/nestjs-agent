@@ -29,11 +29,11 @@ import { globalPoppyAuthenticate } from './auth.js';
 import { PoppyConversations } from './conversations.js';
 import { announcePoppyEndpoints, poppyConversationsUrl } from './endpoints.js';
 import {
-  type PoppyExpressRequest,
   bodyParserFailure,
   createPoppyHandler,
   expressExchange,
   isPoppyPath,
+  type PoppyExpressRequest,
 } from './handler.js';
 import { AGENT_POPPY_OPTIONS } from './tokens.js';
 

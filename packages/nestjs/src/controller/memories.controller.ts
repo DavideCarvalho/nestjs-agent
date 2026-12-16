@@ -1,7 +1,7 @@
 import {
+  type ActorResolver,
   AGENT_ACTOR_RESOLVER,
   AGENT_MEMORY,
-  type ActorResolver,
   CanAnyone,
   type MemoryConfig,
   type MemoryDigestEntry,

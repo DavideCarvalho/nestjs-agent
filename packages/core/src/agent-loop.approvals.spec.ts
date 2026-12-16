@@ -7,18 +7,18 @@ import {
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
-  APPROVAL_EXPIRED_REASON,
   type AgentLoopDeps,
   type AgentLoopHooks,
   type AgentStreamEvent,
+  APPROVAL_EXPIRED_REASON,
   type ApprovalPolicy,
   type Decision,
   DefaultRolesPolicy,
+  decodeStreamEvent,
   type ModelMessage,
+  runAgentLoop,
   type ToolPreflightResult,
   ToolRegistry,
-  decodeStreamEvent,
-  runAgentLoop,
 } from './index.js';
 
 const ACTOR = { id: 'u1', roles: ['ADMIN'] };

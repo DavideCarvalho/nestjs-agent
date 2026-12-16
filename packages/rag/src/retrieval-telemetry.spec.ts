@@ -1,9 +1,9 @@
 import { subscribe, unsubscribe } from 'node:diagnostics_channel';
 import {
+  createNoopEmitUi,
   type Passage,
   type RetrieveOptions,
   type Retriever,
-  createNoopEmitUi,
 } from '@dudousxd/nestjs-agent-core';
 import { FakeEmbeddingProvider, FakeReranker } from '@dudousxd/nestjs-agent-testing';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -16,7 +16,7 @@ import { MemoryVectorStore } from './memory-vector-store.js';
 import { PgVectorStore } from './pg-vector-store.js';
 import { RedisVectorStore } from './redis-vector-store.js';
 import { RerankingRetriever } from './reranking-retriever.js';
-import { RAG_RETRIEVAL_CHANNEL, instrumentRetriever } from './retrieval-telemetry.js';
+import { instrumentRetriever, RAG_RETRIEVAL_CHANNEL } from './retrieval-telemetry.js';
 import { createRetrievalTool } from './retrieval-tool.js';
 
 const DOCS = [

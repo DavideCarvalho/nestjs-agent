@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type McpAuthInfo,
-  McpUnauthenticatedError,
   actorFromAuthInfo,
   isActor,
+  type McpAuthInfo,
+  McpUnauthenticatedError,
 } from './mcp-actor.js';
 
 const AUTH_FIELDS = { token: 't', clientId: 'c', scopes: [] };

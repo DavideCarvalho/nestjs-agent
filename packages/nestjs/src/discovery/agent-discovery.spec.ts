@@ -1,5 +1,4 @@
-import type { Actor, ModelTurnArgs } from '@dudousxd/nestjs-agent-core';
-import type { PromptContext } from '@dudousxd/nestjs-agent-core';
+import type { Actor, ModelTurnArgs, PromptContext } from '@dudousxd/nestjs-agent-core';
 import { FakeModelProvider, InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { Injectable } from '@nestjs/common';
 import { Test } from '@nestjs/testing';

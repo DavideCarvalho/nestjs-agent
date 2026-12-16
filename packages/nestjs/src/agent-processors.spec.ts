@@ -2,9 +2,9 @@ import {
   AGENT_DEPS_FACTORY,
   AgentStreamError,
   type AgentStreamEvent,
+  decodeStreamEvent,
   type InputProcessor,
   type OutputProcessor,
-  decodeStreamEvent,
 } from '@dudousxd/nestjs-agent-core';
 import {
   FakeModelProvider,
@@ -17,9 +17,9 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { AgentModule } from './agent.module.js';
 import { AgentService } from './agent.service.js';
+import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { Agent } from './decorator/agent.decorator.js';
 import { HeaderActorResolver } from './resolver/header-actor-resolver.js';
 
