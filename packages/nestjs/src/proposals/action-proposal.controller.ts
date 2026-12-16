@@ -1,7 +1,7 @@
 import {
-  AGENT_ACTOR_RESOLVER,
   type ActionProposalView,
   type ActorResolver,
+  AGENT_ACTOR_RESOLVER,
   CanAnyone,
   type ListActionProposals,
   validateActionProposalListQuery,

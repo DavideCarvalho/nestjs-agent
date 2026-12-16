@@ -1,4 +1,3 @@
-import type { ResolveToolUiCatalog, ToolUiChannelGuide } from '@dudousxd/nestjs-agent-core';
 import type {
   Actor,
   AgentIntake,
@@ -14,6 +13,7 @@ import type {
   PromptBuilder,
   PromptContributor,
   QuotaStore,
+  ResolveToolUiCatalog,
   Retriever,
   RolesPolicy,
   SinkWriter,
@@ -21,6 +21,7 @@ import type {
   TokenStreamSink,
   ToolRegistry,
   ToolTransientRetrySetting,
+  ToolUiChannelGuide,
 } from '@dudousxd/nestjs-agent-core';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 

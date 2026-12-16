@@ -30,12 +30,12 @@ export function openCodeDurable(options: OpenCodeEngineOptions): AgentEngine {
 export { DurableOpenCodeAgentRunner } from './runner.js';
 export {
   OPENCODE_TOOL_WORKFLOW,
-  OpenCodeToolWorkflow,
   type OpenCodeToolOutcome,
+  OpenCodeToolWorkflow,
 } from './tool-workflow.js';
 export {
+  decisionToken,
   OPENCODE_RUN_WORKFLOW,
   OpenCodeRunWorkflow,
   type OpenCodeRunWorkflowResult,
-  decisionToken,
 } from './workflow.js';

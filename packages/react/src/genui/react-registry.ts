@@ -4,7 +4,7 @@ import {
   type ComponentPresentation,
   createComponentRegistry,
 } from '@dudousxd/nestjs-agent-core/genui';
-import { type ComponentType, type ReactNode, createElement } from 'react';
+import { type ComponentType, createElement, type ReactNode } from 'react';
 import type { GenuiRegistry } from './types.js';
 
 export interface ReactComponentRenderers<P extends object> {

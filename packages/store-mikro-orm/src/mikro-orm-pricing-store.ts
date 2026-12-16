@@ -5,7 +5,7 @@ import type {
 } from '@dudousxd/nestjs-agent-core';
 import type { EntityManager } from '@mikro-orm/core';
 import { AgentModelPricing } from './entities/agent-model-pricing.entity';
-import { type AgentSchemaOptions, assertAgentSchema, forkIn, tableIn } from './schema-name';
+import { type AgentSchemaOptions, assertAgentSchema, forkIn } from './schema-name';
 
 /**
  * {@link AgentPricingStore} backed by MikroORM. A POJO receiving an {@link EntityManager}; each

@@ -5,10 +5,12 @@ import {
   undefinedFilterKeys,
   undefinedFilterMessage,
 } from './filter.js';
-import { type MetadataPatch, applyMetadataPatch, isEmptyMetadataPatch } from './metadata-patch.js';
+import { applyMetadataPatch, isEmptyMetadataPatch, type MetadataPatch } from './metadata-patch.js';
 import type { RetrievalDescriptor } from './retrieval-descriptor.js';
 import {
   type AtomicReplaceVectorStore,
+  chunkIndexOf,
+  documentIdOf,
   type IndexedDocument,
   type ListChunksOptions,
   type StoredChunk,
@@ -16,8 +18,6 @@ import {
   type VectorRecord,
   type VectorSearchOptions,
   type VectorStore,
-  chunkIndexOf,
-  documentIdOf,
 } from './vector-store.js';
 
 /**

@@ -1,5 +1,5 @@
-import type { Passage, RerankOptions, Reranker } from '@dudousxd/nestjs-agent-core';
-import { HttpModelError, errorMessageOf } from './openai-embeddings.js';
+import type { Passage, Reranker, RerankOptions } from '@dudousxd/nestjs-agent-core';
+import { errorMessageOf, HttpModelError } from './openai-embeddings.js';
 
 export interface HttpRerankerOptions {
   /**

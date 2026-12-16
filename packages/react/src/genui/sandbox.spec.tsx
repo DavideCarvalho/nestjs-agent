@@ -1,15 +1,15 @@
 import {
-  SANDBOX_MESSAGE,
-  Sandbox,
   defineCatalog,
   defineSandbox,
+  SANDBOX_MESSAGE,
+  Sandbox,
 } from '@dudousxd/nestjs-agent-core/genui';
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { GenerativeUI, GenuiProvider } from './generative-ui.js';
-import { GenuiActionProvider, SandboxView, createSandboxRenderer } from './sandbox.js';
+import { createSandboxRenderer, GenuiActionProvider, SandboxView } from './sandbox.js';
 
 const view = {
   initialHeight: 300,

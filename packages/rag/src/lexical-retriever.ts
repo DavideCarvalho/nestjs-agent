@@ -1,5 +1,5 @@
 import type { Passage, RetrieveOptions, Retriever } from '@dudousxd/nestjs-agent-core';
-import { type RetrievalDescriptor, describeSource } from './retrieval-descriptor.js';
+import { describeSource, type RetrievalDescriptor } from './retrieval-descriptor.js';
 import type { LexicalVectorStore } from './vector-store.js';
 
 /**

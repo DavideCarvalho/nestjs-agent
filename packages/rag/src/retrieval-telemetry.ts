@@ -2,10 +2,10 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Passage, RetrieveOptions, Retriever } from '@dudousxd/nestjs-agent-core';
 import { channelName, emit, getChannel } from '@dudousxd/nestjs-diagnostics';
 import {
+  describeRetrieval,
   type RetrievalDescriptor,
   type RetrieverKind,
   type VectorStoreKind,
-  describeRetrieval,
 } from './retrieval-descriptor.js';
 
 /**

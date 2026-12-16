@@ -10,11 +10,11 @@ import {
   UnsupportedMediaTypeException,
 } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
-import type { AgentDepsFactory } from './agent-deps.factory.js';
 import type { AgentModuleOptions } from './agent.options.js';
 import { AgentService } from './agent.service.js';
-import { ActionProposalWorkerService } from './proposals/action-proposal-worker.service.js';
+import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { ActionProposalService } from './proposals/action-proposal.service.js';
+import { ActionProposalWorkerService } from './proposals/action-proposal-worker.service.js';
 
 /** The seams a surface outside the HTTP routes (a text channel) builds on. */
 

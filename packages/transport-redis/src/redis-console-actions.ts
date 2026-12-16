@@ -61,8 +61,7 @@ type ConsoleActionRequest =
 
 /** The app's answer to one request. */
 type ConsoleActionReply =
-  | { id: string; ok: true }
-  | { id: string; ok: false; status: number; message: string };
+  { id: string; ok: true } | { id: string; ok: false; status: number; message: string };
 
 const DEFAULT_PREFIX = 'agent:console';
 const DEFAULT_TIMEOUT_MS = 15_000;

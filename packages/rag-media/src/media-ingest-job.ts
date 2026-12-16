@@ -1,18 +1,17 @@
 import { outcomeContext, publishRagMediaFailed } from './diagnostics.js';
 import type { MediaAttachEvent, MediaDeleteEvent } from './media-events.js';
 import {
-  type MediaIngestFailureKind,
-  type MediaIngestResult,
-  type MediaIngestionDeps,
   ingestMediaFile,
+  type MediaIngestFailureKind,
+  type MediaIngestionDeps,
+  type MediaIngestResult,
   mediaIngestFailureKind,
   removeMedia,
 } from './media-ingestion.js';
 
 /** A unit of media→RAG work, so ingestion can be handed to a durable queue for at-least-once. */
 export type MediaIngestJob =
-  | { type: 'ingest'; event: MediaAttachEvent }
-  | { type: 'remove'; event: MediaDeleteEvent };
+  { type: 'ingest'; event: MediaAttachEvent } | { type: 'remove'; event: MediaDeleteEvent };
 
 /**
  * Every terminal state of a job, including the two {@link ingestMediaFile} can't express: a removal,

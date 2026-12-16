@@ -7,7 +7,7 @@ import {
   defineCatalog,
   defineComponent,
 } from './catalog.js';
-import { type JsonSchema, formatIssues, validateProps } from './schema.js';
+import { formatIssues, type JsonSchema, validateProps } from './schema.js';
 import { componentToText } from './text.js';
 
 /** Plain, durable data. Renderer functions and binary attachments never enter a UI frame. */

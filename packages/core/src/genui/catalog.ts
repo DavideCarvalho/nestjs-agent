@@ -1,10 +1,10 @@
 import type { ComponentChannels } from './channels.js';
 import {
+  builtinJsonSchemaValidator,
   type GenuiValidation,
   type JsonSchema,
   type JsonSchemaValidator,
   type PropsSchema,
-  builtinJsonSchemaValidator,
   toJsonSchema,
   validateProps,
   validatePropsSync,

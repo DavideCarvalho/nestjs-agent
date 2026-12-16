@@ -1,5 +1,5 @@
 import { BigIntType, EntityRepository, EntityRepositoryType, EntitySchema } from '@mikro-orm/core';
-import { LongTextType, identityCollation } from './column-types';
+import { identityCollation, LongTextType } from './column-types';
 
 /**
  * An accepted Poppy message, one row per (owner, message id) — the primary key is the idempotency

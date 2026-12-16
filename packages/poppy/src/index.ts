@@ -5,6 +5,9 @@
  * a spec still in development: this API WILL change as the spec evolves — possibly in breaking
  * ways, outside semver majors while it is a draft.
  */
+
+export * from './company/index.js';
+export * from './connections/index.js';
 export {
   type PersonalAgentActionPolicy,
   type PersonalAgentTurnAction,
@@ -15,5 +18,3 @@ export {
   type PersonalAgentTurnService,
   runPersonalAgentTurn,
 } from './turn.js';
-export * from './company/index.js';
-export * from './connections/index.js';

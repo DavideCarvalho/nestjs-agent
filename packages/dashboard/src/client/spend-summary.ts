@@ -51,7 +51,7 @@ export function summarizeSpend(rows: ModelSpendRow[]): SpendTotals {
 export function withShares(rows: ModelSpendRow[]): ModelSpendShare[] {
   const totalCost = rows.reduce((sum, row) => sum + row.costUsd, 0);
   const totalTokens = rows.reduce((sum, row) => sum + row.inputTokens + row.outputTokens, 0);
-  const denomCost = totalCost > 0 ? totalCost : 0;
+  const denomCost = Math.max(totalCost, 0);
   return rows
     .map((row) => {
       const rowTokens = row.inputTokens + row.outputTokens;

@@ -1,6 +1,6 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import type { McpInputSchema } from '../tool-json-schema.js';
-import { type NestRoute, ROUTE_PARAM, pathParamNames } from './nest-route-metadata.js';
+import { type NestRoute, pathParamNames, ROUTE_PARAM } from './nest-route-metadata.js';
 
 /** The arguments an MCP client sends for a route-derived tool, mirroring the request's own slots. */
 export interface McpRouteInput {

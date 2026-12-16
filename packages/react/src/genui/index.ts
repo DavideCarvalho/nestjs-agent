@@ -20,6 +20,20 @@ export {
   useGenuiProvider,
 } from './generative-ui.js';
 export {
+  createReactComponentRegistry,
+  type ReactComponentRegistry,
+  type ReactComponentRenderers,
+} from './react-registry.js';
+export {
+  createSandboxRenderer,
+  type GenuiActionHandler,
+  GenuiActionProvider,
+  type SandboxRefusal,
+  type SandboxRendererOptions,
+  SandboxView,
+  useGenuiAction,
+} from './sandbox.js';
+export {
   GENUI_TREE_COMPONENT,
   type GenerativeUIElement,
   type GenerativeUIItem,
@@ -34,21 +48,5 @@ export {
   type GenuiRenderer,
   type ResolveComponent,
 } from './types.js';
-export { toGenerativeUIItem } from './use-generative-ui.js';
-
-export {
-  createReactComponentRegistry,
-  type ReactComponentRegistry,
-  type ReactComponentRenderers,
-} from './react-registry.js';
-
-export {
-  createSandboxRenderer,
-  type GenuiActionHandler,
-  GenuiActionProvider,
-  type SandboxRefusal,
-  type SandboxRendererOptions,
-  SandboxView,
-  useGenuiAction,
-} from './sandbox.js';
 export { UiActionChip, type UiActionChipProps } from './ui-action-chip.js';
+export { toGenerativeUIItem } from './use-generative-ui.js';

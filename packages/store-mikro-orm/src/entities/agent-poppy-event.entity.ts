@@ -1,5 +1,5 @@
 import { BigIntType, EntityRepository, EntityRepositoryType, EntitySchema } from '@mikro-orm/core';
-import { LongTextType, identityCollation } from './column-types';
+import { identityCollation, LongTextType } from './column-types';
 
 /**
  * One event of a Poppy conversation, append-only, numbered per conversation. The primary key is the

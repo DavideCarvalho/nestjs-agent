@@ -4,14 +4,14 @@
  * import here — the renderer (`sandbox.tsx`) wires these to the WebView, the tests call them as is.
  */
 import {
+  hostThemeCss,
+  jsonByteLength,
   SANDBOX_DEFAULTS,
   SANDBOX_MESSAGE,
   type SandboxPolicy,
-  type UiAction,
-  hostThemeCss,
-  jsonByteLength,
   sandboxAction,
   tailwindThemeCss,
+  type UiAction,
   validateUiActionContext,
 } from '@dudousxd/nestjs-agent-core/genui';
 import type { SandboxRefusal } from '../../genui/sandbox.js';

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
-  PERSONAL_AGENT_ROLE,
   missingScopes,
+  PERSONAL_AGENT_ROLE,
   personalAgentGate,
   personalAgentScopes,
   scopeRole,

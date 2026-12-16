@@ -1,6 +1,5 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import {
   type AutocompleteSource,
   type ComposerAutocomplete,
@@ -8,6 +7,7 @@ import {
   useComposerAutocomplete,
 } from '@dudousxd/nestjs-agent-react';
 import { type ChangeEvent, type KeyboardEvent, type ReactNode, useState } from 'react';
+import { cn } from '@/lib/utils';
 import { ChatCommandPalette } from './chat-command-palette';
 import { ArrowUpIcon, PaperclipIcon, StopIcon } from './icons';
 

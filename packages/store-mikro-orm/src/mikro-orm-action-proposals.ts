@@ -11,19 +11,19 @@ import {
   type ActionProposalStoreOptions,
   type ActionProposalSupersessionStore,
   type ActionProposalWorkerStore,
-  type ClaimActionProposal,
-  type CreateActionProposal,
-  type CreateActionProposalResult,
-  type ExtendActionProposalLease,
-  type ListActionProposals,
-  type SettleActionProposal,
   actionProposalCreationMatches,
   actionProposalOutcomeFenceValid,
   actionProposalOutcomeText,
   actionProposalScopeMatches,
+  type ClaimActionProposal,
+  type CreateActionProposal,
+  type CreateActionProposalResult,
   canonicalActionProposalJson,
   claimActionProposalOutcome,
+  type ExtendActionProposalLease,
   initialActionProposal,
+  type ListActionProposals,
+  type SettleActionProposal,
   snapshotActionProposal,
   toolCallUpdateForTransition,
   transitionActionProposalClaim,
@@ -36,8 +36,8 @@ import {
   validateActionProposalListQuery,
   validateActionProposalWorkerClaim,
 } from '@dudousxd/nestjs-agent-core';
-import { LockMode, QueryOrder } from '@mikro-orm/core';
 import type { EntityManager } from '@mikro-orm/core';
+import { LockMode, QueryOrder } from '@mikro-orm/core';
 import { AgentActionProposal } from './entities/agent-action-proposal.entity';
 import { AgentMessage } from './entities/agent-message.entity';
 import { AgentThread } from './entities/agent-thread.entity';

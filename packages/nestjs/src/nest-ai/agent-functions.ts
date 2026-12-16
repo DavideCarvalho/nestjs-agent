@@ -1,8 +1,8 @@
 import {
   type Actor,
   type AiToolCtx,
-  type ToolRegistry,
   readCanDeclarations,
+  type ToolRegistry,
 } from '@dudousxd/nestjs-agent-core';
 import type { AiCaller, AiToolEntry, AiTools } from '@nestjs/ai';
 import type { StandardSchemaV1 } from '@standard-schema/spec';

@@ -6,7 +6,7 @@ import { EventEmitterTransport } from '@dudousxd/nestjs-durable-transport-event-
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { FakeScript } from '../testing/fake-opencode.js';
-import { type Harness, bootEngine, frames, framesUntil, textOf } from '../testing/harness.js';
+import { bootEngine, frames, framesUntil, type Harness, textOf } from '../testing/harness.js';
 import { OpenCodeTurns } from '../turns.js';
 import { openCodeDurable } from './index.js';
 

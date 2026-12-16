@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  askInputSchema,
   type ElicitationQuestion,
   type ElicitationRequest,
-  askInputSchema,
   readElicitationQuestions,
   settleElicitation,
   validateElicitationAnswer,

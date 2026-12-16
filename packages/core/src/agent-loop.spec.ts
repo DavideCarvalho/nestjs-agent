@@ -25,12 +25,12 @@ import {
   type RecordRunEndInput,
   type RecordRunStartInput,
   type Retriever,
+  runAgentLoop,
   type ToolKind,
   ToolRegistry,
   type ToolStepEnvelope,
   type ToolTransientRetrySetting,
   type UpdateToolCallInput,
-  runAgentLoop,
 } from './index.js';
 
 /** A `read`-kind tool that throws a classified-transient deadlock error `failCount` times, then succeeds. */

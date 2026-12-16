@@ -1,12 +1,12 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
-  type PoppyAuthenticate,
-  type PoppyPrincipal,
   globalPoppyAuthenticate,
   globalPoppyIssuer,
+  type PoppyAuthenticate,
+  type PoppyPrincipal,
 } from './auth.js';
 import type { PoppyConversations } from './conversations.js';
-import { PoppyError, isPoppyId, parseEmptyBody, parseSendBody } from './protocol.js';
+import { isPoppyId, PoppyError, parseEmptyBody, parseSendBody } from './protocol.js';
 
 /**
  * One HTTP exchange, framework-free: what the Poppy handler reads and writes. `nodeExchange` and

@@ -1,12 +1,12 @@
 import type { Passage } from '@dudousxd/nestjs-agent-core';
 import { filterMatchesNothing, undefinedFilterKeys, undefinedFilterMessage } from './filter.js';
 import {
-  DEFAULT_STOP_WORDS,
   anyTermTsquery,
+  DEFAULT_STOP_WORDS,
   hasSearchSyntax,
   keywordTerms,
 } from './lexical-query.js';
-import { type MetadataPatch, isEmptyMetadataPatch, splitMetadataPatch } from './metadata-patch.js';
+import { isEmptyMetadataPatch, type MetadataPatch, splitMetadataPatch } from './metadata-patch.js';
 import { type PgClient, type PgClientSource, toPgClient } from './pg-client.js';
 import type { RetrievalDescriptor } from './retrieval-descriptor.js';
 import type {

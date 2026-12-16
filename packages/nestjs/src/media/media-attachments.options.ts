@@ -1,12 +1,7 @@
 import type { Actor } from '@dudousxd/nestjs-agent-core';
-import type { MediaRecord, StorageDriver } from '@dudousxd/nestjs-media';
-import type {
-  CanActivate,
-  DynamicModule,
-  InjectionToken,
-  OptionalFactoryDependency,
-  Type,
-} from '@nestjs/common';
+import type { MediaRecord } from '@dudousxd/nestjs-media';
+import type { DynamicModule, InjectionToken, OptionalFactoryDependency } from '@nestjs/common';
+import type { StorageDisk } from '@nestjs/storage';
 
 /** Default media-library collection chat attachments are filed under. */
 export const DEFAULT_AGENT_MEDIA_COLLECTION = 'agent-attachments';
@@ -23,7 +18,7 @@ export const DEFAULT_AGENT_MEDIA_TUS_BASE_PATH = '/media/uploads';
 /** What {@link AgentMediaAttachmentsOptions.resolveUrl} is handed besides the record. */
 export interface ResolveMediaUrlContext {
   /** The storage driver the record's bytes live on. */
-  disk: StorageDriver;
+  disk: StorageDisk;
 }
 
 /** What {@link AgentMediaAttachmentsOptions.canAccess} decides on. */
@@ -50,7 +45,7 @@ export interface AgentMediaAttachmentsOptions {
   allowedContentTypes?: readonly string[];
   /**
    * How the model provider gets at the bytes.
-   * - `'private'` (default): a presigned url (`temporaryUrl`) when the disk can mint one (S3), else
+   * - `'private'` (default): a signed url when the disk can mint one (S3 or `signedUrls`), else
    *   the bytes inline as a `data:` url. Inline works everywhere but is persisted with the message —
    *   fine for local development, use a presign-capable disk (or `resolveUrl`) in production.
    * - `'public'`: the disk's stable public `url()` — only for a bucket the provider may read.

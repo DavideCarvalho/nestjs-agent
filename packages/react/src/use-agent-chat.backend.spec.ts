@@ -2,7 +2,7 @@
 import type { StoredMessage, ThreadDetail, ThreadSummary } from '@dudousxd/nestjs-agent-core';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { UIMessage } from 'ai';
-import { type ReactNode, createElement } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { AgentBackend, ChatStreamResponse, ResumeStreamRequest } from './backend.js';
 import { useMessageFeedback } from './feedback/use-message-feedback.js';

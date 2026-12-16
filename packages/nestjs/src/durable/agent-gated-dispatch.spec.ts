@@ -1,11 +1,11 @@
 import {
   type AgentStreamEvent,
+  decodeStreamEvent,
+  encodeStreamEvent,
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
   type OutputProcessor,
-  decodeStreamEvent,
-  encodeStreamEvent,
 } from '@dudousxd/nestjs-agent-core';
 import { InMemoryAgentStore, InMemoryTokenStreamSink } from '@dudousxd/nestjs-agent-testing';
 import { DurableModule } from '@dudousxd/nestjs-durable';

@@ -1,7 +1,7 @@
 import type { RunStepTiming } from '@dudousxd/nestjs-agent-core';
 import { EntityRepository, EntityRepositoryType, EntitySchema } from '@mikro-orm/core';
 import { AgentThread } from './agent-thread.entity';
-import { DATETIME, LongTextType, identityCollation } from './column-types';
+import { DATETIME, identityCollation, LongTextType } from './column-types';
 
 /**
  * A run's lifecycle status. Not part of the core SPI (that surfaces `string`) — internal only.

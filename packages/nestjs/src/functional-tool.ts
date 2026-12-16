@@ -1,8 +1,8 @@
 import {
+  createFunctionalTool,
   type FunctionalToolDefinition,
   type ToolHandler,
   type ToolSpec,
-  createFunctionalTool,
 } from '@dudousxd/nestjs-agent-core';
 import type { FactoryProvider, Provider } from '@nestjs/common';
 

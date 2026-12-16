@@ -1,8 +1,8 @@
 import {
+  type ActorResolver,
   AGENT_ACTOR_RESOLVER,
   AGENT_ATTACHMENT_STAGING,
   AGENT_OPTIONS,
-  type ActorResolver,
   type AttachmentStagingStore,
   CanAnyone,
   type MessageAttachment,

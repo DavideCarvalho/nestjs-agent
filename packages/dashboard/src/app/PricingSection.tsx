@@ -10,8 +10,8 @@ import {
   TableBody,
   TableCell,
   TableHead,
-  TableHeadRow,
   TableHeader,
+  TableHeadRow,
   TableRow,
 } from './ui/table';
 import { Tooltip } from './ui/tooltip';

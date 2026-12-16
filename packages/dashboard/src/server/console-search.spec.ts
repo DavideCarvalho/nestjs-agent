@@ -5,7 +5,7 @@ import { NestFactory } from '@nestjs/core';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AgentDashboardModule } from './agent-dashboard.module.js';
-import { type ConsoleDecision, authorizeByToken } from './console-authorize.js';
+import { authorizeByToken, type ConsoleDecision } from './console-authorize.js';
 import {
   AVIARY_CONSOLES_SLOT,
   type AviaryConsoleEntry,

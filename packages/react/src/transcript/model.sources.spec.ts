@@ -2,9 +2,9 @@ import type { UIMessage } from 'ai';
 import { describe, expect, it } from 'vitest';
 import {
   type AnyToolUIPart,
+  buildTranscriptBlocks,
   type RetrievedPassage,
   type TranscriptSourcesBlock,
-  buildTranscriptBlocks,
 } from './model.js';
 
 const base = {

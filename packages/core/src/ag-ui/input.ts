@@ -1,7 +1,7 @@
 import { readA2uiAction } from '../a2ui/core.js';
-import { type UiAction, readUiAction } from '../genui/actions.js';
+import { readUiAction, type UiAction } from '../genui/actions.js';
 import { type UiCapabilities, validateUiCapabilities } from '../genui/capabilities.js';
-import { type InterruptAddress, decodeInterruptId } from './interrupt-id.js';
+import { decodeInterruptId, type InterruptAddress } from './interrupt-id.js';
 import {
   AG_UI_MEDIA_PROVIDER,
   type AgUiContentPart,

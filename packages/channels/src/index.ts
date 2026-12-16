@@ -4,19 +4,30 @@
  * (durably, one message at a time per conversation, on a `@dudousxd/nestjs-durable` engine), with the
  * channel's markdown, length limit, reply buttons and files; proposals, questions, media and hooks.
  */
-export { AgentChannelsModule } from './agent-channels.module.js';
-export { AgentChannelsService } from './agent-channels.service.js';
+
+// The store contract lives in core, where the store packages implement it.
+export { type ChannelStore, InMemoryChannelStore } from '@dudousxd/nestjs-agent-core';
+export { type EvolutionApiOptions, evolutionApi } from './adapters/evolution-api.js';
+export { type TelegramOptions, telegram } from './adapters/telegram.js';
+export { type WhatsappCloudOptions, whatsappCloud } from './adapters/whatsapp-cloud.js';
+export { type WhatsmiauOptions, whatsmiau } from './adapters/whatsmiau.js';
 export { AgentChannelsController } from './agent-channels.controller.js';
+export { AgentChannelsModule } from './agent-channels.module.js';
 export type {
   AgentChannelsModuleAsyncOptions,
   AgentChannelsModuleOptions,
   AgentChannelsModuleRootOptions,
 } from './agent-channels.options.js';
-export { AGENT_CHANNELS_OPTIONS } from './tokens.js';
-export { type EvolutionApiOptions, evolutionApi } from './adapters/evolution-api.js';
-export { type WhatsmiauOptions, whatsmiau } from './adapters/whatsmiau.js';
-export { type TelegramOptions, telegram } from './adapters/telegram.js';
-export { type WhatsappCloudOptions, whatsappCloud } from './adapters/whatsapp-cloud.js';
+export { AgentChannelsService } from './agent-channels.service.js';
+export {
+  CHANNELS_ORIGIN,
+  type ChannelExecutor,
+  type ChannelJob,
+  type ChannelRetryOptions,
+  type ChannelWorkflowCtx,
+  type ChannelWorkflowEngine,
+  retryableByDefault,
+} from './executor.js';
 export {
   type ChannelAddress,
   type ChannelDelivery,
@@ -38,32 +49,6 @@ export {
   channelOfProposal,
   proposalButtonIds,
 } from './handler.js';
-export {
-  type ChannelComponent,
-  type ChannelMediaRefusal,
-  type ChannelProposal,
-  type ChannelTexts,
-  type ChannelTextsOverrides,
-  channelTextsFor,
-  DEFAULT_CHANNEL_TEXTS,
-  mergeChannelTexts,
-  ptBrChannelTexts,
-} from './texts.js';
-export {
-  CHANNELS_ORIGIN,
-  type ChannelExecutor,
-  type ChannelJob,
-  type ChannelRetryOptions,
-  type ChannelWorkflowCtx,
-  type ChannelWorkflowEngine,
-  retryableByDefault,
-} from './executor.js';
-export {
-  type ChannelHttpReply,
-  type ChannelHttpRequest,
-  channelRequestOf,
-  sendChannelResponse,
-} from './request.js';
 export { ChannelDeliveryError, type ChannelFetch, ChannelMediaTooLargeError } from './http.js';
 export {
   escapeTelegramMarkdown,
@@ -78,7 +63,25 @@ export {
   parseChannelAnswer,
   ptBrChannelQuestionTexts,
 } from './questions.js';
+export {
+  type ChannelHttpReply,
+  type ChannelHttpRequest,
+  channelRequestOf,
+  sendChannelResponse,
+} from './request.js';
 export { splitMessage } from './split.js';
+export {
+  type ChannelComponent,
+  type ChannelMediaRefusal,
+  type ChannelProposal,
+  type ChannelTexts,
+  type ChannelTextsOverrides,
+  channelTextsFor,
+  DEFAULT_CHANNEL_TEXTS,
+  mergeChannelTexts,
+  ptBrChannelTexts,
+} from './texts.js';
+export { AGENT_CHANNELS_OPTIONS } from './tokens.js';
 export type {
   ChannelAdapter,
   ChannelButton,
@@ -95,5 +98,3 @@ export type {
   OutboundMedia,
   OutboundMessage,
 } from './types.js';
-// The store contract lives in core, where the store packages implement it.
-export { type ChannelStore, InMemoryChannelStore } from '@dudousxd/nestjs-agent-core';

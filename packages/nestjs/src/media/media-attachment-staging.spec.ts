@@ -1,12 +1,13 @@
 import { subscribe, unsubscribe } from 'node:diagnostics_channel';
 import type { Actor } from '@dudousxd/nestjs-agent-core';
 import { InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
-import { ResumableUploadManager, StorageManager } from '@dudousxd/nestjs-media-core';
+import { ResumableUploadManager } from '@dudousxd/nestjs-media-core';
 import {
-  InMemoryDriver,
   InMemoryMediaStore,
   InMemoryUploadSessionStore,
+  storageOf,
 } from '@dudousxd/nestjs-media-testing';
+import { InMemoryDisk, type StorageSignedUrlRequest } from '@nestjs/storage';
 import { afterEach, describe, expect, it } from 'vitest';
 import { MediaAttachmentStaging } from './media-attachment-staging.js';
 import type { AgentMediaAttachmentsOptions } from './media-attachments.options.js';
@@ -15,15 +16,16 @@ const ALICE: Actor = { id: 'alice' };
 const BOB: Actor = { id: 'bob' };
 
 /** A presign-capable disk, so the private-url path is observable without S3. */
-class PresignDriver extends InMemoryDriver {
-  override readonly capabilities = { ...new InMemoryDriver().capabilities, presign: true };
-  override async temporaryUrl(path: string, expiresInSeconds: number): Promise<string> {
-    return `https://signed.test/${path}?ttl=${expiresInSeconds}`;
+class PresignDriver extends InMemoryDisk {
+  override async signedUrl(path: string, options?: StorageSignedUrlRequest): Promise<string> {
+    const expiresIn = options?.expiresIn ?? 0;
+    const ttl = typeof expiresIn === 'number' ? expiresIn / 1000 : Number.parseInt(expiresIn, 10);
+    return `https://signed.test/${path}?ttl=${ttl}`;
   }
 }
 
-function setup(options: AgentMediaAttachmentsOptions = {}, driver = new InMemoryDriver()) {
-  const storage = new StorageManager({ default: 'mem', disks: { mem: driver } });
+function setup(options: AgentMediaAttachmentsOptions = {}, driver = new InMemoryDisk()) {
+  const storage = storageOf({ mem: driver });
   const store = new InMemoryMediaStore();
   const sessions = new InMemoryUploadSessionStore();
   const uploads = new ResumableUploadManager({ storage, sessions, emitDiagnostics: false });
@@ -171,7 +173,7 @@ describe('MediaAttachmentStaging — resumable (tus) uploads', () => {
   });
 
   it('refuses to open a session when resumable uploads are not configured', async () => {
-    const storage = new StorageManager({ default: 'mem', disks: { mem: new InMemoryDriver() } });
+    const storage = storageOf({ mem: new InMemoryDisk() });
     const staging = new MediaAttachmentStaging(
       { storage, store: new InMemoryMediaStore(), uploads: null },
       {},
@@ -201,7 +203,7 @@ describe('MediaAttachmentStaging — stage (POST /agent/attachments)', () => {
       size: PNG.byteLength,
     });
     expect(record?.path).not.toContain('..');
-    expect(await driver.get(record?.path ?? '')).toEqual(PNG);
+    expect(await driver.getBuffer(record?.path ?? '')).toEqual(PNG);
     expect(await staging.resolve({ mediaId: attachment.mediaId, actor: ALICE })).not.toBeNull();
   });
 });

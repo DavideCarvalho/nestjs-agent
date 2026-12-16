@@ -1,6 +1,5 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import type {
   TranscriptBlock,
   TranscriptItem,
@@ -9,6 +8,7 @@ import type {
   TranscriptUiBlock,
 } from '@dudousxd/nestjs-agent-react';
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { ChatElicitation } from './chat-elicitation';
 import { ChatFiles } from './chat-files';
 import { ChatReasoning } from './chat-reasoning';

@@ -5,20 +5,20 @@
 import {
   AGENT_DEPS_FACTORY,
   GLOBAL_SCOPE,
+  offerSkills,
   type SkillCatalogEntry,
   type SkillContext,
   type SkillProvider,
-  offerSkills,
 } from '@dudousxd/nestjs-agent-core';
 import { FakeModelProvider, InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
-import { Injectable } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { AgentModule } from './agent.module.js';
 import type { AgentSkillsOptions } from './agent.options.js';
+import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { Agent } from './decorator/agent.decorator.js';
 import { Skill, type SkillBody } from './decorator/skill.decorator.js';
 import { HeaderActorResolver } from './resolver/header-actor-resolver.js';

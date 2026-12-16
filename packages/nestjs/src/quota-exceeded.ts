@@ -1,9 +1,9 @@
 import {
   type Actor,
   type AgentQuotaExceeded,
+  publishAgentQuotaExceeded,
   type QuotaBlock,
   type QuotaReport,
-  publishAgentQuotaExceeded,
 } from '@dudousxd/nestjs-agent-core';
 
 /**

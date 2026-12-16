@@ -5,11 +5,11 @@
  */
 import { generateEs256Key } from '../client/keys.js';
 
+export { AgentPoppyConnectionsController } from './agent-poppy-connections.controller.js';
 export {
   AgentPoppyConnectionsModule,
   type AgentPoppyConnectionsModuleAsyncOptions,
 } from './agent-poppy-connections.module.js';
-export { AgentPoppyConnectionsController } from './agent-poppy-connections.controller.js';
 export { AgentPoppyConnectionsRuntime } from './agent-poppy-connections.runtime.js';
 export {
   type AgentPoppyConnectionsModuleOptions,
@@ -17,9 +17,9 @@ export {
   normalizeDomain,
   type PoppyAgentKey,
   type PoppyCompanyPolicy,
-  type PoppyConnectionToolsOptions,
   type PoppyConnectionsApiRequest,
   type PoppyConnectionsTexts,
+  type PoppyConnectionToolsOptions,
   type TwoStepConvention,
 } from './config.js';
 export { Sealer } from './crypto.js';

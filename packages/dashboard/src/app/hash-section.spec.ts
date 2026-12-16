@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SECTION,
-  SECTION_KEYS,
   hashForSection,
   routeFromHash,
+  SECTION_KEYS,
   sectionFromHash,
 } from './hash-section';
 

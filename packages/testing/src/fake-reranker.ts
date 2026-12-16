@@ -1,4 +1,4 @@
-import type { Passage, RerankOptions, Reranker } from '@dudousxd/nestjs-agent-core';
+import type { Passage, Reranker, RerankOptions } from '@dudousxd/nestjs-agent-core';
 
 /**
  * A deterministic, offline {@link Reranker} for tests: re-scores each passage by how many distinct

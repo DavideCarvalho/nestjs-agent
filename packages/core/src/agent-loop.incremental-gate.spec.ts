@@ -6,8 +6,11 @@ import {
   type AgentLoopHooks,
   type AgentStreamEvent,
   type BufferedModelTurnResult,
+  createFrameBuffer,
   DEFAULT_INCREMENTAL_LOOKBACK_CHARS,
   DefaultRolesPolicy,
+  decodeStreamEvent,
+  encodeStreamEvent,
   type LlmStepEnvelope,
   type ModelProvider,
   type ModelTurnArgs,
@@ -17,12 +20,9 @@ import {
   ProcessorFailedError,
   type QuotaStore,
   type RecordUsageInput,
+  runAgentLoop,
   type SinkWriter,
   ToolRegistry,
-  createFrameBuffer,
-  decodeStreamEvent,
-  encodeStreamEvent,
-  runAgentLoop,
 } from './index.js';
 
 const RUN_ID = 'run-1';

@@ -3,8 +3,8 @@ import {
   type Actor,
   InMemoryAgentStore,
   PERSONAL_AGENT_ROLE,
-  type ToolRegistry,
   scopeRole,
+  type ToolRegistry,
 } from '@dudousxd/nestjs-agent-core';
 import { FakeModelProvider, type FakeScript } from '@dudousxd/nestjs-agent-testing';
 import { type INestApplication, Injectable } from '@nestjs/common';

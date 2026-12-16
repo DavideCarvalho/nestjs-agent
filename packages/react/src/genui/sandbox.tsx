@@ -1,16 +1,16 @@
 import {
+  buildSandboxDocument,
+  jsonByteLength,
+  previewHtml,
   SANDBOX_DEFAULTS,
   SANDBOX_IFRAME_FLAGS,
   SANDBOX_MESSAGE,
   type SandboxPolicy,
   type SandboxProps,
-  type UiAction,
-  buildSandboxDocument,
-  jsonByteLength,
-  previewHtml,
   sandboxAction,
   sandboxDrawsJsx,
   sandboxPolicyOf,
+  type UiAction,
   validateUiActionContext,
 } from '@dudousxd/nestjs-agent-core/genui';
 import {
@@ -176,15 +176,13 @@ function DefaultPlaceholder({
 export function createSandboxRenderer(
   options: SandboxRendererOptions = {},
 ): GenuiRenderer<SandboxProps> {
+  // biome-ignore lint/correctness/noComponentHookFactories: one stable renderer component per factory call, registered as the Sandbox renderer
   function SandboxView(props: SandboxProps) {
     const node = useGenuiNode();
     const provided = useGenuiProvider();
     const contextAction = useGenuiAction();
     const definition = provided?.catalog?.get?.(node?.type ?? 'Sandbox');
-    const policy = useMemo(
-      () => options.policy ?? sandboxPolicyOf(definition) ?? {},
-      [definition, options.policy],
-    );
+    const policy = useMemo(() => options.policy ?? sandboxPolicyOf(definition) ?? {}, [definition]);
     const incomplete = node?.incomplete === true;
     const client = useSandboxClientConfig(options.config);
     const view = (definition as { sandboxView?: { theme?: boolean } } | undefined)?.sandboxView;
@@ -436,16 +434,7 @@ export function createSandboxRenderer(
         limits.count += 1;
         onAction(action);
       },
-      [
-        policy,
-        nodeId,
-        title,
-        onAction,
-        options.schema,
-        options.confirm,
-        options.onRefused,
-        incomplete,
-      ],
+      [policy, nodeId, title, onAction, incomplete],
     );
 
     useEffect(() => {
@@ -493,7 +482,7 @@ export function createSandboxRenderer(
       };
       window.addEventListener('message', listener);
       return () => window.removeEventListener('message', listener);
-    }, [phase, token, policy, preview, runPending, send, post, postAssets, options.onError]);
+    }, [phase, token, policy, preview, runPending, send, post, postAssets]);
 
     const messages = (props.placeholderMessages ?? []).filter(
       (line): line is string => typeof line === 'string',

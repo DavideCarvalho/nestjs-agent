@@ -10,12 +10,12 @@ import {
   type AgentLoopHooks,
   type AgentStreamEvent,
   DefaultRolesPolicy,
+  decodeStreamEvent,
   type Passage,
+  runAgentLoop,
   type SinkWriter,
   type StoredMessage,
   ToolRegistry,
-  decodeStreamEvent,
-  runAgentLoop,
 } from './index.js';
 
 /**

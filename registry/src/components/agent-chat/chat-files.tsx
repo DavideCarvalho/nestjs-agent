@@ -1,7 +1,7 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import type { TranscriptFilesBlock } from '@dudousxd/nestjs-agent-react';
+import { cn } from '@/lib/utils';
 import { PaperclipIcon } from './icons';
 
 export interface ChatFilesProps {

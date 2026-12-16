@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildMemoryBlock,
   DEFAULT_MAX_FACT_CHARS,
   DEFAULT_MAX_MEMORIES,
   type MemoryProvider,
   type MemoryRecord,
-  REMEMBER_TOOL_NAME,
-  buildMemoryBlock,
   memoryForgetVerdict,
   memoryWriteVerdict,
   offerMemories,
+  REMEMBER_TOOL_NAME,
   rememberInputSchema,
   rememberToolDefinition,
   resolveMemoryDigest,
   withMemoryTool,
   writeMemory,
 } from './memory.js';
-import { GLOBAL_SCOPE, actorScope, tenantScope } from './skills.js';
+import { actorScope, GLOBAL_SCOPE, tenantScope } from './skills.js';
 import type { Actor, ToolDefinition } from './types.js';
 
 const actor: Actor = { id: 'u1', tenantRef: 'berlin', roles: ['USER'] };

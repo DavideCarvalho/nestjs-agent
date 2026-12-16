@@ -1,6 +1,6 @@
 import {
-  AGENT_ACTOR_RESOLVER,
   type ActorResolver,
+  AGENT_ACTOR_RESOLVER,
   CanAnyone,
   type ThreadSummary,
 } from '@dudousxd/nestjs-agent-core';

@@ -73,13 +73,20 @@ export function JsonRenderTree({ root, registry, initialState }: JsonRenderTreeP
   );
 }
 
+function JsonRenderTreeFrame(
+  registry: ComponentRegistry,
+  { root }: { root?: GenerativeUIElement },
+) {
+  return <JsonRenderTree registry={registry} {...(root !== undefined ? { root } : {})} />;
+}
+
 /** A registry entry for `genui:tree` that renders through json-render with `registry`. */
 export function jsonRenderTree(registry: ComponentRegistry): GenuiRenderer<{
   root?: GenerativeUIElement;
 }> {
-  return function JsonRenderTreeFrame({ root }: { root?: GenerativeUIElement }) {
-    return <JsonRenderTree registry={registry} {...(root !== undefined ? { root } : {})} />;
-  };
+  return JsonRenderTreeFrame.bind(null, registry) as GenuiRenderer<{
+    root?: GenerativeUIElement;
+  }>;
 }
 
 export interface GenuiProviderProps extends BaseGenuiProviderProps {

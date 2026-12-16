@@ -1,8 +1,8 @@
 import {
+  encodeStreamEvent,
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
-  encodeStreamEvent,
 } from '@dudousxd/nestjs-agent-core';
 import { type Catalog, defineCatalog } from '@dudousxd/nestjs-agent-core/genui';
 import { Card, Chart, DataTable, KpiCards } from '@dudousxd/nestjs-agent-core/genui/builtins';

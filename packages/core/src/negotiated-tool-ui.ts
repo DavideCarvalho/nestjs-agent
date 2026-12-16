@@ -4,7 +4,7 @@ import type { Catalog } from './genui/catalog.js';
 import type { ChannelChoiceLimits, GenuiChannelBase, GenuiChannels } from './genui/channels.js';
 import type { ToolDescribeScope } from './spi/tool.js';
 import type { AgentStreamEvent, AgentUiComponent } from './stream-events.js';
-import { type UiCollector, createUiCollector } from './tool-ui.js';
+import { createUiCollector, type UiCollector } from './tool-ui.js';
 export type ResolveToolUiCatalog = (scope: ToolDescribeScope) => Catalog | Promise<Catalog>;
 
 /**

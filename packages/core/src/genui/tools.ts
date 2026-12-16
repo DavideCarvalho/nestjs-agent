@@ -13,25 +13,25 @@ import { negotiateCatalog } from './capabilities.js';
 import {
   type Catalog,
   type ComponentDefinition,
+  flatComponents,
   type GenuiCheck,
   type GenuiStreaming,
-  flatComponents,
   toolNameFor,
 } from './catalog.js';
 import {
-  type GenuiChannels,
-  type ResolvedGenuiChannel,
   channelCatalog,
   channelInstructions,
+  type GenuiChannels,
+  type ResolvedGenuiChannel,
   resolveGenuiChannel,
 } from './channels.js';
 import { partialTree } from './progressive.js';
 import { type DefineSandboxOptions, sandboxCallExample, sandboxPolicyOf } from './sandbox.js';
 import {
-  type GenuiIssue,
-  type JsonSchema,
   formatIssues,
+  type GenuiIssue,
   isStandardSchema,
+  type JsonSchema,
   toJsonSchema,
   validateProps,
 } from './schema.js';

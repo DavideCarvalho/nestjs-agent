@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AgentClient } from '../client.js';
 import { findActiveTrigger } from './model.js';
-import { type SkillSuggestionData, createSkillsSource } from './skills-source.js';
+import { createSkillsSource, type SkillSuggestionData } from './skills-source.js';
 
 /** As the endpoint answers: most specific scope first, then alphabetical. `shadows` only on a clash. */
 const CATALOG = [
@@ -53,7 +53,7 @@ describe('createSkillsSource', () => {
         data: { scope: 'global' },
       },
     ]);
-    expect((items[0]?.data as SkillSuggestionData).shadows).toEqual(['global']);
+    expect((items[0]?.data as SkillSuggestionData | undefined)?.shadows).toEqual(['global']);
   });
 
   it('leaves the order alone, because the order is the precedence', async () => {

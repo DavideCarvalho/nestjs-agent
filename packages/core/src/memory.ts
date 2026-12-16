@@ -33,10 +33,10 @@
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import {
-  type ScopeContext,
-  type ScopeResolver,
   actorScope,
   defaultScopeResolver,
+  type ScopeContext,
+  type ScopeResolver,
 } from './skills.js';
 import type { Actor, ToolDefinition } from './types.js';
 

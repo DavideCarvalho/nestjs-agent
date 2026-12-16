@@ -1,11 +1,11 @@
 import { type DetectedHeading, detectHeadings, runningLines } from './headings.js';
 import {
   BudgetedLlm,
+  parseJsonReply,
+  stableHash,
   type TreeBudget,
   TreeBudgetExceededError,
   type TreeLlm,
-  parseJsonReply,
-  stableHash,
 } from './llm.js';
 import type {
   DocumentTree,

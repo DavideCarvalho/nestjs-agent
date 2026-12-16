@@ -1,8 +1,8 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import type { TranscriptElicitationBlock, TranscriptQuestion } from '@dudousxd/nestjs-agent-react';
 import type { KeyboardEvent } from 'react';
+import { cn } from '@/lib/utils';
 import { CheckIcon } from './icons';
 
 export interface ChatElicitationProps {

@@ -1,13 +1,13 @@
 import type { IncomingMessage } from 'node:http';
 import {
+  type Actor,
   AGENT_ROLES_POLICY,
   AGENT_TOOL_REGISTRY,
-  type Actor,
-  type RolesPolicy,
-  type ToolRegistry,
   closeEmptyRoles,
   missingScopes,
   personalAgentGate,
+  type RolesPolicy,
+  type ToolRegistry,
 } from '@dudousxd/nestjs-agent-core';
 import {
   type CanActivate,

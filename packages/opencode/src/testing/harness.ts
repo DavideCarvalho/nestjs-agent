@@ -1,10 +1,10 @@
+import type { AgentEngine } from '@dudousxd/nestjs-agent';
 import {
   AgentModule,
   type AgentModuleOptions,
   AgentService,
   HeaderActorResolver,
 } from '@dudousxd/nestjs-agent';
-import type { AgentEngine } from '@dudousxd/nestjs-agent';
 import type { AgentStreamEvent } from '@dudousxd/nestjs-agent-core';
 import { InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import type { DynamicModule, INestApplication, Type } from '@nestjs/common';

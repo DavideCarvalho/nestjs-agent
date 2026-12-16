@@ -25,14 +25,24 @@ import { AgentDurableModule } from './agent-durable.module.js';
 
 const ACTOR = { id: 'u1', roles: ['ADMIN'] };
 
-// Decorated for both releases: the tool metadata key is per-copy, the agent's is global.
+let publishedRuns = 0;
+
+/** The tool of the release under the `nestjs-agent-before` alias. */
 @before.AiTool({ name: 'publish', kind: 'action', description: 'publish', input: z.object({}) })
+@Injectable()
+class BeforePublishTool {
+  async execute(): Promise<{ published: boolean }> {
+    publishedRuns += 1;
+    return { published: true };
+  }
+}
+
+/** The same tool on this release. */
 @AiTool({ name: 'publish', kind: 'action', description: 'publish', input: z.object({}) })
 @Injectable()
 class PublishTool {
-  static runs = 0;
   async execute(): Promise<{ published: boolean }> {
-    PublishTool.runs += 1;
+    publishedRuns += 1;
     return { published: true };
   }
 }
@@ -93,7 +103,7 @@ async function buildBefore(shared: Shared) {
       } as never),
       beforeDurable.AgentDurableModule,
     ],
-    providers: [PublishTool, DefaultAgent, PublisherAgent],
+    providers: [BeforePublishTool, DefaultAgent, PublisherAgent],
   }).compile();
   await moduleRef.init();
   return { moduleRef, service: moduleRef.get(before.AgentService) };
@@ -181,22 +191,23 @@ async function approveOnAfter(shared: Shared, runId: string): Promise<void> {
 }
 
 describe('personas — a run parked before the upgrade', () => {
-  it('phase one really is the release without personas', () => {
+  it('phase one loads the installed release under the alias', () => {
     // Loaded from node_modules (externalized, so Node — not the workspace alias — resolves it and the
-    // `@dudousxd/nestjs-agent-core` it ships with).
+    // `@dudousxd/nestjs-agent-core` it ships with). The alias pins the latest published release; with
+    // no personas configured on its agent, its journal records no persona positions.
     const factory = (before as unknown as { AgentDepsFactory: { prototype: object } })
       .AgentDepsFactory;
-    expect('resolvePersona' in factory.prototype).toBe(false);
+    expect('resolvePersona' in factory.prototype).toBe(true);
   });
 
   it('replays on the sequence it recorded once its agent declares personas and a default', async () => {
-    PublishTool.runs = 0;
+    publishedRuns = 0;
     const shared = fresh();
     const runId = await parkOnBefore(shared, 'default');
 
     await approveOnAfter(shared, runId);
 
-    expect(PublishTool.runs).toBe(1);
+    expect(publishedRuns).toBe(1);
     expect(shared.agentStore.toolCallRows()[0]).toMatchObject({ status: 'executed' });
     // The run named no persona when it started, so it spends no position on one now…
     expect(await journal(shared.stateStore, runId)).not.toContain('persona:resolve');
@@ -205,13 +216,13 @@ describe('personas — a run parked before the upgrade', () => {
   });
 
   it('finishes a run journaled under an agent that is now a persona of another', async () => {
-    PublishTool.runs = 0;
+    publishedRuns = 0;
     const shared = fresh();
     const runId = await parkOnBefore(shared, 'publisher');
 
     await approveOnAfter(shared, runId);
 
-    expect(PublishTool.runs).toBe(1);
+    expect(publishedRuns).toBe(1);
     expect(await journal(shared.stateStore, runId)).not.toContain('persona:resolve');
     // The old agent name now resolves to the persona that took it over — same prompt as before.
     expect(shared.model.prompts).toEqual(['Publisher prompt.', 'Publisher prompt.']);

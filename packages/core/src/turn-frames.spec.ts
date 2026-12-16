@@ -4,12 +4,12 @@ import {
   type AgentLoopDeps,
   type AgentStreamEvent,
   DefaultRolesPolicy,
-  type ModelProvider,
-  type SinkWriter,
-  ToolRegistry,
   encodeStreamEvent,
+  type ModelProvider,
   observeTurnFrames,
   runAgentLoop,
+  type SinkWriter,
+  ToolRegistry,
   withTurnFrames,
 } from './index.js';
 

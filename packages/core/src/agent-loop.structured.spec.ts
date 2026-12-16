@@ -5,18 +5,18 @@ import {
   type AgentLoopDeps,
   type AgentLoopHooks,
   DefaultRolesPolicy,
+  estimateMessageTokens,
   type InputProcessor,
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
   type RecordToolCallInput,
   type RecordUsageInput,
+  runAgentLoop,
   type SinkWriter,
   StructuredOutputError,
   ToolRegistry,
   type UpdateToolCallInput,
-  estimateMessageTokens,
-  runAgentLoop,
 } from './index.js';
 
 const RUN_ID = 'run-1';

@@ -1,10 +1,10 @@
 import {
+  actorScope,
   type ForgetMemoryInput,
   type ListMemoriesInput,
   type MemoryProvider,
   type MemoryRecord,
   type StoreMemoryInput,
-  actorScope,
 } from '@dudousxd/nestjs-agent-core';
 import { and, eq, inArray } from 'drizzle-orm';
 import {
@@ -19,7 +19,7 @@ import {
   asBuilder,
   upsert,
 } from './dialect.js';
-import { type AgentMemoryRow, agentMemory } from './schema.js';
+import { type AgentMemoryRow } from './schema.js';
 
 /** One row as the library reads it. The origin travels so a person can ask "says who?". */
 function toRecord(row: AgentMemoryRow): MemoryRecord {

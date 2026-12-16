@@ -1,6 +1,6 @@
 import {
-  AGENT_ACTOR_RESOLVER,
   type ActorResolver,
+  AGENT_ACTOR_RESOLVER,
   type AttachmentRef,
   CanAnyone,
   type ChatQueueState,

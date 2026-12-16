@@ -1,4 +1,5 @@
 import {
+  newEventId,
   type PoppyConversationPatch,
   type PoppyConversationRecord,
   type PoppyEvent,
@@ -7,7 +8,6 @@ import {
   type PoppyMessageReceipt,
   type PoppyStore,
   type StoredPoppyEvent,
-  newEventId,
 } from '@dudousxd/nestjs-agent-core';
 
 /**

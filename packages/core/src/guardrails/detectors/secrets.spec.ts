@@ -63,7 +63,7 @@ describe('detectSecrets', () => {
 
   it('generic assignments need entropy: words and placeholders are not secrets', () => {
     expect(detectSecrets('password: changeme', ['generic_secret'])).toEqual([]);
-    expect(detectSecrets('api_key=${API_KEY}', ['generic_secret'])).toEqual([]);
+    expect(detectSecrets('api_key=$' + '{API_KEY}', ['generic_secret'])).toEqual([]);
     expect(detectSecrets('api_key=<your-key-here>', ['generic_secret'])).toEqual([]);
     expect(detectSecrets('senha: xxxxxxxxxx', ['generic_secret'])).toEqual([]);
     const real = detectSecrets(`api_key="${RAND}"`, ['generic_secret']);

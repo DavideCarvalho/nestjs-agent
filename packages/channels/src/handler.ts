@@ -11,18 +11,18 @@ import {
   DEFAULT_TEXT_ACTION_PROPOSAL_VOCABULARY,
   type ElicitationQuestion,
   type PageContext,
-  type ToolConfirmation,
   parseTextActionProposalCommand,
+  type ToolConfirmation,
 } from '@dudousxd/nestjs-agent-core';
 import { agUiFramesFromNdjson } from '@dudousxd/nestjs-agent-core/ag-ui';
 import {
   type Catalog,
   type ChannelNativeButton,
   type ChannelRenderedMessage,
+  channelButtonAction,
   type GenuiChannelBase,
   type GenuiChannels,
   type ResolvedGenuiChannel,
-  channelButtonAction,
   renderChannelMessages,
   resolveGenuiChannel,
   uiActionText,
@@ -50,10 +50,11 @@ import {
   type ChannelProposal,
   type ChannelTexts,
   type ChannelTextsOverrides,
-  DEFAULT_CHANNEL_TEXTS,
   channelTextsFor,
+  DEFAULT_CHANNEL_TEXTS,
   mergeChannelTexts,
 } from './texts.js';
+
 // Re-exported here, where they lived before `texts.ts`.
 export {
   type ChannelComponent,
@@ -66,6 +67,7 @@ export {
   mergeChannelTexts,
   ptBrChannelTexts,
 } from './texts.js';
+
 import type {
   ChannelAdapter,
   ChannelListRow,
@@ -115,11 +117,7 @@ export type ChannelReply =
 
 /** What {@link ChannelOptions.beforeTurn} decides. */
 export type ChannelGate =
-  | 'continue'
-  | 'stop'
-  | undefined
-  | { reply: ChannelReply }
-  | { replies: ChannelReply[] };
+  'continue' | 'stop' | undefined | { reply: ChannelReply } | { replies: ChannelReply[] };
 
 /** What a hook is told about the message being handled. */
 export interface ChannelHookContext {
@@ -209,14 +207,7 @@ export interface ChannelTurnStarted {
  *   elsewhere, or later); this process delivers nothing more for it.
  */
 export type ChannelTurnOutcome =
-  | 'replied'
-  | 'failed'
-  | 'timeout'
-  | 'blocked'
-  | 'parked'
-  | 'stopped'
-  | 'handled'
-  | 'interrupted';
+  'replied' | 'failed' | 'timeout' | 'blocked' | 'parked' | 'stopped' | 'handled' | 'interrupted';
 
 /** This process is done with a message (or a resumed run) — {@link ChannelOptions.onTurnEnded}. */
 export interface ChannelTurnEnded {

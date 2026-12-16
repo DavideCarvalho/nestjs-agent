@@ -1,12 +1,12 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import {
-  type TranscriptReasoningBlock,
   formatElapsed,
+  type TranscriptReasoningBlock,
   useElapsed,
 } from '@dudousxd/nestjs-agent-react';
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { ChevronDownIcon, ClockIcon } from './icons';
 
 export interface ChatReasoningProps {

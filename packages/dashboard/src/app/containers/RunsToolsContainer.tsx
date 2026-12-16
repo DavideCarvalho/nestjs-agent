@@ -1,8 +1,8 @@
 import { useQueryStates } from 'nuqs';
 import type { ThreadFilter, ToolCallFilter } from '../../client/agent-client';
-import { RunsToolsSection } from '../RunsToolsSection';
 import { useDrillDown } from '../drill-down';
 import { PAGE_SIZE, pagedTable } from '../paged-table';
+import { RunsToolsSection } from '../RunsToolsSection';
 import { pageParam, textParam } from '../url-state';
 import { useThreadsPage, useToolCalls, useToolCallsPage } from '../use-governance';
 

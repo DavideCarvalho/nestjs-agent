@@ -1,12 +1,12 @@
 // Unit: tree building, navigation, two-stage retrieval and the navigate_document tool, with a
 // deterministic fake LLM (keywordTreeLlm) and wrappers that count, fail or stall calls.
-import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import {
   type AiToolCtx,
+  createNoopEmitUi,
   type Passage,
   type Retriever,
-  createNoopEmitUi,
 } from '@dudousxd/nestjs-agent-core';
 import { FakeModelProvider } from '@dudousxd/nestjs-agent-testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -15,15 +15,15 @@ import { detectHeadings } from './headings.js';
 import { indexDocumentTree } from './index-document.js';
 import { keywordTreeLlm } from './keyword-tree-llm.js';
 import {
-  type TreeLlm,
-  type TreeLlmRequest,
   cachedTreeLlm,
   openAiChatTreeLlm,
   parseJsonReply,
+  type TreeLlm,
+  type TreeLlmRequest,
   treeLlmFromModelProvider,
 } from './llm.js';
-import { createNavigateDocumentTool } from './navigate-tool.js';
 import { TreeNavigationRetriever } from './navigate.js';
+import { createNavigateDocumentTool } from './navigate-tool.js';
 import { MemoryDocumentTreeStore } from './store.js';
 import { TwoStageRetriever } from './two-stage.js';
 import { type DocumentTree, walkTree } from './types.js';

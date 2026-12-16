@@ -1,4 +1,4 @@
-import { type SinkWriter, decodeStreamEvent } from '@dudousxd/nestjs-agent-core';
+import { decodeStreamEvent, type SinkWriter } from '@dudousxd/nestjs-agent-core';
 import { describe, expect, it } from 'vitest';
 import { FakeModelProvider } from './fake-model-provider.js';
 

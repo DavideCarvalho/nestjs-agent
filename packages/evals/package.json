@@ -44,17 +44,17 @@
     "typecheck:specs": "tsc -p tsconfig.spec.json"
   },
   "peerDependencies": {
-    "@dudousxd/nestjs-agent-core": ">=0.10.0 <1.0.0"
+    "@dudousxd/nestjs-agent-core": ">=0.10.0 <2.0.0"
   },
   "dependencies": {
-    "@dudousxd/nestjs-diagnostics": ">=0.7.0 <1.0.0"
+    "@dudousxd/nestjs-diagnostics": "^0.13.0 || ^1.0.0"
   },
   "devDependencies": {
-    "@dudousxd/nestjs-agent-core": "workspace:*",
+    "@dudousxd/nestjs-agent-core": "^0.66.0",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
-    "tsup": "8.5.1",
-    "typescript": "5.9.3",
-    "vitest": "2.1.9"
+    "tsup": "9.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=24"

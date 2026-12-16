@@ -1,5 +1,9 @@
-import type { Actor, MessageAttachment, PageContext } from '@dudousxd/nestjs-agent-core';
-import type { AgentHostContext } from '@dudousxd/nestjs-agent-core';
+import type {
+  Actor,
+  AgentHostContext,
+  MessageAttachment,
+  PageContext,
+} from '@dudousxd/nestjs-agent-core';
 import type { UiCapabilities } from '@dudousxd/nestjs-agent-core/genui';
 import { EntityRepository, EntityRepositoryType, EntitySchema } from '@mikro-orm/core';
 import { AgentThread } from './agent-thread.entity';

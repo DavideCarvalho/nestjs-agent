@@ -6,7 +6,6 @@ import { THREAD_DETAIL_CONTENT_CHARS } from '@dudousxd/nestjs-agent-core';
 import type { MikroORM } from '@mikro-orm/sqlite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ensureAgentSchema } from './ensure-schema';
-import { agentEntities } from './entities';
 import { AgentMessage } from './entities/agent-message.entity';
 import { AgentModelPricing } from './entities/agent-model-pricing.entity';
 import { AgentRun } from './entities/agent-run.entity';

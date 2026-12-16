@@ -31,7 +31,7 @@ describe('segments', () => {
       ['user', 'new question', true],
     ]);
     slots[4]?.set('rewritten');
-    expect((body.messages[4]?.content as any)[0].text).toBe('rewritten');
+    expect((body.messages[4]?.content as any[] | undefined)?.[0]?.text).toBe('rewritten');
   });
 
   it('Anthropic requests: system blocks and tool_result blocks', () => {

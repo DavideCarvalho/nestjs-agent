@@ -1,4 +1,4 @@
-import { type Interface, createInterface } from 'node:readline/promises';
+import { createInterface, type Interface } from 'node:readline/promises';
 
 /** Line prompts on the terminal, including hidden input for secret fields (4.7). */
 export class Prompter {

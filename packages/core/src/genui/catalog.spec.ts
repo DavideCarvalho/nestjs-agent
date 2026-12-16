@@ -2,7 +2,7 @@ import Ajv from 'ajv';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { BUILTIN_COMPONENTS, LAYOUT_COMPONENTS } from './builtins.js';
-import { defineCatalog, defineComponent, toSnakeCase, toolNameFor } from './catalog.js';
+import { defineCatalog, defineComponent, toolNameFor, toSnakeCase } from './catalog.js';
 import { ajvValidator, builtinJsonSchemaValidator, formatIssues } from './schema.js';
 
 const dealCard = defineComponent({

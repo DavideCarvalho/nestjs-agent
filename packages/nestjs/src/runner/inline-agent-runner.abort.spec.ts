@@ -1,12 +1,12 @@
 import {
   type AgentStore,
   DefaultRolesPolicy,
+  decodeStreamEvent,
+  encodeStreamEvent,
   type ModelProvider,
   type ModelTurnArgs,
   type RecordRunEndInput,
   ToolRegistry,
-  decodeStreamEvent,
-  encodeStreamEvent,
 } from '@dudousxd/nestjs-agent-core';
 import { InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { describe, expect, it } from 'vitest';

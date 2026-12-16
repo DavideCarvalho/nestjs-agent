@@ -10,8 +10,8 @@ import {
   type AgentLoopDeps,
   type AgentLoopHooks,
   DefaultRolesPolicy,
-  ToolRegistry,
   runAgentLoop,
+  ToolRegistry,
 } from './index.js';
 
 const RUN_ID = 'run-1';

@@ -7,9 +7,9 @@ import { genuiTools } from './genui/tools.js';
 import {
   DefaultRolesPolicy,
   type ModelTurnArgs,
+  runAgentLoop,
   ToolNotFoundError,
   ToolRegistry,
-  runAgentLoop,
 } from './index.js';
 import type { AiToolCtx } from './spi/tool.js';
 

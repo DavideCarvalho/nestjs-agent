@@ -1,5 +1,5 @@
-import { approvalPosterior } from '../approval-prior.js';
 import type { ToolApprovalPrior } from '../approval-prior.js';
+import { approvalPosterior } from '../approval-prior.js';
 import type { ScorableRun, ScoreResult, Scorer, ScorerKind } from '../types.js';
 
 /** {@link ApprovalRiskScorer}'s stable name. */

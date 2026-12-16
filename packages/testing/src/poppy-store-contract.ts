@@ -1,8 +1,8 @@
 import {
+  eventIdSeq,
   type PoppyConversationRecord,
   type PoppyMessageReceipt,
   type PoppyStore,
-  eventIdSeq,
 } from '@dudousxd/nestjs-agent-core';
 
 /** A store under test, empty. */

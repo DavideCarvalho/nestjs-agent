@@ -12,8 +12,8 @@ import {
   ManualWorkflowClock,
   WorkflowClient,
   WorkflowStorage,
-  WorkflowWorker,
   WorkflowsModule,
+  WorkflowWorker,
 } from '@nestjs/workflows';
 import { AgentModule } from '../agent.module.js';
 import type { AgentDurableOptions } from '../agent.options.js';

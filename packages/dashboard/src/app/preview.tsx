@@ -8,17 +8,9 @@ import { AGENT_ACCENT, App } from './App';
 import { ApprovalsSection } from './ApprovalsSection';
 import { DetailDrawer } from './DetailDrawer';
 import { GenuiSection } from './GenuiSection';
+import { LogoMark } from './icons';
 import { LiveSection } from './LiveSection';
 import { ModelsSection } from './ModelsSection';
-import { PricingSection } from './PricingSection';
-import { ReliabilitySection } from './ReliabilitySection';
-import { RunDetailPanel } from './RunDetailPanel';
-import { RunsToolsSection } from './RunsToolsSection';
-import { SectionErrorPanel, SectionSkeleton } from './SectionBoundary';
-import { SpendSection } from './SpendSection';
-import { ThreadDetailPanel } from './ThreadDetailPanel';
-import { ToolsSection } from './ToolsSection';
-import { LogoMark } from './icons';
 import { installMockConsoleApi } from './mock-console';
 import {
   MOCK_APPROVALS_PAGE,
@@ -28,17 +20,25 @@ import {
   MOCK_LIVE_EVENTS,
   MOCK_PRICES,
   MOCK_RELIABILITY,
-  MOCK_RUNS_PAGE,
   MOCK_RUN_DETAIL,
+  MOCK_RUNS_PAGE,
   MOCK_SPEND,
-  MOCK_THREADS_PAGE,
   MOCK_THREAD_DETAIL,
+  MOCK_THREADS_PAGE,
   MOCK_TOOL_CALLS,
   MOCK_TOOL_CALLS_PAGE,
   MOCK_TOOL_STATS,
   MOCK_TOP_THREADS,
 } from './mock-data';
+import { PricingSection } from './PricingSection';
 import type { PagedTable } from './paged-table';
+import { ReliabilitySection } from './ReliabilitySection';
+import { RunDetailPanel } from './RunDetailPanel';
+import { RunsToolsSection } from './RunsToolsSection';
+import { SectionErrorPanel, SectionSkeleton } from './SectionBoundary';
+import { SpendSection } from './SpendSection';
+import { ThreadDetailPanel } from './ThreadDetailPanel';
+import { ToolsSection } from './ToolsSection';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { TooltipProvider } from './ui/tooltip';

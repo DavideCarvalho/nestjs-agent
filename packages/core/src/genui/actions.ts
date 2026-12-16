@@ -8,10 +8,10 @@
  */
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import {
+  builtinJsonSchemaValidator,
   type GenuiIssue,
   type JsonSchema,
   type PropsSchema,
-  builtinJsonSchemaValidator,
   validateProps,
 } from './schema.js';
 

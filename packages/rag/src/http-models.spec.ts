@@ -1,7 +1,7 @@
 // Unit: openAiEmbeddings and HttpReranker against a real local HTTP server (node:http) that speaks
 // the OpenAI `/v1/embeddings` and Cohere/Jina/Voyage/TEI `/rerank` contracts — real fetch, real
 // JSON, real status codes, no provider account.
-import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Passage } from '@dudousxd/nestjs-agent-core';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';

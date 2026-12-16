@@ -2,8 +2,8 @@ import 'reflect-metadata';
 import {
   type Actor,
   type AgentRunInput,
-  RUN_FAILED_MESSAGE,
   exposeStreamErrorDetails,
+  RUN_FAILED_MESSAGE,
 } from '@dudousxd/nestjs-agent-core';
 import { DurableModule } from '@dudousxd/nestjs-durable';
 import { InMemoryStateStore } from '@dudousxd/nestjs-durable-core';
@@ -14,7 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { openCodeDurable } from './durable/index.js';
 import { openCode } from './engine.js';
 import type { FakeScript } from './testing/fake-opencode.js';
-import { type Harness, bootEngine, frames, framesUntil, textOf } from './testing/harness.js';
+import { bootEngine, frames, framesUntil, type Harness, textOf } from './testing/harness.js';
 import { OpenCodeReplyMismatchError } from './turn.js';
 import { OpenCodeTurns } from './turns.js';
 

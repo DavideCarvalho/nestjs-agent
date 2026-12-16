@@ -13,8 +13,8 @@ import {
   parseBedrockModelId,
 } from './bedrock.js';
 import {
-  type ModelsDevOptions,
   lookupModelsDevPricesEach,
+  type ModelsDevOptions,
   modelsDevRefsFor,
 } from './models-dev.js';
 

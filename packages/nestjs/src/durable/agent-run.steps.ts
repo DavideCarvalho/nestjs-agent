@@ -1,5 +1,5 @@
-import { AGENT_DEPS_FACTORY } from '@dudousxd/nestjs-agent-core';
 import type { BufferedModelTurnResult } from '@dudousxd/nestjs-agent-core';
+import { AGENT_DEPS_FACTORY } from '@dudousxd/nestjs-agent-core';
 import { Step } from '@dudousxd/nestjs-durable';
 import { Inject, Injectable } from '@nestjs/common';
 import type { AgentDepsFactory } from '../agent-deps.factory.js';

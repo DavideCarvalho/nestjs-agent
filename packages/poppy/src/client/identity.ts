@@ -1,7 +1,7 @@
 import { SignJWT } from 'jose';
-import { type StoredKey, importSigningKey } from './keys.js';
+import { importSigningKey, type StoredKey } from './keys.js';
 import type { ClientMetadata } from './types.js';
-import { type SecurityOptions, nowSeconds, randomId, requireSecureUrl } from './util.js';
+import { nowSeconds, randomId, requireSecureUrl, type SecurityOptions } from './util.js';
 
 export interface IdentityConfig {
   /** Where the identity documents are served, e.g. `https://agent.example`. */

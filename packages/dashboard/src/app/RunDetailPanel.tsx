@@ -3,7 +3,7 @@ import type { RunDetail } from '../client/agent-client';
 import { formatDurationMs, formatUsd } from '../client/format-usd';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
-import { Empty, Panel, StatusPill, relTime } from './ui/kit';
+import { Empty, Panel, relTime, StatusPill } from './ui/kit';
 
 /**
  * A run drill-down: the run's outcome, the FULL error text a table row could only truncate, and the

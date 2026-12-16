@@ -1,9 +1,9 @@
 import 'reflect-metadata';
 import { Agent, AiTool } from '@dudousxd/nestjs-agent';
 import {
+  type Actor,
   AGENT_STORE,
   AGENT_TOOL_REGISTRY,
-  type Actor,
   type ApprovalPolicy,
   type InMemoryAgentStore,
   type MemoryProvider,
@@ -18,7 +18,7 @@ import { z } from 'zod';
 import { openCode } from './engine.js';
 import { OpenCodeToolsTokens } from './mcp.js';
 import type { FakeTurn } from './testing/fake-opencode.js';
-import { type Harness, bootEngine, eventually, frames, framesUntil } from './testing/harness.js';
+import { bootEngine, eventually, frames, framesUntil, type Harness } from './testing/harness.js';
 import { OpenCodeTurns } from './turns.js';
 
 const actor: Actor = { id: 'u1', roles: ['ADMIN'] };

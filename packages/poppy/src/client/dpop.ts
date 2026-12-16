@@ -1,5 +1,5 @@
 import { SignJWT } from 'jose';
-import { type StoredKey, bareEcPublicJwk, generateEs256Key, importSigningKey } from './keys.js';
+import { bareEcPublicJwk, generateEs256Key, importSigningKey, type StoredKey } from './keys.js';
 import { nowSeconds, randomId, sha256b64url } from './util.js';
 
 /** `htu`: the request URL without query or fragment (RFC 9449 4.2). */

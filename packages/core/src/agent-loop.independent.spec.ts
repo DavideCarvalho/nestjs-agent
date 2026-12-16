@@ -5,8 +5,7 @@ import { PENDING_ACTION_PROPOSAL_NOTE } from './action-proposal-receipt.js';
 import { type AgentLoopDeps, runAgentLoop } from './agent-loop.js';
 import { InMemoryAgentStore } from './in-memory-store.js';
 import { PERSONAL_AGENT_ROLE, personalAgentGate, scopeRole } from './personal-agent.js';
-import { ToolRegistry } from './tool-registry.js';
-import { DefaultRolesPolicy } from './tool-registry.js';
+import { DefaultRolesPolicy, ToolRegistry } from './tool-registry.js';
 
 it('finishes the batch with a normalized pending receipt, no approval wait, effect or next model turn', async () => {
   const store = new InMemoryAgentStore();

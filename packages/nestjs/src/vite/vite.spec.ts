@@ -1,10 +1,10 @@
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  genuiSandboxKit,
   NEST_SANDBOX_KIT_DESCRIPTOR,
   SANDBOX_KIT_MANIFEST_KEYS,
   SANDBOX_KIT_UPDATE_EVENT,
-  genuiSandboxKit,
 } from './index.js';
 
 describe('genuiSandboxKit() — the Nest defaults', () => {

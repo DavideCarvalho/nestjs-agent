@@ -4,7 +4,7 @@ import { formatCount, formatDurationMs, formatUsd } from '../client/format-usd';
 import { AlertIcon } from './icons';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
-import { Empty, Panel, Stat, StatusPill, relTime } from './ui/kit';
+import { Empty, Panel, relTime, Stat, StatusPill } from './ui/kit';
 
 /**
  * A thread drill-down: the lifetime token/cost rollup, the newest runs, and the newest messages.

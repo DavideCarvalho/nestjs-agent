@@ -1,4 +1,4 @@
-import { type ScopeResolver, defaultScopeResolver } from './skills.js';
+import { defaultScopeResolver, type ScopeResolver } from './skills.js';
 import type { RolesPolicy } from './spi/roles-policy.js';
 import { DEFAULT_ROLES_OF, defaultRolesOf } from './tool-registry.js';
 import type { Actor, ToolSpec } from './types.js';

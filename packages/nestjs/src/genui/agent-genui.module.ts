@@ -12,12 +12,12 @@ import type {
   TreeSchemaMode,
 } from '@dudousxd/nestjs-agent-core/genui';
 import {
-  type DefineSandboxOptions,
-  type SandboxDefinition,
   assertGenuiChannels,
+  type DefineSandboxOptions,
   defineCatalog,
   defineSandbox,
   genuiTools,
+  type SandboxDefinition,
   sandboxPolicyOf,
 } from '@dudousxd/nestjs-agent-core/genui';
 import {

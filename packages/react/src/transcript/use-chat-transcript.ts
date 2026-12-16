@@ -4,7 +4,7 @@ import type { UIMessage } from 'ai';
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ApprovalTarget } from '../approvals/proposals.js';
-import { type MessageFile, attachmentFile } from '../attachments/files.js';
+import { attachmentFile, type MessageFile } from '../attachments/files.js';
 import { type AgentBackend, requireBackendMethod } from '../backend.js';
 import { shareStructure } from '../genui/share-structure.js';
 import type { ToolCatalog } from '../presentation/phrasing.js';
@@ -13,7 +13,11 @@ import type { QueuedChatMessage } from '../queue/model.js';
 import type { AgentMessageMetadata } from '../stored-thread-to-ui-messages.js';
 import {
   type ApproveOptions,
+  buildTranscriptBlocks,
   type ChatStatus,
+  describeTimestamp,
+  describeUsage,
+  extractMessageText,
   type MessageUsageInfo,
   type SettleAction,
   type TimestampInfo,
@@ -21,10 +25,6 @@ import {
   type TranscriptFile,
   type TranscriptUiAction,
   type UsageSummary,
-  buildTranscriptBlocks,
-  describeTimestamp,
-  describeUsage,
-  extractMessageText,
 } from './model.js';
 import { type StickToBottom, useStickToBottom } from './use-stick-to-bottom.js';
 
@@ -297,7 +297,6 @@ export function useChatTranscript(options: UseChatTranscriptOptions): ChatTransc
     messages,
     status,
     initialVisibleCount = DEFAULT_VISIBLE_COUNT,
-    loadEarlierStep = DEFAULT_LOAD_EARLIER_STEP,
     followUps,
     stickToBottomThreshold,
   } = options;

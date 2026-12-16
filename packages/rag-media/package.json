@@ -45,23 +45,23 @@
     "typecheck:specs": "tsc -p tsconfig.spec.json"
   },
   "peerDependencies": {
-    "@dudousxd/nestjs-agent-core": ">=0.10.0 <1.0.0",
-    "@dudousxd/nestjs-agent-rag": ">=0.4.0 <1.0.0",
+    "@dudousxd/nestjs-agent-core": ">=0.10.0 <2.0.0",
+    "@dudousxd/nestjs-agent-rag": ">=0.4.0 <2.0.0",
     "@nestjs/common": "^10.0.0 || ^11.0.0 || ^12.0.0",
     "reflect-metadata": "^0.2.0"
   },
   "dependencies": {
-    "@dudousxd/nestjs-diagnostics": ">=0.7.0 <1.0.0"
+    "@dudousxd/nestjs-diagnostics": "^0.13.0 || ^1.0.0"
   },
   "devDependencies": {
-    "@dudousxd/nestjs-agent-core": "workspace:*",
-    "@dudousxd/nestjs-agent-rag": "workspace:*",
+    "@dudousxd/nestjs-agent-core": "^0.66.0",
+    "@dudousxd/nestjs-agent-rag": "^0.15.0",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
-    "@nestjs/common": "12.0.4",
-    "reflect-metadata": "0.2.2",
-    "tsup": "8.5.1",
-    "typescript": "5.9.3",
-    "vitest": "2.1.9"
+    "@nestjs/common": "^12.7.0",
+    "reflect-metadata": "^0.2.2",
+    "tsup": "9.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=24"

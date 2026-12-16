@@ -6,9 +6,9 @@ import {
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
+  runAgentLoop,
   type SinkWriter,
   ToolRegistry,
-  runAgentLoop,
 } from '@dudousxd/nestjs-agent-core';
 
 /** A store under test. */

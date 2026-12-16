@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type TextActionProposalVocabulary,
   ptBrActionProposalText,
   resolveTextActionProposalDecision,
+  type TextActionProposalVocabulary,
   textActionProposalReply,
 } from './action-proposal-text.js';
 

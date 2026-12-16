@@ -9,28 +9,35 @@ import type { ReactNode, SVGProps } from 'react';
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
-function stroke(paths: ReactNode, label?: string) {
-  // A static icon table built once at module load: no hooks inside.
-  return function Icon({ size = 16, ...props }: IconProps) {
-    return (
-      <svg
-        viewBox="0 0 16 16"
-        width={size}
-        height={size}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden={label ? undefined : true}
-        role={label ? 'img' : undefined}
-        aria-label={label}
-        {...props}
-      >
-        {paths}
-      </svg>
-    );
-  };
+interface IconSpec {
+  paths: ReactNode;
+  label?: string;
+}
+
+function Icon({ paths, label }: IconSpec, { size = 16, ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden={label ? undefined : true}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      {...props}
+    >
+      {paths}
+    </svg>
+  );
+}
+
+function stroke(paths: ReactNode, label?: string): (props: IconProps) => React.JSX.Element {
+  const icon: IconSpec = label === undefined ? { paths } : { paths, label };
+  return Icon.bind(null, icon);
 }
 
 /* ── Chrome ─────────────────────────────────────────────────────────────────────────────────── */
@@ -136,14 +143,7 @@ export const SettingsIcon = stroke(
 
 /* ── Console glyphs (switcher + search). Same keys as the Aviary consoles registry (`Symbol.for('@dudousxd/aviary:consoles')`). ──────────── */
 export type ConsoleIconKey =
-  | 'workflow'
-  | 'telescope'
-  | 'media'
-  | 'payments'
-  | 'agent'
-  | 'identity'
-  | 'flags'
-  | 'generic';
+  'workflow' | 'telescope' | 'media' | 'payments' | 'agent' | 'identity' | 'flags' | 'generic';
 
 const CONSOLE_PATHS: Record<ConsoleIconKey, ReactNode> = {
   workflow: (

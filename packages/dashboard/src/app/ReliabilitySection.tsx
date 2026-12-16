@@ -2,22 +2,22 @@ import type { RecordRunEndInput } from '@dudousxd/nestjs-agent-core';
 import type { RecentRunRow, ReliabilityOverview, RunFilter } from '../client/agent-client';
 import { errorSegments } from '../client/error-breakdown';
 import { formatCount, formatDurationMs, formatPercent } from '../client/format-usd';
-import { Donut, colorAt } from './Donut';
-import { RunTrendChart } from './RunTrendChart';
-import { InlineError } from './SectionBoundary';
+import { colorAt, Donut } from './Donut';
 import { ActivityIcon, AlertIcon, ClockIcon, RetryIcon, XIcon } from './icons';
 import type { PagedTable } from './paged-table';
+import { RunTrendChart } from './RunTrendChart';
+import { InlineError } from './SectionBoundary';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
-import { Empty, FilterInput, Pagination, Panel, Stat, StatusPill, relTime } from './ui/kit';
+import { Empty, FilterInput, Pagination, Panel, relTime, Stat, StatusPill } from './ui/kit';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
-  TableHeadRow,
   TableHeader,
+  TableHeadRow,
   TableRow,
 } from './ui/table';
 

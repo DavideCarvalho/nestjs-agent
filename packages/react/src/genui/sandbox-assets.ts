@@ -1,9 +1,9 @@
 import {
-  type SandboxClientConfig,
   collectHostThemeVars,
   hostModeAttributes,
   hostThemeCss,
   isHostDark,
+  type SandboxClientConfig,
   tailwindThemeCss,
   watchHostTheme,
 } from '@dudousxd/nestjs-agent-core/genui';

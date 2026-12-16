@@ -12,6 +12,7 @@ describe('InMemoryPoppyStore — the Poppy store contract', () => {
 describe('InMemoryPoppyConnectionStore — the Poppy connection store contract', () => {
   for (const contractCase of POPPY_CONNECTION_STORE_CONTRACT) {
     it(contractCase.name, async () =>
-      contractCase.run({ store: new InMemoryPoppyConnectionStore() }));
+      contractCase.run({ store: new InMemoryPoppyConnectionStore() }),
+    );
   }
 });

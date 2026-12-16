@@ -2,10 +2,10 @@ import { DiscoveryError } from './errors.js';
 import type { AuthServerMetadata, PoppyDocument } from './types.js';
 import {
   type FetchLike,
-  type SecurityOptions,
   isLoopbackHost,
   normalizeDomain,
   requireSecureUrl,
+  type SecurityOptions,
 } from './util.js';
 
 /** Major protocol versions this client implements (3.1). */

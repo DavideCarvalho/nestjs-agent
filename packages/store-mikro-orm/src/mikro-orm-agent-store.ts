@@ -1,12 +1,10 @@
 import type {
+  ActionProposalDiscoveryIndexStore,
   ActionProposalOutcome,
   ActionProposalOutcomeStore,
-  ActionProposalSupersessionStore,
-} from '@dudousxd/nestjs-agent-core';
-import type {
-  ActionProposalDiscoveryIndexStore,
   ActionProposalStore,
   ActionProposalStoreOptions,
+  ActionProposalSupersessionStore,
   ActionProposalWorkerStore,
   RecordGenuiCallInput,
 } from '@dudousxd/nestjs-agent-core';
@@ -16,17 +14,20 @@ import {
   type AppendMessageInput,
   type ChatQueueStore,
   type CreateThreadInput,
+  canonicalActionProposalJson,
   type EnqueueMessageInput,
   type ForkThreadOptions,
   type MessageFeedback,
-  type QueuePause,
+  mergeUi,
   type QueuedMessage,
   type QueuedMessagePatch,
+  type QueuePause,
   type RecordRunEndInput,
   type RecordRunStartInput,
   type RecordToolCallInput,
   type RecordUsageInput,
   type StoredMessage,
+  sumUsage,
   type TenantRowFilter,
   type TenantTarget,
   type ThreadDetail,
@@ -40,13 +41,10 @@ import {
   type ToolCallApprovalState,
   type ToolCallOutcome,
   type ToolResult,
+  toolCallApprovalFromRow,
   type UpdateThreadInput,
   type UpdateToolCallInput,
   type UsageTotals,
-  canonicalActionProposalJson,
-  mergeUi,
-  sumUsage,
-  toolCallApprovalFromRow,
 } from '@dudousxd/nestjs-agent-core';
 import { type EntityManager, type FilterQuery, QueryOrder, raw } from '@mikro-orm/core';
 import { AgentGenuiCall } from './entities/agent-genui-call.entity';

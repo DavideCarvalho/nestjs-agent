@@ -1,4 +1,5 @@
 import {
+  newEventId,
   POPPY_TABLES,
   type PoppyContext,
   type PoppyConversationPatch,
@@ -12,7 +13,6 @@ import {
   type PoppyStatus,
   type PoppyStore,
   type StoredPoppyEvent,
-  newEventId,
 } from '@dudousxd/nestjs-agent-core';
 import type { EntityManager } from '@mikro-orm/core';
 import { type AgentSchemaOptions, assertAgentSchema, forkIn } from './schema-name';

@@ -21,11 +21,11 @@ export { OpenCodeEventHub, sessionOf } from './event-hub.js';
 export { FormAnswerError, toElicitation, toFormAnswer, toQuestion } from './forms.js';
 export {
   InMemoryOpenCodeSessionStore,
+  keyValueOpenCodeSessionStore,
   type OpenCodeAmendment,
-  type OpenCodeRunResult,
   type OpenCodeHost,
   type OpenCodeKeyValue,
-  keyValueOpenCodeSessionStore,
+  type OpenCodeRunResult,
   type OpenCodeServer,
   type OpenCodeSessionRef,
   type OpenCodeSessionStore,
@@ -48,17 +48,6 @@ export {
   OPENCODE_TURNS,
 } from './tokens.js';
 export {
-  type OpenCodeStopReason,
-  type OpenCodeStopResult,
-  type OpenCodeTurnCounts,
-  type OpenCodeTurnEndStatus,
-  type OpenCodeTurnHooks,
-  type OpenCodeTurnLimits,
-  type OpenCodeTurnLimitsOption,
-  type OpenCodeTurnStop,
-  STOPPED_ERROR_CODE,
-} from './turn-limits.js';
-export {
   addUsage,
   emptyUsage,
   LOST_ANSWER_ERROR,
@@ -73,6 +62,17 @@ export {
   type TurnProgress,
   usageOf,
 } from './turn.js';
+export {
+  type OpenCodeStopReason,
+  type OpenCodeStopResult,
+  type OpenCodeTurnCounts,
+  type OpenCodeTurnEndStatus,
+  type OpenCodeTurnHooks,
+  type OpenCodeTurnLimits,
+  type OpenCodeTurnLimitsOption,
+  type OpenCodeTurnStop,
+  STOPPED_ERROR_CODE,
+} from './turn-limits.js';
 export {
   type OpenCodeCallContext,
   type OpenCodeEngineSettings,

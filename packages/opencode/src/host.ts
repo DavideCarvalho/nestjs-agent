@@ -5,8 +5,8 @@ import type {
   StoredMessage,
 } from '@dudousxd/nestjs-agent-core';
 import type { OpenCodeClient, OpenCodePromptFile, OpenCodeSessionCreate } from './client.js';
-import type { OpenCodeTurnHooks } from './turn-limits.js';
 import type { OpenCodeUsage, PendingAsk, TurnOutcome } from './turn.js';
+import type { OpenCodeTurnHooks } from './turn-limits.js';
 
 /**
  * Where a turn runs and how its OpenCode session is set up — the part only the host knows. The

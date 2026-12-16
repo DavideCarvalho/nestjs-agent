@@ -1,9 +1,9 @@
 import {
+  type ActorResolver,
   AGENT_ACTOR_RESOLVER,
   AGENT_ATTACHMENT_STAGING,
   AGENT_MODEL_CATALOG,
   AGENT_OPTIONS,
-  type ActorResolver,
   type AgentClientConfig,
   type AttachmentStagingStore,
   CanAnyone,

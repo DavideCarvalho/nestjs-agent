@@ -5,7 +5,7 @@ import type {
   PoppyConnectionStore,
   PoppyPendingConnect,
 } from '@dudousxd/nestjs-agent-core';
-import { type JWK, calculateJwkThumbprint } from 'jose';
+import { calculateJwkThumbprint, type JWK } from 'jose';
 import type {
   CompanyClient,
   McpConnection,
@@ -16,17 +16,17 @@ import {
   AgentIdentity,
   ConversationClient,
   ConversationError,
-  OAuthError,
-  PoppyAgent,
-  PoppyError,
-  ResourceAuthError,
-  StateStore,
   completeDirectSignIn,
   connectMcp,
   discover,
   mediatedSignIn,
   newMessageId,
+  OAuthError,
+  PoppyAgent,
+  PoppyError,
   pollDeviceSignInOnce,
+  ResourceAuthError,
+  StateStore,
   startDirectSignIn,
   submitMediatedCode,
 } from '../client/index.js';
@@ -35,9 +35,9 @@ import type { ConversationEvent } from '../client/types.js';
 import {
   type AgentPoppyConnectionsModuleOptions,
   DEFAULT_POPPY_CONNECTIONS_TEXTS,
+  normalizeDomain,
   type PoppyCompanyPolicy,
   type PoppyConnectionsTexts,
-  normalizeDomain,
 } from './config.js';
 import { Sealer } from './crypto.js';
 

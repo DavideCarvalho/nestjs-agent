@@ -11,13 +11,12 @@ import {
   type AgentLoopDeps,
   type AgentLoopHooks,
   DefaultRolesPolicy,
-  type ElicitationReply,
+  decodeStreamEvent,
   type ElicitationRequest,
   type HumanReply,
-  ToolRegistry,
-  decodeStreamEvent,
   runAgentLoop,
   settleAll,
+  ToolRegistry,
 } from './index.js';
 
 const RUN_ID = 'run-1';
@@ -577,7 +576,7 @@ describe('an elicitation settled from the approvals inbox', () => {
     expect(journal.names()).toContain('persist:toolexec:call-0-ask');
     const [row] = store.toolCallRows();
     expect(row?.status).toBe('executed');
-    expect((row?.output as { answers: Record<string, string[]> }).answers).toEqual({
+    expect((row?.output as { answers: Record<string, string[]> } | undefined)?.answers).toEqual({
       scope: ['module'],
     });
     expect(frames.some((frame) => (frame as { kind: string }).kind === 'tool-output')).toBe(true);

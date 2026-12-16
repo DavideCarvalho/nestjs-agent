@@ -149,10 +149,7 @@ function baseUrl(context: INestApplication): string {
   return `http://127.0.0.1:${address.port}/mcp`;
 }
 
-async function connect(input: {
-  context: INestApplication;
-  token: string;
-}): Promise<Client> {
+async function connect(input: { context: INestApplication; token: string }): Promise<Client> {
   const transport = new StreamableHTTPClientTransport(new URL(baseUrl(input.context)), {
     requestInit: { headers: { authorization: `Bearer ${input.token}` } },
   });

@@ -3,7 +3,7 @@ import { TimeSeriesChart } from '../aviary-kit/charts/time-series-chart';
 import type { UsageTrendPoint } from '../client/agent-client';
 import { formatDayLabel, formatDayTick } from '../client/format-day';
 import { formatCount, formatUsd } from '../client/format-usd';
-import { type TrendMetric, summarizeSeries } from '../client/trend-summary';
+import { summarizeSeries, type TrendMetric } from '../client/trend-summary';
 import { ChartCaption } from './chart-ui';
 
 export type { TrendMetric };

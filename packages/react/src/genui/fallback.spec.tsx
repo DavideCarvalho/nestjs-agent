@@ -1,7 +1,29 @@
 // @vitest-environment jsdom
+// biome-ignore-all lint/correctness/noReactNativeRawText: web React DOM markup; the package also ships a separate React Native entry
 import { render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { expect, it } from 'vitest';
 import { GenerativeUI } from './generative-ui.js';
+
+function WrongVersion() {
+  return <span>wrong version</span>;
+}
+
+function HistoricRenderer() {
+  return <span>historic renderer</span>;
+}
+
+function NewRenderer() {
+  return <span>new renderer</span>;
+}
+
+function Stack({ children }: { children?: ReactNode }) {
+  return <div>{children}</div>;
+}
+
+function ThrowingCard(): never {
+  throw new Error('renderer failed');
+}
 
 it('renders persisted text safely when a renderer is absent, incompatible or throws', () => {
   const item = {
@@ -18,7 +40,7 @@ it('renders persisted text safely when a renderer is absent, incompatible or thr
   const mismatch = render(
     <GenerativeUI
       part={item}
-      registry={{ Card: () => <span>wrong version</span> }}
+      registry={{ Card: WrongVersion }}
       catalog={{
         has: () => true,
         get: () => ({ version: 2 }),
@@ -29,16 +51,7 @@ it('renders persisted text safely when a renderer is absent, incompatible or thr
   expect(screen.queryByText('wrong version')).toBeNull();
   expect(screen.getByText(item.fallbackText)).toBeTruthy();
   mismatch.unmount();
-  render(
-    <GenerativeUI
-      part={item}
-      registry={{
-        Card: () => {
-          throw new Error('renderer failed');
-        },
-      }}
-    />,
-  );
+  render(<GenerativeUI part={item} registry={{ Card: ThrowingCard }} />);
   expect(screen.getByText(item.fallbackText)).toBeTruthy();
 });
 
@@ -51,7 +64,7 @@ it('falls back to complete tree text when any child is unavailable', () => {
         fallbackText: 'one\ntwo',
         props: { root: { type: 'Stack', props: {}, children: [{ type: 'Missing', props: {} }] } },
       }}
-      registry={{ Stack: ({ children }) => <div>{children}</div> }}
+      registry={{ Stack }}
     />,
   );
   expect(screen.getByText(/one\s+two/)).toBeTruthy();
@@ -71,10 +84,8 @@ it('keeps explicit custom fallback priority and allows an exact-version resolver
   render(
     <GenerativeUI
       part={item}
-      registry={{ Card: () => <span>wrong version</span> }}
-      resolveComponent={(_name, version) =>
-        version === 1 ? () => <span>historic renderer</span> : null
-      }
+      registry={{ Card: WrongVersion }}
+      resolveComponent={(_name, version) => (version === 1 ? HistoricRenderer : null)}
       catalog={{
         has: () => true,
         get: () => ({ version: 2 }),
@@ -96,10 +107,7 @@ it('uses complete historical tree text when a child definition changes version w
         componentVersions: { Stack: 1, Card: 1 },
         props: { root: { type: 'Stack', props: {}, children: [{ type: 'Card', props: {} }] } },
       }}
-      registry={{
-        Stack: ({ children }) => <div>{children}</div>,
-        Card: () => <span>new renderer</span>,
-      }}
+      registry={{ Stack, Card: NewRenderer }}
       catalog={{
         has: () => true,
         get: (name) => ({ version: name === 'Card' ? 2 : 1 }),

@@ -1,11 +1,11 @@
 import {
+  actorScope,
   type ForgetMemoryInput,
   type ListMemoriesInput,
   type MemoryProvider,
   type MemoryRecord,
   type SearchMemoriesInput,
   type StoreMemoryInput,
-  actorScope,
 } from '@dudousxd/nestjs-agent-core';
 
 /** Options for {@link InMemoryMemoryProvider}. */

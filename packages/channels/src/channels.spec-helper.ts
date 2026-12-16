@@ -2,8 +2,8 @@ import {
   AgentStreamError,
   type AgentStreamEvent,
   type ChannelStore,
-  InMemoryChannelStore,
   encodeStreamEvent,
+  InMemoryChannelStore,
 } from '@dudousxd/nestjs-agent-core';
 import type { ChannelWorkflowEngine } from './executor.js';
 import { ChannelHandler, type ChannelOptions, type ChannelTurnService } from './handler.js';

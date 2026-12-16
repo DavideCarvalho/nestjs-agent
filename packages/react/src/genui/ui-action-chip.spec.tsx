@@ -5,9 +5,8 @@ import type { UIMessage } from 'ai';
 import { describe, expect, it, vi } from 'vitest';
 import { MessageItem } from '../components/message-item.js';
 import { buildTranscriptBlocks } from '../transcript/model.js';
-import { UiActionChip } from './index.js';
-
 import { useChatTranscript } from '../transcript/use-chat-transcript.js';
+import { UiActionChip } from './index.js';
 
 const openAll = {
   isReasoningOpen: (_key: string, isStreaming: boolean) => isStreaming,

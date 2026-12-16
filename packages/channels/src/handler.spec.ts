@@ -7,18 +7,18 @@ import { Logger } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { whatsmiau } from './adapters/whatsmiau.js';
 import {
-  type ScriptedFrame,
   actor,
   channel,
   fakeAdapter,
   fakeService,
   inbound,
   request,
+  type ScriptedFrame,
   texts,
 } from './channels.spec-helper.js';
 import {
-  DEFAULT_CHANNEL_TEXTS,
   channelTextsFor,
+  DEFAULT_CHANNEL_TEXTS,
   proposalButtonIds,
   ptBrChannelTexts,
 } from './handler.js';

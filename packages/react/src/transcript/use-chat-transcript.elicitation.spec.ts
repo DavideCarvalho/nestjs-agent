@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { UIMessage } from 'ai';
-import { type ReactNode, createElement } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { AgentBackend } from '../backend.js';
 import { AgentProvider } from '../provider.js';
@@ -351,7 +351,7 @@ describe('useChatTranscript — readOnly', () => {
       { wrapper },
     );
     const [user, answer] = result.current.items;
-    const call = (answer?.blocks[0] as TranscriptToolBlock).calls[0];
+    const call = (answer?.blocks[0] as TranscriptToolBlock | undefined)?.calls[0];
     expect(call?.isAwaitingApproval).toBe(true);
     expect(call?.approve.available).toBe(false);
     expect(call?.reject.available).toBe(false);

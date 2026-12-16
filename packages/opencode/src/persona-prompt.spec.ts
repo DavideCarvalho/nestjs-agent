@@ -4,7 +4,7 @@ import type { Actor, PromptContext } from '@dudousxd/nestjs-agent-core';
 import { Injectable } from '@nestjs/common';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openCode } from './engine.js';
-import { type Harness, bootEngine, frames } from './testing/harness.js';
+import { bootEngine, frames, type Harness } from './testing/harness.js';
 
 const actor: Actor = { id: 'u1', roles: ['ADMIN'] };
 

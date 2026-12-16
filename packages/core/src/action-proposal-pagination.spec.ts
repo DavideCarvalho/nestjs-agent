@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { validateActionProposalListQuery } from './action-proposal-transitions.js';
 import { InMemoryActionProposalStore } from './in-memory-action-proposal-store.js';
+
 it('paginates exact logical ids without dropping same-time Unicode ties', async () => {
   const store = new InMemoryActionProposalStore({ clock: () => 1000 });
   const scope = { tenantRef: null, actorRef: 'a', threadId: 't' };

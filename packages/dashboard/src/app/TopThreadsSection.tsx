@@ -6,8 +6,8 @@ import {
   TableBody,
   TableCell,
   TableHead,
-  TableHeadRow,
   TableHeader,
+  TableHeadRow,
   TableRow,
 } from './ui/table';
 

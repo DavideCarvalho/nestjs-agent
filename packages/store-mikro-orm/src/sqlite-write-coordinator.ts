@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import type { EntityManager } from '@mikro-orm/core';
+
 const pending = new Map<string, Promise<void>>();
 /** Avoid blocking this process's event loop on synchronous SQLite BUSY while an async transaction
  * awaits its next statement. Database write locks and CAS remain authority across processes. */

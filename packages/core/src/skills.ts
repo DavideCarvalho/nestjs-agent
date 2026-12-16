@@ -398,14 +398,16 @@ export function skillToolDefinition(): ToolDefinition {
 export function withSkillTool({
   tools,
   enabled,
-}: { tools: ToolDefinition[]; enabled: boolean }): ToolDefinition[] {
+}: {
+  tools: ToolDefinition[];
+  enabled: boolean;
+}): ToolDefinition[] {
   return enabled ? [...tools, skillToolDefinition()] : tools;
 }
 
 /** What a `skill` call resolved to — the body, or why it did not. */
 export type SkillLoadOutcome =
-  | { ok: true; skill: Skill; shadows?: string[] }
-  | { ok: false; error: string };
+  { ok: true; skill: Skill; shadows?: string[] } | { ok: false; error: string };
 
 /**
  * Serve one `skill` call against the catalog THIS TURN was offered.

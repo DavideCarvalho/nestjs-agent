@@ -4,9 +4,9 @@ import type { AiToolCtx } from '../spi/tool.js';
 import { DefaultRolesPolicy, ToolRegistry } from '../tool-registry.js';
 import { BUILTIN_COMPONENTS, LAYOUT_COMPONENTS } from './builtins.js';
 import {
-  GENUI_TREE_COMPONENT,
   defineCatalog,
   defineComponent,
+  GENUI_TREE_COMPONENT,
   genuiTools,
   negotiateCatalog,
   treeJsonSchema,

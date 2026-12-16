@@ -1,5 +1,5 @@
 import type { ModelProvider } from '@dudousxd/nestjs-agent-core';
-import { MAX_JUDGE_SCORE, discardingSink, parseJudgeVerdict } from '../judge.js';
+import { discardingSink, MAX_JUDGE_SCORE, parseJudgeVerdict } from '../judge.js';
 import type { ScorableRun, ScoreResult, Scorer, ScorerKind } from '../types.js';
 
 /** {@link AnswerRelevancyScorer}'s stable name. */

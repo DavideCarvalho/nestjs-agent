@@ -1,32 +1,32 @@
 import {
   type ElicitationInput,
-  type ToolConfirmation,
   readElicitationInput,
+  type ToolConfirmation,
   validateElicitationAnswer,
 } from '@dudousxd/nestjs-agent-core';
-import { type UiActionMessage, readUiActionText } from '@dudousxd/nestjs-agent-core/genui';
+import { readUiActionText, type UiActionMessage } from '@dudousxd/nestjs-agent-core/genui';
 import {
   type DataUIPart,
   type DynamicToolUIPart,
   type FileUIPart,
-  type ToolUIPart,
-  type UIMessage,
   getToolName,
   isDataUIPart,
   isFileUIPart,
   isReasoningUIPart,
   isTextUIPart,
   isToolUIPart,
+  type ToolUIPart,
+  type UIMessage,
 } from 'ai';
 import type { ApprovalTarget } from '../approvals/proposals.js';
-import { type RawAnswer, coerceAnswer } from '../elicitation/answers.js';
+import { coerceAnswer, type RawAnswer } from '../elicitation/answers.js';
 import type { ToolCatalog } from '../presentation/phrasing.js';
 import {
-  type ToolActivityGroup,
-  type ToolCallDescription,
   describeToolCall,
   groupToolActivity,
   retriedCallIds,
+  type ToolActivityGroup,
+  type ToolCallDescription,
 } from '../presentation/tool-activity.js';
 import { readReasoningMs } from '../reasoning/timing.js';
 
@@ -123,11 +123,7 @@ export interface TranscriptSettleState {
 
 /** How an approval stands. */
 export type TranscriptApprovalStatus =
-  | 'pending'
-  | 'approved'
-  | 'rejected'
-  | 'expired'
-  | 'superseded';
+  'pending' | 'approved' | 'rejected' | 'expired' | 'superseded';
 
 /**
  * Who has to settle a parked call, until when, and — once it settled — how. From the stream's

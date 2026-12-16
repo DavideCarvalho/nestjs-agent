@@ -1,14 +1,14 @@
 import {
   type AgentStore,
+  exhaustedWindow,
   type QuotaPeriod,
   type QuotaProvider,
   type QuotaQuery,
   type QuotaReport,
   type QuotaWindow,
-  type UsageTotals,
-  exhaustedWindow,
   quotaPeriodRange,
   quotaWarning,
+  type UsageTotals,
 } from '@dudousxd/nestjs-agent-core';
 
 /** Ceilings for a {@link LedgerQuotaProvider} window. Either, both, or neither. */

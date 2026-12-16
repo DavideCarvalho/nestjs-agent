@@ -1,7 +1,7 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 
 export interface ChatWelcomeProps {
   /** The question the product asks the user, standing in for an empty transcript. */

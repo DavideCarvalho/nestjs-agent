@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import type { ToolPreflightResult } from './index.js';
-import { DefaultRolesPolicy, ToolRegistry, createNoopEmitUi } from './index.js';
+import { createNoopEmitUi, DefaultRolesPolicy, ToolRegistry } from './index.js';
 
 const ctx = {
   actor: { id: 'u1' },

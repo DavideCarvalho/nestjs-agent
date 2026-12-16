@@ -1,5 +1,5 @@
 import { Workflow } from '@dudousxd/nestjs-durable';
-import { type WorkflowCtx, runOutsideWorkflowCtx } from '@dudousxd/nestjs-durable-core';
+import { runOutsideWorkflowCtx, type WorkflowCtx } from '@dudousxd/nestjs-durable-core';
 import { Injectable } from '@nestjs/common';
 import { errorText } from '../turn.js';
 import { type OpenCodeToolDispatch, OpenCodeTurns } from '../turns.js';

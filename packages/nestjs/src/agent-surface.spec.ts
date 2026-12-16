@@ -4,8 +4,8 @@
 // half of the split (workflow/step-handler registration) and
 // `./durable/agent-surface-cross-role.spec.ts` for a full turn running across both roles.
 import { FakeModelProvider, InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
-import { Injectable } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';

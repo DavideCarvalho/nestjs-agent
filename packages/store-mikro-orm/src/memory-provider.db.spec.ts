@@ -6,7 +6,7 @@ import type {
   ScopeContext,
   StoreMemoryInput,
 } from '@dudousxd/nestjs-agent-core';
-import { GLOBAL_SCOPE, actorScope, tenantScope } from '@dudousxd/nestjs-agent-core';
+import { actorScope, GLOBAL_SCOPE, tenantScope } from '@dudousxd/nestjs-agent-core';
 import { everyMemoryField, expectedMemoryRecord } from '@dudousxd/nestjs-agent-testing';
 import type { MikroORM } from '@mikro-orm/sqlite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';

@@ -1,5 +1,5 @@
 import { BigIntType, EntityRepository, EntityRepositoryType, EntitySchema } from '@mikro-orm/core';
-import { LongTextType, identityCollation } from './column-types';
+import { identityCollation, LongTextType } from './column-types';
 
 /**
  * A Personal Agent Protocol (Poppy) conversation (`MikroOrmPoppyStore`): who it is with, its status,

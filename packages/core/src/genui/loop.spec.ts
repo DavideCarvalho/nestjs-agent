@@ -5,8 +5,8 @@ import {
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
-  ToolRegistry,
   runAgentLoop,
+  ToolRegistry,
 } from '../index.js';
 import { BUILTIN_COMPONENTS, LAYOUT_COMPONENTS } from './builtins.js';
 import { defineCatalog, defineComponent } from './catalog.js';

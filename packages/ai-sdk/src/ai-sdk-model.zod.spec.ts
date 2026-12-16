@@ -21,11 +21,10 @@ function createSink(): SinkWriter {
 }
 
 /** The stream part the mock model must emit, taken from the SDK's own `doStream` contract. */
-type ModelStreamPart = Awaited<
-  ReturnType<MockLanguageModelV3['doStream']>
->['stream'] extends ReadableStream<infer Part>
-  ? Part
-  : never;
+type ModelStreamPart =
+  Awaited<ReturnType<MockLanguageModelV3['doStream']>>['stream'] extends ReadableStream<infer Part>
+    ? Part
+    : never;
 
 function recordingModel(): MockLanguageModelV3 {
   const doStream: MockLanguageModelV3['doStream'] = async () => ({
@@ -53,7 +52,7 @@ function recordingModel(): MockLanguageModelV3 {
 function schemaSeenByModel(model: MockLanguageModelV3, toolName: string): JSONSchema7 {
   const tools = model.doStreamCalls[0]?.tools ?? [];
   const match = tools.find((entry) => entry.type === 'function' && entry.name === toolName);
-  if (!match || match.type !== 'function') {
+  if (match?.type !== 'function') {
     throw new Error(`tool ${toolName} was not passed to the model`);
   }
   return match.inputSchema;

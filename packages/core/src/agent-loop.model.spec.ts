@@ -8,13 +8,13 @@ import {
   type AgentLoopDeps,
   type AgentLoopHooks,
   DefaultRolesPolicy,
-  type LlmStepEnvelope,
-  type RecordUsageInput,
-  ToolRegistry,
   decodeStreamEvent,
   findCatalogModel,
+  type LlmStepEnvelope,
+  type RecordUsageInput,
   runAgentLoop,
   staticModelCatalog,
+  ToolRegistry,
 } from './index.js';
 
 class RecordingStore extends InMemoryAgentStore {

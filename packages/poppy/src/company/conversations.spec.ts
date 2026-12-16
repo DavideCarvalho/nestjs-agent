@@ -11,24 +11,24 @@ import { type PoppyConversationsOptions, poppyActorId } from './conversations.js
 import { publicOrigin } from './handler.js';
 import {
   type Agent,
-  CLIENT,
-  type Harness,
-  type Script,
-  U1,
   auth,
   buildAgent,
+  CLIENT,
   companyMessages,
   fakeResolver,
   get,
+  type Harness,
   msg,
   ndjson,
   openSse,
   post,
   readUntil,
+  type Script,
   seen,
   serve,
   settled,
   sleep,
+  U1,
 } from './poppy.spec-helper.js';
 
 const agents: Agent[] = [];

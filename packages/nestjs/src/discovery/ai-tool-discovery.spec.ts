@@ -1,7 +1,7 @@
 import {
+  type Actor,
   AGENT_ROLES_POLICY,
   AGENT_TOOL_REGISTRY,
-  type Actor,
   DefaultRolesPolicy,
   PERSONAL_AGENT_ROLE,
   type RolesPolicy,

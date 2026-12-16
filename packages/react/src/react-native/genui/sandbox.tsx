@@ -1,13 +1,13 @@
 import {
+  buildSandboxDocument,
+  previewHtml,
   SANDBOX_DEFAULTS,
   SANDBOX_MESSAGE,
   type SandboxPolicy,
   type SandboxProps,
-  type UiAction,
-  buildSandboxDocument,
-  previewHtml,
   sandboxDrawsJsx,
   sandboxPolicyOf,
+  type UiAction,
 } from '@dudousxd/nestjs-agent-core/genui';
 import {
   type ComponentType,
@@ -37,16 +37,16 @@ import {
   useNativeSandboxConfig,
 } from './sandbox-assets.js';
 import {
-  type NativeSandboxTheme,
-  type SendState,
-  type UiActionSchema,
   checkSandboxSend,
   clampSandboxHeight,
   hostMessageScript,
+  type NativeSandboxTheme,
   nativeThemeCss,
   parseFrameMessage,
+  type SendState,
   sandboxToken,
   shouldStartSandboxLoad,
+  type UiActionSchema,
 } from './sandbox-host.js';
 
 /** What a drawn component calls to hand an action back to the agent (the next user turn). */
@@ -243,15 +243,13 @@ export function createNativeSandboxRenderer(
       ? themeOption
       : () => (themeOption === false ? null : themeOption);
 
+  // biome-ignore lint/correctness/noComponentHookFactories: one stable renderer component per factory call, registered as the Sandbox renderer
   function NativeSandboxView(props: SandboxProps) {
     const node = useGenuiNode();
     const provided = useGenuiProvider();
     const contextAction = useContext(GenuiActionContext);
     const definition = provided?.catalog?.get?.(node?.type ?? 'Sandbox');
-    const policy = useMemo(
-      () => options.policy ?? sandboxPolicyOf(definition) ?? {},
-      [definition, options.policy],
-    );
+    const policy = useMemo(() => options.policy ?? sandboxPolicyOf(definition) ?? {}, [definition]);
     const incomplete = node?.incomplete === true;
     const client = useNativeSandboxConfig(options.config, options.baseUrl, options.fetch);
     const view = (definition as { sandboxView?: { theme?: boolean } } | undefined)?.sandboxView;
@@ -457,16 +455,7 @@ export function createNativeSandboxRenderer(
         if (!result.ok) return options.onRefused?.(result.refusal);
         onAction?.(result.action);
       },
-      [
-        policy,
-        nodeId,
-        title,
-        onAction,
-        incomplete,
-        options.schema,
-        options.confirm,
-        options.onRefused,
-      ],
+      [policy, nodeId, title, onAction, incomplete],
     );
 
     const limit = policy.maxPayloadBytes ?? SANDBOX_DEFAULTS.maxPayloadBytes;
@@ -511,17 +500,14 @@ export function createNativeSandboxRenderer(
             return;
         }
       },
-      [token, limit, policy, post, preview, runPending, send, options.onError, options.onRefused],
+      [token, limit, policy, post, preview, runPending, send],
     );
 
-    const onNavigation = useCallback(
-      (navigation: WebViewNavigation) => {
-        if (!isForeignUrl(navigation.url)) return;
-        setLost('navigated');
-        options.onError?.('The view tried to leave the sandbox.');
-      },
-      [options.onError],
-    );
+    const onNavigation = useCallback((navigation: WebViewNavigation) => {
+      if (!isForeignUrl(navigation.url)) return;
+      setLost('navigated');
+      options.onError?.('The view tried to leave the sandbox.');
+    }, []);
 
     // Handled (Android crashes the app on a render process gone that nobody handles): draw afresh.
     const restarts = useRef(0);
@@ -533,7 +519,7 @@ export function createNativeSandboxRenderer(
       }
       restarts.current += 1;
       setGeneration((value) => value + 1);
-    }, [options.onError]);
+    }, []);
 
     const messages = (props.placeholderMessages ?? []).filter(
       (line): line is string => typeof line === 'string',

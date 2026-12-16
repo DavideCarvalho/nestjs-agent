@@ -5,8 +5,8 @@ import type {
   ToolRegistry,
   ToolSpec,
 } from '@dudousxd/nestjs-agent-core';
-import type { McpRouteRef } from './mcp-route-dispatcher.js';
 import type { McpRouteOptions } from './mcp.decorator.js';
+import type { McpRouteRef } from './mcp-route-dispatcher.js';
 import type { NestRoute } from './nest-route-metadata.js';
 import { type McpRouteInput, routeInputSchema } from './route-input-schema.js';
 

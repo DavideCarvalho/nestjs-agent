@@ -1,4 +1,3 @@
-import { CanAnyone } from '@dudousxd/nestjs-agent-core';
 import type {
   ActorResolver,
   CurrentModelPrice,
@@ -8,6 +7,7 @@ import type {
   ToolCallActivityRow,
   ToolStatRow,
 } from '@dudousxd/nestjs-agent-core';
+import { CanAnyone } from '@dudousxd/nestjs-agent-core';
 import {
   Body,
   Controller,
@@ -35,8 +35,8 @@ import {
 } from './dashboard.service.js';
 import {
   type ConsoleFederationView,
-  FederatedAppInterceptor,
   consoleAppsGrant,
+  FederatedAppInterceptor,
 } from './federation.js';
 import type { OffsetPage } from './list-api.js';
 import {

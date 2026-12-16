@@ -21,6 +21,7 @@ export {
   type UserTurn,
 } from './input.js';
 export { decodeInterruptId, encodeInterruptId, type InterruptAddress } from './interrupt-id.js';
+export { actionProposalDecisionEvents } from './proposal-decision.js';
 export {
   type AgUiCursor,
   type AgUiStreamOptions,
@@ -30,5 +31,3 @@ export {
   frameSeq,
 } from './stream.js';
 export * from './types.js';
-
-export { actionProposalDecisionEvents } from './proposal-decision.js';

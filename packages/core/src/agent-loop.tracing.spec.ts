@@ -15,8 +15,8 @@ import {
   type AgentLoopHooks,
   DefaultRolesPolicy,
   type ModelProvider,
-  ToolRegistry,
   runAgentLoop,
+  ToolRegistry,
 } from './index.js';
 
 /**

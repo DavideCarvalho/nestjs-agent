@@ -1,4 +1,4 @@
-import { AGENT_ACTOR_RESOLVER, type ActorResolver, CanAnyone } from '@dudousxd/nestjs-agent-core';
+import { type ActorResolver, AGENT_ACTOR_RESOLVER, CanAnyone } from '@dudousxd/nestjs-agent-core';
 import {
   A2UI_APPROVE_ACTION,
   A2UI_REJECT_ACTION,
@@ -38,8 +38,8 @@ import {
   Res,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { AGENT_SERVICE } from '../agent-service.token.js';
 import type { AgentService } from '../agent.service.js';
+import { AGENT_SERVICE } from '../agent-service.token.js';
 import { readerGone } from '../controller/reader-gone.js';
 import { GENUI_CATALOG } from '../genui/agent-genui.module.js';
 import type { AgentProtocolAdapter } from '../protocol-adapter.js';

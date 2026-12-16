@@ -1,7 +1,7 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import type { QueuePause, TranscriptQueuedItem } from '@dudousxd/nestjs-agent-react';
+import { cn } from '@/lib/utils';
 
 export interface ChatQueueProps {
   /** `transcript.queued` — messages sent mid-turn, waiting for the running turn to settle. */

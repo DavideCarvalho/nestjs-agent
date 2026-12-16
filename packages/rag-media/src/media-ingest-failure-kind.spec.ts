@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { MediaAttachEvent, MediaDeleteEvent } from './media-events.js';
 import { runMediaIngestJob } from './media-ingest-job.js';
 import {
-  type MediaIngestionDeps,
   ingestMediaFile,
+  type MediaIngestionDeps,
   mediaIngestFailureKind,
 } from './media-ingestion.js';
 import { MimeTextExtractor, UnsupportedMimeTypeError } from './text-extractor.js';

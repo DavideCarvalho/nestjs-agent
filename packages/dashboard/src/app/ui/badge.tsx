@@ -20,7 +20,9 @@ export type BadgeVariant = keyof typeof VARIANT;
 
 export function badgeVariants({
   variant = 'outline',
-}: { variant?: BadgeVariant | null | undefined } = {}): string {
+}: {
+  variant?: BadgeVariant | null | undefined;
+} = {}): string {
   return kitBadgeVariants({ variant: VARIANT[variant ?? 'outline'] });
 }
 

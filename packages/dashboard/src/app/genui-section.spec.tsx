@@ -5,8 +5,8 @@ import type { ReactElement } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NuqsHashAdapter } from '../aviary-kit/url-state/nuqs-hash-adapter';
 import { formatCount } from '../client/format-usd';
-import { GenuiSection } from './GenuiSection';
 import { GenuiContainer } from './containers/GenuiContainer';
+import { GenuiSection } from './GenuiSection';
 import { MOCK_GENUI_EMPTY, MOCK_GENUI_STATS } from './mock-data';
 import { TooltipProvider } from './ui/tooltip';
 

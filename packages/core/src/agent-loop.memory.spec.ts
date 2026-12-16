@@ -14,10 +14,10 @@ import {
   type MemoryProvider,
   type MemoryRecord,
   type ModelTurnArgs,
+  runAgentLoop,
   type SearchMemoriesInput,
   type StoreMemoryInput,
   ToolRegistry,
-  runAgentLoop,
 } from './index.js';
 
 const RUN_ID = 'run-1';

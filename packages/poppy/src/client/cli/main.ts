@@ -5,18 +5,18 @@ import { type CompanyClient, PoppyAgent, type SignInResult } from '../company.js
 import { ConversationClient, newMessageId, poppyProtocol } from '../conversations.js';
 import { discover } from '../discovery.js';
 import { PoppyError, ResourceAuthError } from '../errors.js';
-import { startIdentityServer, waitForRelayedCallback } from '../identity-server.js';
 import { AgentIdentity } from '../identity.js';
+import { startIdentityServer, waitForRelayedCallback } from '../identity-server.js';
 import { generateEs256Key } from '../keys.js';
-import { DEFAULT_MODEL, ask } from '../llm.js';
+import { ask, DEFAULT_MODEL } from '../llm.js';
 import { connectMcp } from '../mcp.js';
 import { openInBrowser } from '../open-url.js';
 import {
-  type SignInType,
   completeDirectSignIn,
   deviceSignIn,
   eligibleSignInTypes,
   mediatedSignIn,
+  type SignInType,
   startDirectSignIn,
   submitMediatedCode,
 } from '../signin.js';

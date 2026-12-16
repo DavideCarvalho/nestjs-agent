@@ -1,18 +1,18 @@
 import {
   type Actor,
   DefaultRolesPolicy,
+  defineConfirmedTool,
   InMemoryConfirmTokenStore,
   type RolesPolicy,
   type ToolHandler,
   ToolRegistry,
   type ToolSpec,
-  defineConfirmedTool,
 } from '@dudousxd/nestjs-agent-core';
 import { defineCatalog, genuiTools } from '@dudousxd/nestjs-agent-core/genui';
 import { BUILTIN_COMPONENTS, LAYOUT_COMPONENTS } from '@dudousxd/nestjs-agent-core/genui/builtins';
 import { Client } from '@modelcontextprotocol/client';
 import { InMemoryTransport, McpServer } from '@modelcontextprotocol/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 import { z } from 'zod';
 import { type RegisterAgentToolsOptions, registerAgentTools } from './agent-mcp-server.js';
 
@@ -33,11 +33,13 @@ const searchInput = z.object({ q: z.string() });
 const purgeInput = z.object({ key: z.string() });
 
 /** Every tool's handler, so a spec can assert that a refused call never reached one. */
+type HandlerSpy = Mock<(input?: unknown) => unknown>;
+
 interface Handlers {
-  search: ReturnType<typeof vi.fn>;
-  purge: ReturnType<typeof vi.fn>;
-  delegate: ReturnType<typeof vi.fn>;
-  retired: ReturnType<typeof vi.fn>;
+  search: HandlerSpy;
+  purge: HandlerSpy;
+  delegate: HandlerSpy;
+  retired: HandlerSpy;
 }
 
 function toolsFor(handlers: Handlers): Array<{ spec: ToolSpec; handler: ToolHandler }> {
@@ -110,7 +112,8 @@ function toolsFor(handlers: Handlers): Array<{ spec: ToolSpec; handler: ToolHand
 }
 
 function freshHandlers(): Handlers {
-  return { search: vi.fn(), purge: vi.fn(), delegate: vi.fn(), retired: vi.fn() };
+  const spy = (): HandlerSpy => vi.fn<(input?: unknown) => unknown>();
+  return { search: spy(), purge: spy(), delegate: spy(), retired: spy() };
 }
 
 /** An MCP client talking to a server `@nestjs/mcp` would build for `actor`, with the agent's tools on it. */

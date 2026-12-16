@@ -27,7 +27,8 @@ class FakeRedis implements RedisChannelClient {
 describe('RedisChannelStore — the channel store contract', () => {
   for (const contractCase of CHANNEL_STORE_CONTRACT) {
     it(contractCase.name, async () =>
-      contractCase.run({ store: new RedisChannelStore(new FakeRedis()) }));
+      contractCase.run({ store: new RedisChannelStore(new FakeRedis()) }),
+    );
   }
 
   it('prefixes its keys', async () => {

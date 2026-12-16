@@ -2,8 +2,8 @@ import type { UIMessage } from 'ai';
 import { describe, expect, it, vi } from 'vitest';
 import {
   type AnyToolUIPart,
-  type TranscriptElicitationBlock,
   buildTranscriptBlocks,
+  type TranscriptElicitationBlock,
 } from '../transcript/model.js';
 import { coerceAnswer, validateAnswer } from './answers.js';
 

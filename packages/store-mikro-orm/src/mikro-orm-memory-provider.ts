@@ -1,14 +1,14 @@
 import {
+  actorScope,
   type ForgetMemoryInput,
   type ListMemoriesInput,
   type MemoryProvider,
   type MemoryRecord,
   type StoreMemoryInput,
-  actorScope,
 } from '@dudousxd/nestjs-agent-core';
 import type { EntityManager } from '@mikro-orm/core';
 import { AgentMemory } from './entities/agent-memory.entity';
-import { type AgentSchemaOptions, assertAgentSchema, forkIn, tableIn } from './schema-name';
+import { type AgentSchemaOptions, assertAgentSchema, forkIn } from './schema-name';
 
 /** One row as the library reads it. The origin travels so a person can ask "says who?". */
 function toRecord(row: AgentMemory): MemoryRecord {

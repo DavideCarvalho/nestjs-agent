@@ -1,7 +1,7 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { PlusIcon, XIcon } from './icons';
 
 export interface ChatPanelProps {

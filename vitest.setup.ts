@@ -7,3 +7,12 @@ import { afterEach } from 'vitest';
 afterEach(() => {
   if (typeof window !== 'undefined') window.history.replaceState(null, '', '/');
 });
+
+// Vitest 5 cannot convert a jsdom 31 Blob to a Node Blob inside URL.createObjectURL (its jsdom
+// integration no longer finds jsdom's internal Blob impl). The object URL string is all the DOM
+// APIs and our preview code need, so give jsdom environments a deterministic stub.
+if (typeof window !== 'undefined' && typeof URL !== 'undefined') {
+  let sequence = 0;
+  URL.createObjectURL = () => `blob:vitest/${++sequence}`;
+  URL.revokeObjectURL = () => undefined;
+}

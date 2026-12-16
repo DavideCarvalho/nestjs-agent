@@ -11,11 +11,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { openCode } from './engine.js';
 import {
-  type Harness,
   bootEngine,
   eventually,
   frames,
   framesUntil,
+  type Harness,
   textOf,
 } from './testing/harness.js';
 

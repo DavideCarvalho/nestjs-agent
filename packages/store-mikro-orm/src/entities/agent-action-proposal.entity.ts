@@ -8,7 +8,7 @@ import {
   type Platform,
   Type,
 } from '@mikro-orm/core';
-import { LongTextType, identityCollation } from './column-types';
+import { identityCollation, LongTextType } from './column-types';
 
 /** Canonical JSON text preserves escaped NULs and lone UTF-16 surrogates on every database. */
 export class ActionProposalJsonType extends Type<ActionProposal, string> {

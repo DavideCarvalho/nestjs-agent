@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { MOCK_RUN_DETAIL } from './mock-data';
 import { RunDetailPanel } from './RunDetailPanel';
 import { featureUnits } from './SpendSection';
-import { MOCK_RUN_DETAIL } from './mock-data';
 
 describe('RunDetailPanel — where the time went', () => {
   it('breaks the run into queue / model / tools and lists each step', () => {

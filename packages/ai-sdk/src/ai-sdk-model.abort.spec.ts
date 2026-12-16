@@ -2,9 +2,9 @@ import {
   DefaultRolesPolicy,
   InMemoryAgentStore,
   RunCancelledError,
+  runAgentLoop,
   type SinkWriter,
   ToolRegistry,
-  runAgentLoop,
 } from '@dudousxd/nestjs-agent-core';
 import { MockLanguageModelV3 } from 'ai/test';
 import { describe, expect, it } from 'vitest';

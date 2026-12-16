@@ -1,6 +1,6 @@
 import { snapshotActionProposal } from './action-proposal-transitions.js';
 import { turnChannel } from './genui/channels.js';
-import { type ResolveToolUiCatalog, createNegotiatedUiCollector } from './negotiated-tool-ui.js';
+import { createNegotiatedUiCollector, type ResolveToolUiCatalog } from './negotiated-tool-ui.js';
 import { PERSONAL_AGENT_ROLE } from './personal-agent.js';
 import type { ActionProposal } from './spi/action-proposal-store.js';
 import type { BackgroundActorResolver } from './spi/background-actor-resolver.js';

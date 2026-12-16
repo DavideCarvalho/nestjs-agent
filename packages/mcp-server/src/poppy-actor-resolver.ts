@@ -1,10 +1,10 @@
 import {
   type Actor,
   type ActorResolver,
+  globalPoppyAuthenticate,
   PERSONAL_AGENT_ROLE,
   type PoppyAuthenticate,
   type PoppyPrincipal,
-  globalPoppyAuthenticate,
   scopeRole,
 } from '@dudousxd/nestjs-agent-core';
 import { HttpException, HttpStatus } from '@nestjs/common';

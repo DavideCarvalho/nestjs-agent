@@ -2,8 +2,8 @@ import type { AgentRunner, HumanReply } from '@dudousxd/nestjs-agent-core';
 import { InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { ForbiddenException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
-import type { AgentDepsFactory } from '../agent-deps.factory.js';
 import { AgentService } from '../agent.service.js';
+import type { AgentDepsFactory } from '../agent-deps.factory.js';
 
 const OWNER = { id: 'u1', roles: ['ADMIN'] };
 const STRANGER = { id: 'u2', roles: ['ADMIN'] };

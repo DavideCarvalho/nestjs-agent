@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import {
   type Actor,
+  eventIdSeq,
   PERSONAL_AGENT_ROLE,
   type PoppyConversationPatch,
   type PoppyConversationRecord,
@@ -15,7 +16,6 @@ import {
   type PoppyStatus,
   type PoppyStore,
   type StoredPoppyEvent,
-  eventIdSeq,
   scopeRole,
 } from '@dudousxd/nestjs-agent-core';
 import { agUiFramesFromNdjson } from '@dudousxd/nestjs-agent-core/ag-ui';
@@ -28,11 +28,11 @@ import {
 } from '../turn.js';
 import type { PoppyPrincipal } from './auth.js';
 import {
-  PoppyError,
-  type PoppySendBody,
   derivedPoppyId,
   messageFingerprint,
   newPoppyId,
+  PoppyError,
+  type PoppySendBody,
 } from './protocol.js';
 
 /** What the hooks are told about a conversation. */

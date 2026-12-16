@@ -1,11 +1,11 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import type {
   AutocompleteListboxProps,
   AutocompleteOptionProps,
 } from '@dudousxd/nestjs-agent-react';
 import { type KeyboardEvent, type ReactNode, useState } from 'react';
+import { cn } from '@/lib/utils';
 import { EnterIcon, XIcon } from './icons';
 
 export interface ChatSuggestion {
@@ -98,6 +98,8 @@ export function ChatCommandPalette({
 
   return (
     <div
+      role="menu"
+      aria-label="Command suggestions"
       onKeyDown={handleKeyDown}
       data-slot="chat-command-palette"
       className={cn('border-b border-border px-2 pt-2 pb-1', className)}
@@ -187,7 +189,18 @@ function SuggestionRow({
   // nest an interactive element where ARIA forbids one.
   if (optionProps) {
     return (
-      <li {...optionProps} onMouseEnter={onHighlight} onClick={onSelect} className={className}>
+      <li
+        {...optionProps}
+        onMouseEnter={onHighlight}
+        onClick={onSelect}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            onSelect();
+          }
+        }}
+        className={className}
+      >
         {body}
       </li>
     );

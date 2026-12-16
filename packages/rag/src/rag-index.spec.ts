@@ -1,7 +1,7 @@
 import { createNoopEmitUi } from '@dudousxd/nestjs-agent-core';
 import { describe, expect, it, vi } from 'vitest';
 import { MemoryVectorStore } from './memory-vector-store.js';
-import { RagIndex, RagScopeRequiredError, anyOf, ragFilterableFields } from './rag-index.js';
+import { anyOf, RagIndex, RagScopeRequiredError, ragFilterableFields } from './rag-index.js';
 import type { VectorStore } from './vector-store.js';
 
 interface Doc {

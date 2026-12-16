@@ -2,7 +2,7 @@ import { formatDurationMs } from '../client/format-usd';
 import type { FeedEvent } from '../client/merge-live-events';
 import { isAlertEvent } from '../client/merge-live-events';
 import { Badge } from './ui/badge';
-import { Empty, Panel, StatusDot, relTime } from './ui/kit';
+import { Empty, Panel, relTime, StatusDot } from './ui/kit';
 
 /** A short human summary for a live event, pulled from the well-known payload fields. */
 export function summarize(event: FeedEvent): string {
@@ -54,13 +54,7 @@ function num(value: unknown): number {
 }
 
 /** The live diagnostics feed: newest-first `aviary:agent:*` events streamed over SSE. */
-export function LiveSection({
-  events,
-  connected,
-}: {
-  events: FeedEvent[];
-  connected: boolean;
-}) {
+export function LiveSection({ events, connected }: { events: FeedEvent[]; connected: boolean }) {
   return (
     <Panel
       title="Live activity"

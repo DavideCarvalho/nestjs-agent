@@ -5,6 +5,7 @@ import {
   type AgentLoopDeps,
   type AgentLoopHooks,
   DefaultRolesPolicy,
+  decodeStreamEvent,
   type HistoryPolicy,
   type ModelProvider,
   type ModelTurnArgs,
@@ -12,9 +13,8 @@ import {
   type OutputProcessor,
   OutputRejectedError,
   type ProcessedPrompt,
-  ToolRegistry,
-  decodeStreamEvent,
   runAgentLoop,
+  ToolRegistry,
 } from './index.js';
 
 const RUN_ID = 'run-1';

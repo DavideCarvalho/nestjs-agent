@@ -1,54 +1,3 @@
-export {
-  AgentDevToolsModule,
-  AgentMcpProtectedResourceModule,
-  AgentMcpServerModule,
-  AgentMcpServerOptionsModule,
-} from './agent-mcp-server.module.js';
-export {
-  AgentMcpAuthGuard,
-  MCP_ACTOR,
-  mcpActorOf,
-  type McpHttpRequest,
-} from './agent-mcp-auth.guard.js';
-export { AgentMcpServerBinding, findMcpServerFactory } from './agent-mcp-server.binding.js';
-export type {
-  AgentMcpServerModuleAsyncOptions,
-  AgentMcpServerModuleOptions,
-  McpRouteExposureOptions,
-} from './agent-mcp-server.options.js';
-export {
-  describeAgentTool,
-  registerAgentTools,
-  type RegisterAgentToolsOptions,
-  type McpToolContextResolver,
-} from './agent-mcp-server.js';
-export { authenticateMcpRequest } from './authenticate.js';
-export { BearerTokenActorResolver, type McpBearerGrant } from './bearer-token-actor-resolver.js';
-export {
-  assertToolExposedOverMcp,
-  isToolExposedOverMcp,
-  mcpExposureRefusal,
-  McpToolNotExposedError,
-  type McpActionPolicy,
-  type McpExposureInput,
-} from './exposed-tools.js';
-export {
-  actorFromAuthInfo,
-  isActor,
-  McpUnauthenticatedError,
-  type McpAuthInfo,
-} from './mcp-actor.js';
-export {
-  McpChallengeException,
-  McpChallengeFilter,
-  type McpChallenge,
-  type McpChallengeError,
-} from './mcp-challenge.js';
-export {
-  asPersonalAgent,
-  poppyActorResolver,
-  type PoppyActorResolverOptions,
-} from './poppy-actor-resolver.js';
 // The Poppy slot contracts are core's (shared with `@dudousxd/nestjs-agent-poppy`), re-exported.
 export {
   globalPoppyAuthenticate,
@@ -63,10 +12,68 @@ export {
   type PoppyPrincipal,
 } from '@dudousxd/nestjs-agent-core';
 export {
-  protectedResourceMetadata,
+  AgentMcpAuthGuard,
+  MCP_ACTOR,
+  type McpHttpRequest,
+  mcpActorOf,
+} from './agent-mcp-auth.guard.js';
+export { AgentMcpServerBinding, findMcpServerFactory } from './agent-mcp-server.binding.js';
+export {
+  describeAgentTool,
+  type McpToolContextResolver,
+  type RegisterAgentToolsOptions,
+  registerAgentTools,
+} from './agent-mcp-server.js';
+export {
+  AgentDevToolsModule,
+  AgentMcpProtectedResourceModule,
+  AgentMcpServerModule,
+  AgentMcpServerOptionsModule,
+} from './agent-mcp-server.module.js';
+export type {
+  AgentMcpServerModuleAsyncOptions,
+  AgentMcpServerModuleOptions,
+  McpRouteExposureOptions,
+} from './agent-mcp-server.options.js';
+export { authenticateMcpRequest } from './authenticate.js';
+export { BearerTokenActorResolver, type McpBearerGrant } from './bearer-token-actor-resolver.js';
+export * from './dev-tools/index.js';
+export {
+  assertToolExposedOverMcp,
+  isToolExposedOverMcp,
+  type McpActionPolicy,
+  type McpExposureInput,
+  McpToolNotExposedError,
+  mcpExposureRefusal,
+} from './exposed-tools.js';
+export {
+  actorFromAuthInfo,
+  isActor,
+  type McpAuthInfo,
+  McpUnauthenticatedError,
+} from './mcp-actor.js';
+export {
+  type McpChallenge,
+  type McpChallengeError,
+  McpChallengeException,
+  McpChallengeFilter,
+} from './mcp-challenge.js';
+export {
+  asPersonalAgent,
+  type PoppyActorResolverOptions,
+  poppyActorResolver,
+} from './poppy-actor-resolver.js';
+export {
   type McpOAuthOptions,
   type ProtectedResourceMetadata,
+  protectedResourceMetadata,
 } from './protected-resource.js';
+export {
+  Mcp,
+  McpRouteDeclarationError,
+  type McpRouteOptions,
+  readMcpRouteMetadata,
+} from './routes/mcp.decorator.js';
 export { McpRouteDiscoveryService } from './routes/mcp-route-discovery.service.js';
 export {
   defaultMcpRoutePrincipal,
@@ -81,22 +88,15 @@ export {
   McpRouteToolNameCollisionError,
 } from './routes/mcp-route-tools.js';
 export {
-  Mcp,
-  McpRouteDeclarationError,
-  readMcpRouteMetadata,
-  type McpRouteOptions,
-} from './routes/mcp.decorator.js';
-export {
-  readNestRoute,
-  ROUTE_PARAM,
   type NestRoute,
+  ROUTE_PARAM,
   type RouteParamDeclaration,
+  readNestRoute,
 } from './routes/nest-route-metadata.js';
-export { routeInputSchema, type McpRouteInput } from './routes/route-input-schema.js';
-export { toMcpInputSchema, type McpInputSchema } from './tool-json-schema.js';
+export { type McpRouteInput, routeInputSchema } from './routes/route-input-schema.js';
 export {
   AGENT_MCP_ROUTE_TOOLS,
   AGENT_MCP_SERVER_OPTIONS,
   AGENT_MCP_SERVER_PATH,
 } from './tokens.js';
-export * from './dev-tools/index.js';
+export { type McpInputSchema, toMcpInputSchema } from './tool-json-schema.js';

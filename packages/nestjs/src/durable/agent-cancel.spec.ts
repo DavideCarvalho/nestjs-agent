@@ -1,8 +1,8 @@
 import { subscribe, unsubscribe } from 'node:diagnostics_channel';
 import {
   type AgentStreamEvent,
-  type RecordRunEndInput,
   decodeStreamEvent,
+  type RecordRunEndInput,
 } from '@dudousxd/nestjs-agent-core';
 import {
   FakeModelProvider,

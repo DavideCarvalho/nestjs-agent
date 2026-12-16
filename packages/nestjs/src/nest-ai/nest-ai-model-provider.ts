@@ -366,8 +366,7 @@ export function nestAiModelProvider(config: NestAiModelProviderOptions): NestAiM
 }
 
 type AttemptEvent =
-  | { type: 'commit' }
-  | { type: 'outcome'; turn: ModelTurnResult; usage: AiUsageEvent };
+  { type: 'commit' } | { type: 'outcome'; turn: ModelTurnResult; usage: AiUsageEvent };
 
 /** A model's entry in `AiModule.forRoot({ models })`: a definition with settings, or a bare model. */
 function definitionOf(value: unknown): AiModelDefinition | undefined {

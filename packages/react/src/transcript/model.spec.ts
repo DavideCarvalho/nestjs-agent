@@ -2,12 +2,12 @@ import type { UIMessage } from 'ai';
 import { describe, expect, it } from 'vitest';
 import {
   type AnyToolUIPart,
-  type TranscriptReasoningBlock,
   buildTranscriptBlocks,
   describeTimestamp,
   describeUsage,
   extractMessageText,
   formatRelativeTime,
+  type TranscriptReasoningBlock,
 } from './model.js';
 
 const openAll = {

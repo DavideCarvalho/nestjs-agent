@@ -13,9 +13,8 @@ import type {
 import {
   type MediaRecord,
   type MediaStore,
-  type ResumableUploadManager,
-  type StorageManager,
   publishMedia,
+  type ResumableUploadManager,
 } from '@dudousxd/nestjs-media';
 import {
   BadRequestException,
@@ -26,6 +25,7 @@ import {
   UnprocessableEntityException,
   UnsupportedMediaTypeException,
 } from '@nestjs/common';
+import type { Storage } from '@nestjs/storage';
 import {
   type AgentMediaAttachmentsOptions,
   DEFAULT_AGENT_MEDIA_COLLECTION,
@@ -59,7 +59,7 @@ interface AgentAttachmentState {
 
 /** What {@link MediaAttachmentStaging} needs from `@dudousxd/nestjs-media`. */
 export interface MediaAttachmentStagingDeps {
-  storage: StorageManager;
+  storage: Storage;
   store: MediaStore;
   /** `null` when `MediaModule` has no `uploadSessions` — resumable uploads are then unavailable. */
   uploads: ResumableUploadManager | null;
@@ -362,7 +362,7 @@ export class MediaAttachmentStaging implements AttachmentStagingStore {
     if (stateOf(record).status === 'ready') return record;
     const disk = this.deps.storage.disk(record.disk);
     if (!(await disk.exists(record.path))) return 'missing';
-    const size = await disk.size(record.path);
+    const size = (await disk.stat(record.path)).size;
     if (size !== record.size || size > this.maxBytes) return 'mismatch';
     const ready = await this.deps.store.save({
       ...record,
@@ -401,14 +401,14 @@ export class MediaAttachmentStaging implements AttachmentStagingStore {
       return { ...base, url: await this.options.resolveUrl(record, { disk }) };
     }
     if (this.options.visibility === 'public') {
-      return { ...base, url: await disk.url(record.path) };
+      return { ...base, url: disk.url(record.path) };
     }
-    if (disk.capabilities.presign) {
-      const ttl = this.options.urlExpiresInSeconds ?? DEFAULT_AGENT_MEDIA_URL_TTL_SECONDS;
-      return {
-        ...base,
-        url: await disk.temporaryUrl(record.path, ttl, { responseContentType: record.mimeType }),
-      };
+    const ttl = this.options.urlExpiresInSeconds ?? DEFAULT_AGENT_MEDIA_URL_TTL_SECONDS;
+    try {
+      const url = await disk.signedUrl(record.path, { expiresIn: `${ttl}s` });
+      return { ...base, url };
+    } catch {
+      // The disk cannot presign: fall through to inline bytes or an empty url.
     }
     if (!forModel) return { ...base, url: '' };
     if (!this.warnedInline) {
@@ -417,7 +417,7 @@ export class MediaAttachmentStaging implements AttachmentStagingStore {
         `disk "${record.disk}" cannot presign urls: attachments reach the model inline (data: urls, persisted with each message). Use a presign-capable disk or resolveUrl in production.`,
       );
     }
-    const bytes = await disk.get(record.path);
+    const bytes = await disk.getBuffer(record.path);
     return { ...base, url: `data:${record.mimeType};base64,${bytes.toString('base64')}` };
   }
 }

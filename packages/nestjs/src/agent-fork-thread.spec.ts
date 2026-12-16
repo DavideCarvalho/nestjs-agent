@@ -2,8 +2,8 @@ import type { AgentRunner } from '@dudousxd/nestjs-agent-core';
 import { InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
-import type { AgentDepsFactory } from './agent-deps.factory.js';
 import { AgentService } from './agent.service.js';
+import type { AgentDepsFactory } from './agent-deps.factory.js';
 
 const runner: AgentRunner = {
   start: async () => ({ runId: 'run-1' }),

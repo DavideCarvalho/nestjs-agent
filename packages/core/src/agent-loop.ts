@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { trace } from '@dudousxd/nestjs-diagnostics';
 import type { PayloadOf } from '@dudousxd/nestjs-diagnostics';
+import { trace } from '@dudousxd/nestjs-diagnostics';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { resolveActionProposalApproval } from './action-proposal-approval.js';
 import { prepareActionProposal } from './action-proposal-preparation.js';
@@ -8,9 +8,9 @@ import { type ActionApprovalMode, actionProposalReceipt } from './action-proposa
 import { announcedToolCalls } from './announced-tool-calls.js';
 import { isControlFlowSignal } from './control-flow.js';
 import {
-  type ToolCallOutcome,
   danglingToolCallIds,
   settleDanglingToolCalls,
+  type ToolCallOutcome,
 } from './dangling-tool-calls.js';
 import {
   type DetachedDelegationReceipt,
@@ -35,37 +35,36 @@ import {
   publishAgentToolRetry,
 } from './diagnostics.js';
 import {
-  ASK_TOOL_NAME,
   type AgentIntake,
+  ASK_TOOL_NAME,
+  askInputSchema,
+  askToolDefinition,
   DEFAULT_INTAKE_PREAMBLE,
   type ElicitationReply,
   type ElicitationRequest,
-  type ElicitationResult,
-  askInputSchema,
-  askToolDefinition,
   normalizeElicitationReply,
   settleElicitation,
 } from './elicitation.js';
 import { observeFirstText } from './first-text.js';
-import { GenuiTurnTelemetry, observeGenuiFrames } from './genui-telemetry.js';
 import { turnChannel } from './genui/channels.js';
+import { GenuiTurnTelemetry, observeGenuiFrames } from './genui-telemetry.js';
 import { estimateCost } from './governance/compute.js';
 import {
+  buildMemoryBlock,
   type MemoryConfig,
   type MemoryDigest,
   type MemoryRecord,
-  REMEMBER_TOOL_NAME,
-  buildMemoryBlock,
   offerMemories,
+  REMEMBER_TOOL_NAME,
   rememberInputSchema,
   withMemoryTool,
   writeMemory,
 } from './memory.js';
 import {
-  type ResolveToolUiCatalog,
-  type ToolUiChannelGuide,
   channelChoiceLimits,
   createNegotiatedUiCollector,
+  type ResolveToolUiCatalog,
+  type ToolUiChannelGuide,
   withDelivered,
 } from './negotiated-tool-ui.js';
 import { isPersonalAgent } from './personal-agent.js';
@@ -85,13 +84,13 @@ import {
 import { isReplayIntegrityError } from './replay-integrity.js';
 import { rollupRunTimings, toolsWallClockMs } from './run-timings.js';
 import {
+  buildSkillsBlock,
+  loadSkill,
+  offerSkills,
   SKILL_TOOL_NAME,
   type SkillContext,
   type SkillOffer,
   type SkillsConfig,
-  buildSkillsBlock,
-  loadSkill,
-  offerSkills,
   skillInputSchema,
   withSkillTool,
 } from './skills.js';
@@ -137,8 +136,8 @@ import {
 } from './stream-events.js';
 import {
   DEFAULT_STRUCTURED_OUTPUT_INSTRUCTION,
-  StructuredOutputError,
   repairInstruction,
+  StructuredOutputError,
   validateStructured,
 } from './structured-output.js';
 import {
@@ -148,11 +147,10 @@ import {
 } from './tool-input-preview.js';
 import { fillToolConfirmation, resolveToolConfirmation } from './tool-presentation.js';
 import type { ToolRegistry } from './tool-registry.js';
-import { invokeWithTransientRetry, resolveToolTransientRetryNumbers } from './tool-retry.js';
 import type { ToolTransientRetrySetting } from './tool-retry.js';
+import { invokeWithTransientRetry, resolveToolTransientRetryNumbers } from './tool-retry.js';
 import {
   createNoopEmitUi,
-  createUiCollector,
   escapeUnsafeToolUiText,
   mergeUi,
   unwrapToolStepOutput,
@@ -1617,7 +1615,10 @@ function memoryIsWritable(deps: Pick<AgentLoopDeps, 'memory'>): boolean {
 export function withAskTool({
   tools,
   ask,
-}: { tools: ToolDefinition[]; ask: boolean | undefined }): ToolDefinition[] {
+}: {
+  tools: ToolDefinition[];
+  ask: boolean | undefined;
+}): ToolDefinition[] {
   return ask === true ? [...tools, askToolDefinition()] : tools;
 }
 

@@ -1,4 +1,8 @@
 import {
+  type ActionApprovalMode,
+  type ActionProposalMutationView,
+  type ActionProposalView,
+  type Actor,
   AGENT_ATTACHMENT_STAGING,
   AGENT_DEPS_FACTORY,
   AGENT_MODEL_CATALOG,
@@ -6,10 +10,6 @@ import {
   AGENT_QUOTA_PROVIDER,
   AGENT_RUNNER,
   AGENT_STORE,
-  type ActionApprovalMode,
-  type ActionProposalMutationView,
-  type ActionProposalView,
-  type Actor,
   type AgentHostContext,
   type AgentRunInput,
   type AgentRunner,
@@ -19,12 +19,13 @@ import {
   type AiUsageResult,
   type AttachmentRef,
   type AttachmentStagingStore,
-  CONTEXT_ACCESSOR,
   type ChatQueueState,
+  CONTEXT_ACCESSOR,
+  contextTenantRef,
   DEFAULT_TEXT_ACTION_PROPOSAL_VOCABULARY,
-  type Decision,
   type ElicitationReply,
   type ForkThreadOptions,
+  findCatalogModel,
   type HumanReply,
   type ListStagedAttachmentsInput,
   type MessageAttachment,
@@ -32,30 +33,28 @@ import {
   type MessageFeedbackValue,
   type ModelCatalog,
   type ModelCatalogView,
+  mayDecideApproval,
   type PageContext,
   type QuotaProvider,
   type QuotaReport,
   REQUESTER_APPROVER,
+  readElicitationQuestions,
+  readTenancy,
+  recordAiUsage,
   type StagedAttachment,
   type StoredMessage,
   type SubscribeOptions,
+  settleDeadRun,
+  staticCatalogView,
   type Tenancy,
   type TenantTarget,
   type TextActionProposalVocabulary,
   type ThreadDetail,
   type ThreadSummary,
-  type UpdateThreadInput,
-  contextTenantRef,
-  findCatalogModel,
-  mayDecideApproval,
-  readElicitationQuestions,
-  readTenancy,
-  recordAiUsage,
-  settleDeadRun,
-  staticCatalogView,
   tenantRowFilter,
   tenantRowVisible,
   textActionProposalReply,
+  type UpdateThreadInput,
   validateElicitationAnswer,
 } from '@dudousxd/nestjs-agent-core';
 import type { UiCapabilities } from '@dudousxd/nestjs-agent-core/genui';
@@ -79,10 +78,11 @@ import {
 import type { AgentDepsFactory } from './agent-deps.factory.js';
 
 const usageLogger = new Logger('AgentService');
-import { utcDay } from './agent-deps.js';
+
 import type { AgentModuleOptions } from './agent.options.js';
+import { utcDay } from './agent-deps.js';
 import { type AttachmentLimits, attachmentLimits } from './attachment-limits.js';
-import { ModelNotAllowedError, assertCatalogModel, resolveTurnModel } from './model-resolution.js';
+import { assertCatalogModel, ModelNotAllowedError, resolveTurnModel } from './model-resolution.js';
 import { ActionProposalService } from './proposals/action-proposal.service.js';
 import { ChatQueueService } from './queue/chat-queue.service.js';
 import { publishQuotaBlocked } from './quota-exceeded.js';

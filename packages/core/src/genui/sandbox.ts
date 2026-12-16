@@ -8,16 +8,16 @@
  * schema, text fallback, streaming trim), the browser renderer uses the same policy to build the
  * iframe document and to check what the frame sends back.
  */
-import { type ComponentDefinition, type GenuiCheck, defineComponent } from './catalog.js';
+import { type ComponentDefinition, defineComponent, type GenuiCheck } from './catalog.js';
 import {
-  type SandboxKitDocs,
   kitDocsToModelText,
   kitHtmlInstructions,
   kitJsxInstructions,
+  type SandboxKitDocs,
   sandboxJsxRuntime,
 } from './sandbox-kit.js';
 import { tailwindToModelText, vocabularyToModelText } from './sandbox-styles.js';
-import { themeToModelText, themeTokens } from './sandbox-theme.js';
+import { themeTokens, themeToModelText } from './sandbox-theme.js';
 import { formatSandboxIssue, validateSandboxCode } from './sandbox-validate.js';
 import type { JsonSchema } from './schema.js';
 

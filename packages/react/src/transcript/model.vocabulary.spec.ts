@@ -1,6 +1,6 @@
 import type { UIMessage } from 'ai';
 import { describe, expect, it } from 'vitest';
-import { type AnyToolUIPart, type TranscriptToolBlock, buildTranscriptBlocks } from './model.js';
+import { type AnyToolUIPart, buildTranscriptBlocks, type TranscriptToolBlock } from './model.js';
 
 const openAll = {
   isReasoningOpen: (_key: string, isStreaming: boolean) => isStreaming,

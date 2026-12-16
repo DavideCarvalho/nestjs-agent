@@ -25,9 +25,9 @@ import {
   runSql,
 } from '../dialect.js';
 import { ensureAgentSchema } from '../ensure-schema.js';
+import { agentSchema } from '../schema.js';
 import { mysqlAgentSchema } from '../schema-mysql.js';
 import { pgAgentSchema } from '../schema-pg.js';
-import { agentSchema } from '../schema.js';
 import { trackPostgresPoolShutdown } from './postgres-pool-close.js';
 
 declare module 'vitest' {

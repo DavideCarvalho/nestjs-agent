@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_TOOL_NAME_LENGTH, localToolName } from './mcp-tool-name.js';
+import { localToolName, MAX_TOOL_NAME_LENGTH } from './mcp-tool-name.js';
 
 describe('localToolName', () => {
   it('namespaces a remote tool under its server by default', () => {

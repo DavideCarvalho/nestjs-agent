@@ -50,12 +50,7 @@ export interface PoppyEventMessage {
 }
 
 export type PoppyEventType =
-  | 'message'
-  | 'state'
-  | 'authorization'
-  | 'user_requested'
-  | 'direct_opened'
-  | 'direct_closed';
+  'message' | 'state' | 'authorization' | 'user_requested' | 'direct_opened' | 'direct_closed';
 
 /** One event of a conversation (§7.5): `id`, `type`, `created_at`, and the type's own fields. */
 export interface PoppyEvent {

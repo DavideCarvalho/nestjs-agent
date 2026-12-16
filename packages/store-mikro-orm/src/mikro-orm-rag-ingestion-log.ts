@@ -7,7 +7,7 @@ import {
 } from '@mikro-orm/core';
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { RagIngestionLog, type RagIngestionStatus } from './entities/rag-ingestion-log.entity';
-import { type AgentSchemaOptions, assertAgentSchema, forkIn, tableIn } from './schema-name';
+import { type AgentSchemaOptions, assertAgentSchema, forkIn } from './schema-name';
 
 /**
  * The `aviary:rag:*` payloads this recorder reads, re-declared here so it couples to the *wire

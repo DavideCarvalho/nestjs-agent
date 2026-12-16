@@ -1,13 +1,12 @@
 import {
   AgentRegistry,
+  createNoopEmitUi,
   DefaultRolesPolicy,
   ToolRegistry,
-  createNoopEmitUi,
 } from '@dudousxd/nestjs-agent-core';
 import { table } from '@dudousxd/nestjs-agent-core/genui';
 import { FakeModelProvider } from '@dudousxd/nestjs-agent-testing';
-import type { ModuleRef } from '@nestjs/core';
-import type { DiscoveryService } from '@nestjs/core';
+import type { DiscoveryService, ModuleRef } from '@nestjs/core';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { AiTool } from './decorator/ai-tool.decorator.js';

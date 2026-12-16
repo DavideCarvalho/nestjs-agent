@@ -36,6 +36,7 @@ describe('RedisPoppyStore on a real Redis — the Poppy store contract', () => {
 describe('RedisPoppyConnectionStore on a real Redis — the Poppy connection store contract', () => {
   for (const contractCase of POPPY_CONNECTION_STORE_CONTRACT) {
     it(contractCase.name, async () =>
-      contractCase.run({ store: new RedisPoppyConnectionStore(redis) }));
+      contractCase.run({ store: new RedisPoppyConnectionStore(redis) }),
+    );
   }
 });

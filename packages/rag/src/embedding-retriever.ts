@@ -4,7 +4,7 @@ import type {
   RetrieveOptions,
   Retriever,
 } from '@dudousxd/nestjs-agent-core';
-import { type RetrievalDescriptor, describeSource } from './retrieval-descriptor.js';
+import { describeSource, type RetrievalDescriptor } from './retrieval-descriptor.js';
 import type { VectorStore } from './vector-store.js';
 
 export interface EmbeddingRetrieverOptions {

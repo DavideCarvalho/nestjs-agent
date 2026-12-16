@@ -5,22 +5,14 @@ import {
   withControllerDecorators,
 } from '@dudousxd/nestjs-agent-core';
 import {
-  MEDIA_STORAGE_SHARED,
   MEDIA_STORE,
   MEDIA_UPLOADS,
   type MediaStore,
   type ResumableUploadManager,
-  type StorageManager,
 } from '@dudousxd/nestjs-media';
-import {
-  type CanActivate,
-  type DynamicModule,
-  Global,
-  Module,
-  type Provider,
-  type Type,
-} from '@nestjs/common';
+import { type DynamicModule, Global, Module, type Provider } from '@nestjs/common';
 import { RouterModule } from '@nestjs/core';
+import { Storage } from '@nestjs/storage';
 import { MediaAttachmentStaging } from './media-attachment-staging.js';
 import type {
   AgentMediaAttachmentsAsyncOptions,
@@ -32,21 +24,21 @@ import { AgentMediaUploadsController } from './media-uploads.controller.js';
 import { AGENT_MEDIA_ATTACHMENTS, AGENT_MEDIA_ATTACHMENTS_OPTIONS } from './tokens.js';
 
 /** See `agent.module.ts` — Nest's `GUARDS_METADATA` key, inlined for the same ESM reason. */
-const GUARDS_METADATA = '__guards__';
+const _GUARDS_METADATA = '__guards__';
 
 function stagingProvider(routes: boolean): Provider {
   return {
     provide: AGENT_MEDIA_ATTACHMENTS,
     inject: [
       AGENT_MEDIA_ATTACHMENTS_OPTIONS,
-      MEDIA_STORAGE_SHARED,
+      Storage,
       MEDIA_STORE,
       MEDIA_UPLOADS,
       { token: AGENT_STORE, optional: true },
     ],
     useFactory: (
       options: AgentMediaAttachmentsOptions,
-      storage: StorageManager,
+      storage: Storage,
       store: MediaStore | null,
       uploads: ResumableUploadManager | null,
       agentStore: AgentStore | undefined,

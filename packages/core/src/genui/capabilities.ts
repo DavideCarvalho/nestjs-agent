@@ -1,4 +1,4 @@
-import { COMPONENT_NAME, type Catalog, defineCatalog } from './catalog.js';
+import { type Catalog, COMPONENT_NAME, defineCatalog } from './catalog.js';
 import { formatIssues } from './schema.js';
 import { componentToText, treeToText } from './text.js';
 import { GENUI_TREE_COMPONENT, type GenuiElement, validateTree } from './tree.js';

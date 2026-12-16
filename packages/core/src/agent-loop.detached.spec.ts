@@ -15,8 +15,8 @@ import {
   type AgentStore,
   DefaultRolesPolicy,
   type RecordRunStartInput,
-  ToolRegistry,
   runAgentLoop,
+  ToolRegistry,
 } from './index.js';
 
 /**

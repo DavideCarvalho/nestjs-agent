@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   initialActionProposal,
   transitionActionProposalDecision,
+  transitionActionProposalSupersession,
 } from './action-proposal-transitions.js';
-import { transitionActionProposalSupersession } from './action-proposal-transitions.js';
 import type { CreateActionProposal } from './spi/action-proposal-store.js';
+
 const input: CreateActionProposal = {
   id: 'old',
   tenantRef: null,

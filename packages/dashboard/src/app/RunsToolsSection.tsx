@@ -5,12 +5,12 @@ import type {
   ToolCallFilter,
 } from '../client/agent-client';
 import { formatCount } from '../client/format-usd';
-import { InlineError } from './SectionBoundary';
 import { AlertIcon } from './icons';
 import type { PagedTable } from './paged-table';
+import { InlineError } from './SectionBoundary';
 import { Badge } from './ui/badge';
 import { Card } from './ui/card';
-import { Empty, FilterInput, OpenCell, Pagination, Panel, StatusPill, relTime } from './ui/kit';
+import { Empty, FilterInput, OpenCell, Pagination, Panel, relTime, StatusPill } from './ui/kit';
 
 /** A tool call whose status reads as blocked/failed — surfaced as the "denied/forbidden" signal. */
 function isDenied(status: string): boolean {

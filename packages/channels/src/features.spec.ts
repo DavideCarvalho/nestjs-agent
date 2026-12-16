@@ -1,8 +1,8 @@
 import { AgentModule } from '@dudousxd/nestjs-agent';
 import {
+  type ActionProposal,
   AGENT_CHANNEL_STORE,
   AGENT_DURABLE_RUNNER,
-  type ActionProposal,
   type ElicitationRequest,
   InMemoryAgentStore,
   InMemoryChannelStore,

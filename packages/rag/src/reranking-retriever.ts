@@ -1,5 +1,5 @@
 import type { Passage, Reranker, RetrieveOptions, Retriever } from '@dudousxd/nestjs-agent-core';
-import { type RetrievalDescriptor, describeSource } from './retrieval-descriptor.js';
+import { describeSource, type RetrievalDescriptor } from './retrieval-descriptor.js';
 
 export interface RerankingRetrieverOptions {
   /** How many candidates to pull from the base retriever before reranking. Default 20. */

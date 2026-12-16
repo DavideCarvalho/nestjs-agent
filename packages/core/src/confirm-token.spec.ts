@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  InMemoryConfirmTokenStore,
   canonicalJson,
   confirmTokenExpiry,
   hashConfirmToken,
+  InMemoryConfirmTokenStore,
   signConfirmToken,
   verifyConfirmToken,
 } from './index.js';

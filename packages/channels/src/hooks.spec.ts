@@ -1,13 +1,13 @@
 import type { ActionProposal } from '@dudousxd/nestjs-agent-core';
 import { describe, expect, it } from 'vitest';
 import {
-  type ScriptedFrame,
   actor,
   channel,
   fakeAdapter,
   fakeService,
   inbound,
   request,
+  type ScriptedFrame,
   texts,
   until,
 } from './channels.spec-helper.js';

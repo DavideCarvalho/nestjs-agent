@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { storedMessageToUiMessage } from '../stored-message-to-ui-message.js';
 import {
   type AnyToolUIPart,
-  type TranscriptToolBlock,
   buildTranscriptBlocks,
+  type TranscriptToolBlock,
 } from '../transcript/model.js';
 import { approvalCountdown, useApprovalCountdown } from './countdown.js';
 

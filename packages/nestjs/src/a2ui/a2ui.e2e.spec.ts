@@ -2,10 +2,10 @@ import { A2uiMessageSchema } from '@a2ui/web_core/v0_9';
 import { HttpAgent } from '@ag-ui/client';
 import type { BaseEvent } from '@ag-ui/core';
 import {
+  encodeStreamEvent,
   type ModelProvider,
   type ModelTurnArgs,
   type ModelTurnResult,
-  encodeStreamEvent,
 } from '@dudousxd/nestjs-agent-core';
 import {
   A2UI_BASIC_CATALOG_ID,
