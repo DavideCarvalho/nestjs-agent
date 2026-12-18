@@ -134,7 +134,7 @@ importers:
         specifier: workspace:*
         version: link:../core
       ai:
-        specifier: ^7.1.5
+        specifier: 7.1.5
         version: 7.1.5(zod@4.6.7)
       tsup:
         specifier: 9.0.0
@@ -207,7 +207,7 @@ importers:
     devDependencies:
       '@dudousxd/nestjs-codegen':
         specifier: ^0.32.0
-        version: 0.32.0(@dudousxd/nestjs-agent-core@0.66.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.32.0(@dudousxd/nestjs-agent-core@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(tsx@4.23.16)(typescript@7.0.2)
       tsup:
         specifier: 9.0.0
         version: 9.0.0(patch_hash=38da4c36b5a862765ee43a954c950721420dfdac915e245f93d714aa94ac47d6)(@swc/core@1.16.31)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@7.0.2)(yaml@2.9.1)
@@ -675,7 +675,7 @@ importers:
         specifier: 7.2.1
         version: 7.2.1
       ai:
-        specifier: ^7.1.5
+        specifier: 7.1.5
         version: 7.1.5(zod@4.6.7)
       ajv:
         specifier: 8.20.0
@@ -935,7 +935,7 @@ importers:
         specifier: 0.18.0
         version: 0.18.0
       '@ai-sdk/react':
-        specifier: ^4.0.201
+        specifier: 4.0.201
         version: 4.0.201(react@19.3.1)(zod@4.6.7)
       '@dudousxd/nestjs-media-client':
         specifier: ^0.4.0
@@ -968,7 +968,7 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.4)
       ai:
-        specifier: ^7.1.5
+        specifier: 7.1.5
         version: 7.1.5(zod@4.6.7)
       jsdom:
         specifier: 31.3.0
@@ -1613,6 +1613,21 @@ packages:
 
   '@dudousxd/nestjs-agent-core@0.66.0':
     resolution: {integrity: sha512-EFdYB/VvBLipTrKNTCkOLg+Z+MbOasDQ04nIEMLWJltmLhzN6TdnQXU5U3O7vn2WDXsejg6lpJ/nEQDMEsxxFg==}
+    engines: {node: '>=24'}
+    peerDependencies:
+      '@resvg/resvg-js': ^2.6.0
+      typescript: '>=5'
+      vite: '>=5'
+    peerDependenciesMeta:
+      '@resvg/resvg-js':
+        optional: true
+      typescript:
+        optional: true
+      vite:
+        optional: true
+
+  '@dudousxd/nestjs-agent-core@1.0.0':
+    resolution: {integrity: sha512-wI8leoYEKkLUJGtNqIe0OSwyNwMbeH6C3OBBUi96m0rsK61aN2eafIfnAXqsxvmD5g/t1BeCQSDdA/7awC+ecg==}
     engines: {node: '>=24'}
     peerDependencies:
       '@resvg/resvg-js': ^2.6.0
@@ -7942,6 +7957,24 @@ snapshots:
       - bullmq
       - reflect-metadata
 
+  '@dudousxd/nestjs-agent-core@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))':
+    dependencies:
+      '@dudousxd/nestjs-diagnostics': 0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
+      '@standard-schema/spec': 1.1.0
+      '@tailwindcss/browser': 4.3.5
+      acorn: 8.19.2
+      acorn-jsx: 5.3.2(acorn@8.19.2)
+    optionalDependencies:
+      '@resvg/resvg-js': 2.6.2
+      typescript: 7.0.2
+      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
+    transitivePeerDependencies:
+      - '@nestjs/common'
+      - '@nestjs/core'
+      - bullmq
+      - reflect-metadata
+    optional: true
+
   '@dudousxd/nestjs-agent@4.2.0(ac0eee6195571b4e05ddde603c08d773)':
     dependencies:
       '@dudousxd/nestjs-agent-ai-sdk': 0.12.0(@dudousxd/nestjs-agent-core@0.66.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(ai@7.1.5(zod@4.6.7))
@@ -7968,7 +8001,7 @@ snapshots:
       - bullmq
       - typescript
 
-  '@dudousxd/nestjs-codegen@0.32.0(@dudousxd/nestjs-agent-core@0.66.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(tsx@4.23.16)(typescript@7.0.2)':
+  '@dudousxd/nestjs-codegen@0.32.0(@dudousxd/nestjs-agent-core@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(tsx@4.23.16)(typescript@7.0.2)':
     dependencies:
       cac: 6.7.14
       chokidar: 3.6.0
@@ -7976,7 +8009,7 @@ snapshots:
       ts-morph: 28.0.0
       typescript: 7.0.2
     optionalDependencies:
-      '@dudousxd/nestjs-agent-core': 0.66.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+      '@dudousxd/nestjs-agent-core': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       tsx: 4.23.16
 

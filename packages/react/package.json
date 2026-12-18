@@ -204,7 +204,7 @@
   "devDependencies": {
     "@a2ui/react": "0.17.1",
     "@a2ui/web_core": "0.18.0",
-    "@ai-sdk/react": "^4.0.201",
+    "@ai-sdk/react": "4.0.201",
     "@dudousxd/nestjs-media-client": "^0.4.0",
     "@json-render/core": "0.24.0",
     "@json-render/react": "^0.24.0",
@@ -215,7 +215,7 @@
     "@testing-library/react": "16.3.3",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "ai": "^7.1.5",
+    "ai": "7.1.5",
     "jsdom": "31.3.0",
     "katex": "^0.19.1",
     "playwright-core": "^1.66.0",
