@@ -45,13 +45,13 @@
   },
   "dependencies": {
     "@dudousxd/nestjs-agent-core": "workspace:*",
-    "@dudousxd/nestjs-diagnostics": "^0.13.0 || ^1.0.0"
+    "@dudousxd/nestjs-diagnostics": "0.13.0"
   },
   "peerDependencies": {
     "@dudousxd/nestjs-telescope": ">=1.18.0"
   },
   "devDependencies": {
-    "@dudousxd/nestjs-telescope": "^5.16.1",
+    "@dudousxd/nestjs-telescope": "5.16.1",
     "tsup": "9.0.0",
     "typescript": "7.0.2"
   },
