@@ -1086,17 +1086,17 @@ importers:
         specifier: ^7.2.14
         version: 7.2.14(dataloader@2.2.3)
       '@mikro-orm/mysql':
-        specifier: 7.2.14
-        version: 7.2.14(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@types/node@26.6.12)
+        specifier: 7.2.15
+        version: 7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@types/node@26.6.12)
       '@mikro-orm/nestjs':
         specifier: ^7.1.0
         version: 7.1.0(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
       '@mikro-orm/postgresql':
-        specifier: 7.2.14
-        version: 7.2.14(@mikro-orm/core@7.2.14(dataloader@2.2.3))
+        specifier: 7.2.15
+        version: 7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))
       '@mikro-orm/sqlite':
-        specifier: 7.2.14
-        version: 7.2.14(@mikro-orm/core@7.2.14(dataloader@2.2.3))
+        specifier: 7.2.15
+        version: 7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))
       '@nestjs/common':
         specifier: ^12.7.0
         version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -2180,11 +2180,11 @@ packages:
       dataloader:
         optional: true
 
-  '@mikro-orm/mysql@7.2.14':
-    resolution: {integrity: sha512-ORLfvtG+jWa5TEvV2lh5BdBTE7gXp1jlNUtRyTLvmNsdDcdEzdzOahzEzZKkwMDzDwnMfR2qfyjgzW9fqk3uoQ==}
+  '@mikro-orm/mysql@7.2.15':
+    resolution: {integrity: sha512-SOnhoDXwzh7nMlDAxJ7onYTdULjeaSWKgmRzuNevsadODtLtbzvd8sMMOKGJR5WRg2pEHX20cK7juq3qGtDVbw==}
     engines: {node: '>= 22.17.0'}
     peerDependencies:
-      '@mikro-orm/core': 7.2.14
+      '@mikro-orm/core': 7.2.15
 
   '@mikro-orm/nestjs@7.1.0':
     resolution: {integrity: sha512-S7UXOR4jYtl+lSl23GxQNoWaI3naf5WGUaWMjqZ1o+xcp+fha8une9Yu3qEizZNA+iulE4qA+yaB6sKnA67fbw==}
@@ -2195,23 +2195,23 @@ packages:
       '@nestjs/core': ^11.0.5 || ^12.0.0
       reflect-metadata: ^0.1.0 || ^0.2.0
 
-  '@mikro-orm/postgresql@7.2.14':
-    resolution: {integrity: sha512-8CspgMS3VBJyzwesnux2Mn1dxY+ANgvGhroP2EIktAnd4jFuG2QX6JiFD87PQFXBiJN7hdnXCda+itB+V9q3oQ==}
+  '@mikro-orm/postgresql@7.2.15':
+    resolution: {integrity: sha512-e//ND/4wVIWG9Pj/VTvHAyrRP3lPJ6hRXfhhi6LgYVdkDmwt787NSZS51bgAGpzK4PORbuWq/WgZrciIgqgBcg==}
     engines: {node: '>= 22.17.0'}
     peerDependencies:
-      '@mikro-orm/core': 7.2.14
+      '@mikro-orm/core': 7.2.15
 
-  '@mikro-orm/sql@7.2.14':
-    resolution: {integrity: sha512-1INnh4CsaJkcw2D8w+H0+fCHkgjjodQXiFa41y5SQ8mEdwabhTGIwS+AkF3CfggFDcnrRSEh+mCNuzxnz968Ng==}
+  '@mikro-orm/sql@7.2.15':
+    resolution: {integrity: sha512-iGlM/LMfFgg+UijZNmdM4z38X2kLea7EpxxLZdcSVvgrkGFBNw8srtIpnzTUxJ41/M4/lEma3aMZiZMgPGkYCQ==}
     engines: {node: '>= 22.17.0'}
     peerDependencies:
-      '@mikro-orm/core': 7.2.14
+      '@mikro-orm/core': 7.2.15
 
-  '@mikro-orm/sqlite@7.2.14':
-    resolution: {integrity: sha512-XwLKtjMxbeeku7q5Uv7QcxhdCIgJhT3E7nbVxrdEDjRCsDtT6h50XZo6sMug2dFSDuxBJBsUyCLPvmdWiVtj3g==}
+  '@mikro-orm/sqlite@7.2.15':
+    resolution: {integrity: sha512-3B1qXD3zPRiuiDQVE8f0KH0A/uTpigTED9sG7SwZBwaZzz0uP0TF7MY4k/3IjSE4i5D8v/ba0VUMkXWHhgu7iw==}
     engines: {node: '>= 22.17.0'}
     peerDependencies:
-      '@mikro-orm/core': 7.2.14
+      '@mikro-orm/core': 7.2.15
 
   '@modelcontextprotocol/client@2.5.0':
     resolution: {integrity: sha512-timRBD/kfCcYsLoo8IVonaNJmMx5HHBe74gpdCqShZwykkW9XyhUXbvO6M6Fq1KYrs3bOnJ8VKw36hji8lSscQ==}
@@ -8370,10 +8370,10 @@ snapshots:
     optionalDependencies:
       dataloader: 2.2.3
 
-  '@mikro-orm/mysql@7.2.14(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@types/node@26.6.12)':
+  '@mikro-orm/mysql@7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@types/node@26.6.12)':
     dependencies:
       '@mikro-orm/core': 7.2.14(dataloader@2.2.3)
-      '@mikro-orm/sql': 7.2.14(@mikro-orm/core@7.2.14(dataloader@2.2.3))
+      '@mikro-orm/sql': 7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))
       kysely: 0.29.9
       mysql2: 3.25.0(@types/node@26.6.12)
       sqlstring: 2.3.3
@@ -8387,10 +8387,10 @@ snapshots:
       '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata: 0.2.2
 
-  '@mikro-orm/postgresql@7.2.14(@mikro-orm/core@7.2.14(dataloader@2.2.3))':
+  '@mikro-orm/postgresql@7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))':
     dependencies:
       '@mikro-orm/core': 7.2.14(dataloader@2.2.3)
-      '@mikro-orm/sql': 7.2.14(@mikro-orm/core@7.2.14(dataloader@2.2.3))
+      '@mikro-orm/sql': 7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))
       kysely: 0.29.9
       pg: 8.23.1
       pg-connection-string: 2.14.1
@@ -8401,15 +8401,15 @@ snapshots:
     transitivePeerDependencies:
       - pg-native
 
-  '@mikro-orm/sql@7.2.14(@mikro-orm/core@7.2.14(dataloader@2.2.3))':
+  '@mikro-orm/sql@7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))':
     dependencies:
       '@mikro-orm/core': 7.2.14(dataloader@2.2.3)
       kysely: 0.29.9
 
-  '@mikro-orm/sqlite@7.2.14(@mikro-orm/core@7.2.14(dataloader@2.2.3))':
+  '@mikro-orm/sqlite@7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))':
     dependencies:
       '@mikro-orm/core': 7.2.14(dataloader@2.2.3)
-      '@mikro-orm/sql': 7.2.14(@mikro-orm/core@7.2.14(dataloader@2.2.3))
+      '@mikro-orm/sql': 7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))
       better-sqlite3: 13.2.0
       kysely: 0.29.9
 
