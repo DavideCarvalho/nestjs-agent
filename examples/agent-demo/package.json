@@ -15,7 +15,7 @@
     "@dudousxd/nestjs-agent-core": "workspace:*",
     "@dudousxd/nestjs-agent-dashboard": "workspace:*",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
-    "@dudousxd/nestjs-context": "2.1.1",
+    "@dudousxd/nestjs-context": "2.1.2",
     "@dudousxd/nestjs-diagnostics": ">=0.13.0 <2.0.0",
     "@dudousxd/nestjs-durable": ">=0.70.2 <2.0.0",
     "@dudousxd/nestjs-durable-core": ">=0.108.0 <2.0.0",

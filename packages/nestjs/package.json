@@ -178,7 +178,7 @@
     "@ag-ui/core": "1.0.5",
     "@dudousxd/durable-worker": "0.24.0",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
-    "@dudousxd/nestjs-context": "2.1.1",
+    "@dudousxd/nestjs-context": "2.1.2",
     "@dudousxd/nestjs-durable": "^0.70.2",
     "@dudousxd/nestjs-durable-core": "^0.108.0",
     "@dudousxd/nestjs-durable-transport-event-emitter": "0.6.0",
