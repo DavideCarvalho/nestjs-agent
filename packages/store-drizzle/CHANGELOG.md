@@ -1,5 +1,11 @@
 # @dudousxd/nestjs-agent-store-drizzle
 
+## 1.0.2
+
+### Patch Changes
+
+- [#495](https://github.com/DavideCarvalho/nestjs-agent/pull/495) [`7f436a5`](https://github.com/DavideCarvalho/nestjs-agent/commit/7f436a59210dc397e363acf606bc139a3cc744d4) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - `personaForThread` works with the `schema` option on Postgres and MySQL. It looked for `agent_thread` in the connection's own schema, so the query failed for whoever asks for the persona alone, such as the chat queue sending a queued message to an agent that has personas.
+
 ## 1.0.1
 
 ### Patch Changes
