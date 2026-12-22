@@ -196,7 +196,14 @@ export class DurableAgentRunner implements AgentRunner {
    */
   async isRunActive(runId: string): Promise<boolean> {
     try {
-      const status = (await this.runs.getRunDetail(runId))?.run.status;
+      // The run row alone where the gateway can read it: the detail carries the whole timeline.
+      const runs = this.runs as RunGateway & {
+        getRun?(runId: string): Promise<{ status: string } | null>;
+      };
+      const status =
+        typeof runs.getRun === 'function'
+          ? (await runs.getRun(runId))?.status
+          : (await runs.getRunDetail(runId))?.run.status;
       return !(
         status === 'completed' ||
         status === 'failed' ||
