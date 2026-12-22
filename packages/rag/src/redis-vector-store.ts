@@ -583,10 +583,19 @@ export class RedisVectorStore implements LexicalVectorStore, AtomicReplaceVector
         ? ordered.slice(offset)
         : ordered.slice(offset, offset + options.limit);
 
-    // Sent together, so a page costs one round trip rather than one per chunk.
-    const replies = await Promise.all(
-      page.map((entry) => this.client.sendCommand(['HMGET', entry.key, 'text', 'metadata_json'])),
-    );
+    // Sent together, so a batch costs one round trip rather than one per chunk; in batches, so a
+    // document of any length queues a bounded number of commands.
+    const replies: unknown[] = [];
+    for (let at = 0; at < page.length; at += CHUNK_READ_BATCH) {
+      const batch = page.slice(at, at + CHUNK_READ_BATCH);
+      replies.push(
+        ...(await Promise.all(
+          batch.map((entry) =>
+            this.client.sendCommand(['HMGET', entry.key, 'text', 'metadata_json']),
+          ),
+        )),
+      );
+    }
     const chunks: StoredChunk[] = [];
     for (const [position, entry] of page.entries()) {
       const reply = replies[position];
@@ -969,6 +978,9 @@ function lostLockError(documentId: string): Error {
 
 /** Page size for `SCAN COUNT` and for the id-only `FT.SEARCH` pages. */
 const SCAN_PAGE = 1000;
+
+/** Chunk hashes `listChunks` reads at once. */
+const CHUNK_READ_BATCH = 256;
 
 /** How many keys to hand a single `DEL`, and therefore how big a `removeWhere` page is. */
 const DELETE_BATCH = 512;
