@@ -76,9 +76,9 @@ import {
   type AgentQueuedMessageRow,
   type AgentRunRow,
   type AgentThreadRow,
-  agentRun,
-  agentThread,
-  agentToolCall,
+  type agentRun,
+  type agentThread,
+  type agentToolCall,
 } from './schema.js';
 
 /**
@@ -959,7 +959,7 @@ export class DrizzleAgentStore
   async personaForThread(threadId: string): Promise<string | null> {
     const [thread] = await this.db
       .select({ persona: this.t.agentThread.persona })
-      .from(agentThread)
+      .from(this.t.agentThread)
       .where(and(eq(this.t.agentThread.id, threadId), isNull(this.t.agentThread.deletedAt)));
     return thread?.persona ?? null;
   }

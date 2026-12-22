@@ -80,6 +80,9 @@ describeEachDialect('schema option', (dialect) => {
       usage: { inputTokens: 3, outputTokens: 2 },
     });
     await store.updateThread(thread.id, { title: 'Renamed' });
+    await store.updateThread(thread.id, { persona: 'sql', model: 'model-x' });
+    expect(await store.personaForThread(thread.id)).toBe('sql');
+    expect(await store.modelForThread(thread.id)).toBe('model-x');
     expect((await store.getThread(thread.id))?.messages.map((m) => m.content)).toEqual(['Hello']);
     const governance = new DrizzleGovernanceQueries(
       handle.db,
