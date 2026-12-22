@@ -69,6 +69,7 @@ export class ActionProposalWorker {
     });
   }
   private async tick(): Promise<void> {
+    if ((await this.options.store.hasActionProposalWork?.()) === false) return;
     await this.options.store.expireActionProposals({ limit: 100 });
     const work: Promise<void>[] = [];
     for (let index = 0; index < this.maxConcurrency && !this.stopped; index++) {

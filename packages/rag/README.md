@@ -191,11 +191,14 @@ import { PgVectorStore } from '@dudousxd/nestjs-agent-rag';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const store = new PgVectorStore(pool, { dimensions: 1536 }); // or new PgVectorStore(db) with Drizzle
-await store.ensureSchema(); // CREATE EXTENSION vector + table + HNSW cosine index
+await store.ensureSchema(); // CREATE EXTENSION vector + table + HNSW cosine index + document index
 ```
 
 `store.schemaStatements()` returns the same DDL as strings, for a migration instead of a boot-time
-side effect. Other options (all off by default, so existing tables behave exactly as before):
+side effect. On a table that already holds chunks, `ensureSchema()` adds what is missing, such as the
+`<table>_document_idx` btree that replacing, removing or listing one document reads by. That is a plain
+index build and blocks writes while it runs: about 0.1 s for 100,000 chunks. On a very large table,
+create it `CONCURRENTLY` in a migration first. Other options (all off by default, so existing tables behave exactly as before):
 
 - **`vectorType`** (default `vector`) — `halfvec` stores 2 bytes per dimension and its HNSW index goes
   up to 4000 dimensions, where `vector` stops at 2000. Needs a single width. Converting an existing

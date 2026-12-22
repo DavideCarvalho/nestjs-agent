@@ -168,8 +168,11 @@ export function stripNulBytes<T>(value: T): T {
  * by a migration you run and watch (or by `ensureSchema`, on a table small enough not to care).
  *
  * The enumeration and bulk-deletion methods {@link VectorStore} requires need nothing new here,
- * unlike the lexical capability above: enumeration and bulk deletion are `DISTINCT`, `= ANY($1)`, `DELETE … WHERE`
- * and `count(*)` over the table and index that already exist. No DDL, no boot-time lock, no migration.
+ * unlike the lexical capability above: they are correct on any table this store ever made. The
+ * per-document statements are served by a btree on the document id (`<table>_document_idx`), which
+ * `ensureSchema` adds to a table that lacks it. That is an ordinary index build and blocks writes
+ * while it runs, so on a very large table create it `CONCURRENTLY` in a migration first. Without it
+ * they still work, by scanning the table.
  *
  * Subclassing: every statement filters through {@link PgVectorStore.whereConditions}, so a subclass
  * can map an opaque filter onto its own columns (a tenant id, an ACL) in one place.
@@ -250,6 +253,12 @@ export class PgVectorStore implements AtomicReplaceVectorStore {
         ON ${this.table} USING hnsw (embedding ${this.vectorType}_cosine_ops)`,
       );
     }
+    // Every per-document statement (replace, remove, metadata, chunks) filters on this expression;
+    // without the index each one evaluates it on every chunk of the corpus.
+    statements.push(
+      `CREATE INDEX IF NOT EXISTS ${this.table}_document_idx
+        ON ${this.table} ((${DOCUMENT_ID_FROM_CHUNK}))`,
+    );
     return statements;
   }
 
@@ -575,12 +584,13 @@ export class PgVectorStore implements AtomicReplaceVectorStore {
       return read(this.client);
     }
     return transaction(async (tx) => {
-      if (iterative) {
-        await tx.query(`SELECT set_config('hnsw.iterative_scan', $1, true)`, [this.iterativeScan]);
-      }
-      if (this.efSearch !== undefined) {
-        await tx.query(`SELECT set_config('hnsw.ef_search', $1, true)`, [String(this.efSearch)]);
-      }
+      const settings: [name: string, value: string][] = [];
+      if (iterative) settings.push(['hnsw.iterative_scan', String(this.iterativeScan)]);
+      if (this.efSearch !== undefined) settings.push(['hnsw.ef_search', String(this.efSearch)]);
+      await tx.query(
+        `SELECT ${settings.map(([name], index) => `set_config('${name}', $${index + 1}, true)`).join(', ')}`,
+        settings.map(([, value]) => value),
+      );
       return read(tx);
     });
   }

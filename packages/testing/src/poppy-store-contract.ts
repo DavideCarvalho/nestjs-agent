@@ -277,6 +277,32 @@ export const POPPY_STORE_CONTRACT: readonly PoppyStoreContractCase[] = [
     },
   },
   {
+    name: 'polls the events after a position together with the conversation',
+    async run({ store }) {
+      if (store.pollEvents === undefined) return;
+      const unknown = await store.pollEvents('cnv_x', 0, 10);
+      check(same(unknown, { events: [], conversation: null }), 'an unknown conversation', unknown);
+      await store.createConversation(poppyConversationFixture('cnv_1'));
+      const events = [];
+      for (const text of ['one', 'two', 'three']) {
+        const { event } = await store.appendEvent('cnv_1', {
+          type: 'message',
+          message: { id: text, role: 'user', sender: 'agent', text },
+        });
+        events.push(event);
+      }
+      await store.updateConversation('cnv_1', { status: 'working' });
+      const all = await store.pollEvents('cnv_1', 0, 10);
+      check(same(all.events, events), 'every event', all.events);
+      const conversation = await store.getConversation('cnv_1');
+      check(same(all.conversation, conversation), 'the conversation', all.conversation);
+      const page = await store.pollEvents('cnv_1', 1, 1);
+      check(same(page.events, [events[1]]), 'one page after a position', page.events);
+      const none = await store.pollEvents('cnv_1', 3, 10);
+      check(same(none, { events: [], conversation }), 'nothing new', none);
+    },
+  },
+  {
     name: 'claims a message id once per owner, and releases it',
     async run({ store }) {
       check(

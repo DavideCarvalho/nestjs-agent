@@ -203,6 +203,24 @@ export class MikroOrmActionProposals
       transitionActionProposalSettlement(row, command, now),
     );
   }
+  /** One statement: does any of the three searches of a worker's pass have a row? */
+  async hasActionProposalWork(): Promise<boolean> {
+    const now = this.clock();
+    const em = forkIn(this.em, this.schema, { keepTransactionContext: true });
+    const table = tableIn(this.em, 'agent_action_proposal', this.schema);
+    const [row] = (await em.getConnection().execute(
+      `select case when
+        exists (select 1 from ${table} where discovery_index_version = 1 and decision = 'pending' and proposal_expires_at <= ?)
+        or exists (select 1 from ${table} where discovery_index_version = 1 and decision = 'approved' and (execution_status = 'queued' or (execution_status = 'executing' and lease_expires_at <= ?)))
+        or exists (select 1 from ${table} where delivery_status = 'pending' and (delivery_lease_expires_at is null or delivery_lease_expires_at <= ?))
+      then 1 else 0 end as work`,
+      [now, now, now],
+      'all',
+      em.getTransactionContext(),
+    )) as { work: number | string }[];
+    return Number(row?.work) !== 0;
+  }
+
   async claimNextActionProposal(command: ClaimActionProposal): Promise<ActionProposal | null> {
     const now = this.clock();
     validateActionProposalWorkerClaim(command, now);

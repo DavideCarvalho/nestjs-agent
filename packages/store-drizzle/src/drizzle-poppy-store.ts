@@ -13,7 +13,7 @@ import {
   type PoppyStore,
   type StoredPoppyEvent,
 } from '@dudousxd/nestjs-agent-core';
-import { and, desc, eq, gt, isNull, lt, lte, or } from 'drizzle-orm';
+import { and, desc, eq, getTableColumns, gt, isNull, lt, lte, or, sql } from 'drizzle-orm';
 import {
   type AgentDialect,
   type AgentDrizzleDb,
@@ -112,7 +112,40 @@ export class DrizzlePoppyStore implements PoppyStore {
   async getConversation(id: string): Promise<PoppyConversationRecord | null> {
     const table = this.t.agentPoppyConversation;
     const [row] = await this.db.select().from(table).where(eq(table.id, id)).limit(1);
-    if (!row) return null;
+    return row ? this.toRecord(row) : null;
+  }
+
+  /**
+   * An open stream's look: the conversation and its last position in one statement, and the events
+   * only when there are some past `afterSeq` — then the conversation is read again after them, so its
+   * status is never older than the events.
+   */
+  async pollEvents(
+    conversationId: string,
+    afterSeq: number,
+    limit: number,
+  ): Promise<{ events: StoredPoppyEvent[]; conversation: PoppyConversationRecord | null }> {
+    const table = this.t.agentPoppyConversation;
+    const events = this.t.agentPoppyEvent;
+    const newer = this.db
+      .select({ seq: events.seq })
+      .from(events)
+      .where(and(eq(events.conversationId, conversationId), gt(events.seq, afterSeq)));
+    const [row] = await this.db
+      .select({ ...getTableColumns(table), newer: sql<unknown>`exists ${newer}` })
+      .from(table)
+      .where(eq(table.id, conversationId))
+      .limit(1);
+    if (row && Number(row.newer) === 0) return { events: [], conversation: this.toRecord(row) };
+    return {
+      events: await this.listEvents(conversationId, afterSeq, limit),
+      conversation: await this.getConversation(conversationId),
+    };
+  }
+
+  private toRecord(
+    row: AgentTables['agentPoppyConversation']['$inferSelect'],
+  ): PoppyConversationRecord {
     return {
       id: row.id,
       clientId: row.clientId,

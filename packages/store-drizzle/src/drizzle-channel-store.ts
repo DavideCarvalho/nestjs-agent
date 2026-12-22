@@ -61,17 +61,25 @@ export class DrizzleChannelStore implements ChannelStore {
       await this.purgeExpired(now);
     }
     const id = channelStateKey(key);
-    // An expired claim is free again.
-    await this.db.delete(table).where(and(eq(table.key, id), lte(table.expiresAt, now)));
     const row = { key: id, value: null, expiresAt: now + ttlMs, createdAt: now };
+    // An expired claim is free again.
     if (this.dialect === 'mysql') {
+      await this.db.delete(table).where(and(eq(table.key, id), lte(table.expiresAt, now)));
       // MySQL's insert builder: `INSERT IGNORE`, and the header's affectedRows is 0 on a duplicate.
       const insert = this.db.insert(table) as unknown as MySqlInsertIgnore<typeof row>;
       return mysqlAffectedRows(await insert.ignore().values(row)) === 1;
     }
+    // One statement: the insert, or taking over the row in its way when that one has expired.
     const inserted = await affectedRows(
       this.dialect,
-      this.db.insert(table).values(row).onConflictDoNothing(),
+      this.db
+        .insert(table)
+        .values(row)
+        .onConflictDoUpdate({
+          target: table.key,
+          set: { value: null, expiresAt: row.expiresAt, createdAt: now },
+          setWhere: lte(table.expiresAt, now),
+        }),
       table.key,
     );
     return inserted === 1;

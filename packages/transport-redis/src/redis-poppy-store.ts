@@ -17,6 +17,9 @@ import {
 /** How long a keyed append's claim stays `pending` before another writer may take it over. */
 const PENDING_KEY_TTL_MS = 5_000;
 
+/** Events a prune reads per `MGET`. */
+const PRUNE_PAGE = 100;
+
 export interface RedisPoppyClient {
   get(key: string): Promise<string | null>;
   mget(...keys: string[]): Promise<(string | null)[]>;
@@ -122,8 +125,11 @@ export class RedisPoppyStore implements PoppyStore {
       seq,
       event: { id: newEventId(seq), created_at: new Date(now).toISOString(), ...body },
     };
-    await this.redis.set(this.eventKey(conversationId, seq), JSON.stringify(stored.event));
-    await this.redis.set(this.eventIdKey(conversationId, stored.event.id), String(seq));
+    // Together: a reader stops at a position whose event is not there yet, whichever lands first.
+    await Promise.all([
+      this.redis.set(this.eventKey(conversationId, seq), JSON.stringify(stored.event)),
+      this.redis.set(this.eventIdKey(conversationId, stored.event.id), String(seq)),
+    ]);
     if (options.key !== undefined) {
       await this.redis.set(this.eventDedupeKey(conversationId, options.key), String(seq));
     }
@@ -135,13 +141,40 @@ export class RedisPoppyStore implements PoppyStore {
     afterSeq: number,
     limit: number,
   ): Promise<StoredPoppyEvent[]> {
-    const last = await this.lastSeq(conversationId);
-    const pruned = (await this.getConversation(conversationId))?.prunedSeq ?? 0;
+    return (await this.eventsAfter(conversationId, afterSeq, limit)).events;
+  }
+
+  /** An open stream's look: one `MGET` while nothing is new. */
+  async pollEvents(
+    conversationId: string,
+    afterSeq: number,
+    limit: number,
+  ): Promise<{ events: StoredPoppyEvent[]; conversation: PoppyConversationRecord | null }> {
+    const { events, conversation } = await this.eventsAfter(conversationId, afterSeq, limit);
+    // Read again after the events, so its status is never older than they are.
+    return {
+      events,
+      conversation: events.length === 0 ? conversation : await this.getConversation(conversationId),
+    };
+  }
+
+  private async eventsAfter(
+    conversationId: string,
+    afterSeq: number,
+    limit: number,
+  ): Promise<{ events: StoredPoppyEvent[]; conversation: PoppyConversationRecord | null }> {
+    const [counter, raw] = await this.redis.mget(
+      this.seqKey(conversationId),
+      this.conversationKey(conversationId),
+    );
+    const last = Number.parseInt(counter ?? '0', 10) || 0;
+    const conversation = raw == null ? null : (JSON.parse(raw) as PoppyConversationRecord);
+    const pruned = conversation?.prunedSeq ?? 0;
     const seqs: number[] = [];
     for (let seq = Math.max(afterSeq, pruned) + 1; seq <= last && seqs.length < limit; seq++) {
       seqs.push(seq);
     }
-    if (seqs.length === 0) return [];
+    if (seqs.length === 0) return { events: [], conversation };
     const raws = await this.redis.mget(...seqs.map((seq) => this.eventKey(conversationId, seq)));
     const out: StoredPoppyEvent[] = [];
     for (const [index, raw] of raws.entries()) {
@@ -149,7 +182,7 @@ export class RedisPoppyStore implements PoppyStore {
       if (raw === null) break;
       out.push({ seq: seqs[index] as number, event: JSON.parse(raw) as PoppyEvent });
     }
-    return out;
+    return { events: out, conversation };
   }
 
   async findEventSeq(conversationId: string, eventId: string): Promise<number | null> {
@@ -166,14 +199,24 @@ export class RedisPoppyStore implements PoppyStore {
     let upTo = from;
     const doomed: string[] = [];
     // Short of the last: the last event always stays.
-    for (let seq = from + 1; seq < last; seq++) {
-      const raw = await this.redis.get(this.eventKey(conversationId, seq));
-      if (raw !== null) {
-        const event = JSON.parse(raw) as PoppyEvent;
-        if (Date.parse(event.created_at) >= before) break;
-        doomed.push(this.eventKey(conversationId, seq), this.eventIdKey(conversationId, event.id));
+    pages: for (let start = from + 1; start < last; start += PRUNE_PAGE) {
+      const seqs = Array.from(
+        { length: Math.min(PRUNE_PAGE, last - start) },
+        (_, index) => start + index,
+      );
+      const raws = await this.redis.mget(...seqs.map((seq) => this.eventKey(conversationId, seq)));
+      for (const [index, raw] of raws.entries()) {
+        const seq = seqs[index] as number;
+        if (raw !== null) {
+          const event = JSON.parse(raw) as PoppyEvent;
+          if (Date.parse(event.created_at) >= before) break pages;
+          doomed.push(
+            this.eventKey(conversationId, seq),
+            this.eventIdKey(conversationId, event.id),
+          );
+        }
+        upTo = seq;
       }
-      upTo = seq;
     }
     if (!conversation || upTo === from) return;
     // Readers learn the new floor before the events go, so none mistakes the gap for a write.

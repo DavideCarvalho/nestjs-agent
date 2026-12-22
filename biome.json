@@ -63,6 +63,10 @@
 	},
 	"overrides": [
 		{
+			"includes": ["**/bench/**"],
+			"linter": { "rules": { "suspicious": { "noUndeclaredEnvVars": "off" } } }
+		},
+		{
 			"includes": ["**/aviary-kit/ui/**", "**/aviary-kit/hooks/**"],
 			"linter": { "enabled": false }
 		},

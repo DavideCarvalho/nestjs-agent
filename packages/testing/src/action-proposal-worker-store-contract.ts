@@ -83,6 +83,32 @@ export const ACTION_PROPOSAL_WORKER_STORE_CONTRACT: readonly ActionProposalWorke
     },
   },
   {
+    name: 'says there is work exactly while one of the worker searches would find some',
+    async run({ store, setNow }) {
+      if (store.hasActionProposalWork === undefined) return;
+      const has = async (expected: boolean, message: string) =>
+        check((await store.hasActionProposalWork?.()) === expected, message);
+      setNow(1000);
+      await has(false, 'An empty store has no work');
+      const row = { ...input('queued'), expiresAt: null };
+      await store.createActionProposal(row);
+      await has(false, 'A pending proposal is not work');
+      await store.decideActionProposal(row, row.id, approve);
+      await has(true, 'A queued proposal is work');
+      await store.claimNextActionProposal({ workerId: 'one', leaseMs: 100 });
+      await has(false, 'A live lease is not work');
+      setNow(1100);
+      await has(true, 'A lapsed lease is work again');
+      await store.claimNextActionProposal({ workerId: 'two', leaseMs: 10_000 });
+      await store.createActionProposal(input('expiring'));
+      await has(false, 'A pending proposal inside its expiry is not work');
+      setNow(2000);
+      await has(true, 'A due pending proposal is work');
+      await store.expireActionProposals({ limit: 10 });
+      await has(true, 'The outcome of an expired proposal is to be delivered');
+    },
+  },
+  {
     name: 'recovers expired execution with stable idempotency and a new fence',
     async run({ store, setNow }) {
       setNow(1000);

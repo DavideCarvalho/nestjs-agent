@@ -162,7 +162,31 @@ export class MikroOrmPoppyStore implements PoppyStore {
 
   async getConversation(id: string): Promise<PoppyConversationRecord | null> {
     const [row] = await this.rows(`select * from "${C}" where "id" = ?`, [id]);
-    if (!row) return null;
+    return row ? this.toRecord(row) : null;
+  }
+
+  /**
+   * An open stream's look: the conversation and whether anything is past `afterSeq` in one statement,
+   * and the events only when there is — then the conversation is read again after them, so its status
+   * is never older than the events.
+   */
+  async pollEvents(
+    conversationId: string,
+    afterSeq: number,
+    limit: number,
+  ): Promise<{ events: StoredPoppyEvent[]; conversation: PoppyConversationRecord | null }> {
+    const [row] = await this.rows(
+      `select c.*, case when exists (select 1 from "${E}" where "conversation_id" = ? and "seq" > ?) then 1 else 0 end as "newer" from "${C}" c where "id" = ?`,
+      [conversationId, afterSeq, conversationId],
+    );
+    if (row && Number(row.newer) === 0) return { events: [], conversation: this.toRecord(row) };
+    return {
+      events: await this.listEvents(conversationId, afterSeq, limit),
+      conversation: await this.getConversation(conversationId),
+    };
+  }
+
+  private toRecord(row: Record<string, unknown>): PoppyConversationRecord {
     return {
       id: String(row.id),
       clientId: String(row.client_id),

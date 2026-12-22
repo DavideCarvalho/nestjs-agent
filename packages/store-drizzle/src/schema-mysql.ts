@@ -310,7 +310,11 @@ function build(tableFn: typeof mysqlTable) {
       toolCalls: int('tool_calls'),
       timings: json('timings').$type<RunStepTiming[]>(),
     },
-    (table) => [index('agent_run_started_idx').on(table.startedAt)],
+    (table) => [
+      index('agent_run_started_idx').on(table.startedAt),
+      // A thread's runs, newest first: the console's thread page, and the thread's own cascade.
+      index('agent_run_thread_started_idx').on(table.threadId, table.startedAt),
+    ],
   );
 
   const agentMemory = tableFn(

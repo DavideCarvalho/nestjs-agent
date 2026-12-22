@@ -64,8 +64,9 @@ const SCHEMA_LOCK_NAME = 'agent_schema';
  * units, `metadata`) and the run timings (`agent_run.queue_ms`, `model_ms`, `tools_ms`, …).
  * 6: `agent_token_usage.counts_towards_quota`.
  * 7: the `agent_token_usage (tenant_ref, created_at)` index (`quota.per: 'tenant'`).
+ * 8: the `agent_run (thread_id, started_at)` index (a thread's runs in the console).
  */
-const SCHEMA_REVISION = 7;
+const SCHEMA_REVISION = 8;
 
 /**
  * Non-destructive, fingerprint-gated schema management for the agent tables — the "autoSchema" the

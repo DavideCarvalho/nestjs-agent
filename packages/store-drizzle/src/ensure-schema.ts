@@ -257,15 +257,6 @@ function specs(dialect: AgentDialect, schema?: string): TableSpec[] {
   return ordered;
 }
 
-async function existingColumns(
-  db: AgentDrizzleDb,
-  dialect: AgentDialect,
-  table: string,
-  schema: string | undefined,
-): Promise<Set<string>> {
-  return new Set((await columnNullability(db, dialect, table, schema)).keys());
-}
-
 /** Each column the table has, and whether the database lets it hold NULL. */
 async function columnNullability(
   db: AgentDrizzleDb,
@@ -362,22 +353,61 @@ async function relaxNotNull(
   }
 }
 
-async function indexExists(
+/** Whether a SQLite database has the index. */
+async function indexExists(db: AgentDrizzleDb, table: string, index: string): Promise<boolean> {
+  const query = sql`select name from sqlite_master where type = 'index' and tbl_name = ${table} and name = ${index}`;
+  return (await querySql(db, 'sqlite', query)).length > 0;
+}
+
+/** What the database already has of the agent tables, read once for all of them. */
+interface Existing {
+  /** Per table, each column and whether it holds NULL. A table that is not there has no entry. */
+  columns: Map<string, Map<string, boolean>>;
+  /** `table.index` names. */
+  indexes: Set<string>;
+}
+
+/**
+ * The catalog's columns and indexes of every agent table, in two reads. `null` on SQLite, which is
+ * asked table by table: its catalog is a local file, and its pragmas take one table each.
+ */
+async function existing(
   db: AgentDrizzleDb,
   dialect: AgentDialect,
-  table: string,
-  index: string,
+  tables: readonly string[],
   schema: string | undefined,
-): Promise<boolean> {
-  let query: SQL;
-  if (dialect === 'sqlite') {
-    query = sql`select name from sqlite_master where type = 'index' and name = ${index}`;
-  } else if (dialect === 'postgres') {
-    query = sql`select indexname as name from pg_indexes where schemaname = ${schemaFilter(dialect, schema)} and indexname = ${index}`;
-  } else {
-    query = sql`select index_name as name from information_schema.statistics where table_schema = ${schemaFilter(dialect, schema)} and table_name = ${table} and index_name = ${index}`;
+): Promise<Existing | null> {
+  if (dialect === 'sqlite') return null;
+  // Lowercase aliases: MySQL 8 otherwise names information_schema's columns in capitals.
+  const names = sql.join(
+    tables.map((table) => sql`${table}`),
+    sql`, `,
+  );
+  const columnRows = await querySql<{ tbl: string; name: string; nullable: string }>(
+    db,
+    dialect,
+    sql`select table_name as tbl, column_name as name, is_nullable as nullable from information_schema.columns where table_schema = ${schemaFilter(dialect, schema)} and table_name in (${names})`,
+  );
+  const indexRows = await querySql<{ tbl: string; name: string }>(
+    db,
+    dialect,
+    dialect === 'postgres'
+      ? sql`select tablename as tbl, indexname as name from pg_indexes where schemaname = ${schemaFilter(dialect, schema)}`
+      : sql`select distinct table_name as tbl, index_name as name from information_schema.statistics where table_schema = ${schemaFilter(dialect, schema)} and table_name in (${names})`,
+  );
+  const columns: Existing['columns'] = new Map();
+  for (const row of columnRows) {
+    const table = columns.get(row.tbl) ?? new Map<string, boolean>();
+    table.set(row.name, row.nullable.toUpperCase() === 'YES');
+    columns.set(row.tbl, table);
   }
-  return (await querySql(db, dialect, query)).length > 0;
+  return {
+    columns,
+    // An index name is unique to its schema on Postgres and to its table on MySQL.
+    indexes: new Set(
+      indexRows.map((row) => (dialect === 'postgres' ? row.name : `${row.tbl}.${row.name}`)),
+    ),
+  };
 }
 
 async function heal(
@@ -386,14 +416,28 @@ async function heal(
   schema: string | undefined,
 ): Promise<void> {
   const all = specs(dialect, schema);
+  const found = await existing(
+    db,
+    dialect,
+    all.map((spec) => spec.name),
+    schema,
+  );
+  const hasIndex = async (table: string, index: string): Promise<boolean> =>
+    found === null
+      ? indexExists(db, table, index)
+      : found.indexes.has(dialect === 'postgres' ? index : `${table}.${index}`);
   for (const spec of all) {
-    await runSql(db, dialect, sql.raw(createTableSql(dialect, spec, schema)));
-    // `CREATE TABLE IF NOT EXISTS` is inert against a table that is already there, so a column the
-    // schema gained since is added here. Asked, not attempted-and-swallowed: a swallowed error cannot
-    // tell "already there" from "the ALTER is malformed".
-    const present = await existingColumns(db, dialect, spec.name, schema);
+    let columns = found?.columns.get(spec.name);
+    if (columns === undefined) {
+      await runSql(db, dialect, sql.raw(createTableSql(dialect, spec, schema)));
+      // `CREATE TABLE IF NOT EXISTS` is inert against a table that is already there, so what it has
+      // is asked rather than assumed.
+      columns = await columnNullability(db, dialect, spec.name, schema);
+    }
+    // A column the schema gained since is added here. Asked, not attempted-and-swallowed: a swallowed
+    // error cannot tell "already there" from "the ALTER is malformed".
     for (const column of spec.columns) {
-      if (!present.has(column.name)) {
+      if (!columns.has(column.name)) {
         await runSql(
           db,
           dialect,
@@ -405,15 +449,14 @@ async function heal(
     }
     // A column the schema made nullable since it was created. Primary-key columns are left alone:
     // drizzle reports them nullable on some dialects, and none of them ever relaxes.
-    const nullable = await columnNullability(db, dialect, spec.name, schema);
     for (const column of spec.columns) {
       if (column.notNull || spec.primaryKey.includes(column.name)) continue;
-      if (nullable.get(column.name) === false) {
+      if (columns.get(column.name) === false) {
         await relaxNotNull(db, dialect, spec, column, all, schema);
       }
     }
     for (const index of spec.indexes) {
-      if (!(await indexExists(db, dialect, spec.name, index.name, schema))) {
+      if (!(await hasIndex(spec.name, index.name))) {
         await runSql(db, dialect, sql.raw(createIndexSql(dialect, spec.name, index, schema)));
       }
     }

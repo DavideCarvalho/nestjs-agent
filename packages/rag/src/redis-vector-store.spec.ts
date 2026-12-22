@@ -275,3 +275,32 @@ describe('RedisVectorStore enumeration (RESP2 replies)', () => {
     expect(commands[0]).not.toContain('metadata_json');
   });
 });
+
+describe('RedisVectorStore.listChunks', () => {
+  it('reads a long document in order without queueing every chunk at once', async () => {
+    const total = 600;
+    let inFlight = 0;
+    let most = 0;
+    const client: RedisSearchClient = {
+      sendCommand: vi.fn(async (args: (string | Buffer)[]) => {
+        if (String(args[0]) === 'SCAN') {
+          const prefix = String(args[3]).split('long')[0];
+          return ['0', Array.from({ length: total }, (_, index) => `${prefix}long#${index}`)];
+        }
+        inFlight += 1;
+        most = Math.max(most, inFlight);
+        await new Promise((resolve) => setImmediate(resolve));
+        inFlight -= 1;
+        return [`text of ${String(args[1])}`, '{}'];
+      }),
+    };
+
+    const chunks = await new RedisVectorStore(client, { dimensions: 4 }).listChunks('long');
+
+    expect(chunks.map((chunk) => chunk.index)).toEqual(
+      Array.from({ length: total }, (_, index) => index),
+    );
+    expect(chunks[599]?.text).toMatch(/long#599$/);
+    expect(most).toBeLessThanOrEqual(256);
+  });
+});
