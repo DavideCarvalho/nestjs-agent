@@ -109,6 +109,15 @@ export interface PoppyStore {
   ): Promise<{ event: StoredPoppyEvent; created: boolean }>;
   /** Events after `afterSeq`, in order, at most `limit`. */
   listEvents(conversationId: string, afterSeq: number, limit: number): Promise<StoredPoppyEvent[]>;
+  /**
+   * {@link listEvents} and {@link getConversation} in one look, the conversation read no earlier than
+   * the events: what an open stream asks every `pollMs`. Optional: without it the two are called.
+   */
+  pollEvents?(
+    conversationId: string,
+    afterSeq: number,
+    limit: number,
+  ): Promise<{ events: StoredPoppyEvent[]; conversation: PoppyConversationRecord | null }>;
   /** The position of an event, `null` when the conversation has no such event (any more). */
   findEventSeq(conversationId: string, eventId: string): Promise<number | null>;
   /** Drop the events created before `before` (epoch ms), keeping at least the last one. */

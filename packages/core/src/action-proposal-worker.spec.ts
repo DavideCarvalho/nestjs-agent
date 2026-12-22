@@ -52,6 +52,30 @@ it('executes approved work once and admits a fact without starting a model run',
   expect((await store.getActionProposal(input, 'p'))?.outcomeDelivery?.status).toBe('admitted');
   await worker.stop();
 });
+it('asks an idle store once per pass, and searches it only when there is work', async () => {
+  const store = Object.assign(new InMemoryAgentStore({ clock: () => 1000 }), {
+    hasActionProposalWork: vi.fn(async () => false),
+  });
+  const searches = [
+    vi.spyOn(store, 'expireActionProposals'),
+    vi.spyOn(store, 'claimNextActionProposal'),
+    vi.spyOn(store, 'claimNextActionProposalOutcome'),
+  ];
+  const executor = new ActionProposalExecutor({
+    resolver: { resolve: async () => null },
+    resolveExecution: async () => {
+      throw new Error('unused');
+    },
+  });
+  const worker = new ActionProposalWorker({ store, executor, workerId: 'w' });
+  await worker.runOnce();
+  expect(store.hasActionProposalWork).toHaveBeenCalledTimes(1);
+  for (const search of searches) expect(search).not.toHaveBeenCalled();
+  store.hasActionProposalWork.mockResolvedValue(true);
+  await worker.runOnce();
+  for (const search of searches) expect(search).toHaveBeenCalledTimes(1);
+  await worker.stop();
+});
 it('validates lease and polling configuration before scheduling', () => {
   const store = new InMemoryAgentStore();
   const executor = new ActionProposalExecutor({

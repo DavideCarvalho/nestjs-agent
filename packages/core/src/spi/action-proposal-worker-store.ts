@@ -6,6 +6,13 @@ export interface ActionProposalWorkerStore {
   claimNextActionProposal(command: ClaimActionProposal): Promise<ActionProposal | null>;
   /** Expire at most limit (1..1000) due pending proposals using the store's trusted clock. */
   expireActionProposals(command: { limit: number }): Promise<number>;
+  /**
+   * Whether a worker's pass would find anything: a due pending proposal, one to claim, or an outcome
+   * to deliver. One cheap read, so an idle worker asks this instead of all three searches. It may
+   * answer `true` for work this worker then loses to another; never `false` while there is some.
+   * Optional: a store without it is searched on every pass.
+   */
+  hasActionProposalWork?(): Promise<boolean>;
 }
 
 /** SQL upgrade capability. Run bounded batches after additive DDL and before starting workers. */
