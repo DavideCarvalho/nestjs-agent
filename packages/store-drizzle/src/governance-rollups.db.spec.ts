@@ -35,7 +35,7 @@ const usage = Array.from({ length: 90 }, (_, index) => ({
   actorRef: index % 2 === 0 ? 'ana' : 'Ana',
   // Two models whose names differ by case only, and one nobody priced.
   modelId: ['Model-A', 'model-a', 'free'][index % 3] as string,
-  purpose: index % 5 === 0 ? 'external' : 'chat',
+  purpose: index % 5 === 0 ? ('external' as const) : ('chat' as const),
   feature: index % 5 === 0 ? 'speech' : null,
   inputTokens: 1000 + index,
   outputTokens: 10 * index,
@@ -48,13 +48,15 @@ const usage = Array.from({ length: 90 }, (_, index) => ({
   createdAt: new Date(FIRST + (index % 5) * DAY + (index % 2 === 0 ? 0 : DAY - 1)),
 }));
 
+const STATUSES = ['completed', 'failed', 'completed', 'cancelled', 'running'] as const;
+
 /** Runs with ties, missing durations, every status, and names that differ by case only. */
 const runs = Array.from({ length: 41 }, (_, index) => ({
   id: `r${index}`,
   threadId: `t${index % 3}`,
   actorRef: 'ana',
   agentName: ['helper', 'Helper', null, '(default)'][index % 4] as string | null,
-  status: (['completed', 'failed', 'completed', 'cancelled', 'running'] as const)[index % 5],
+  status: STATUSES[index % 5] as (typeof STATUSES)[number],
   durationMs: index % 6 === 0 ? null : (index % 9) * 100,
   ttftMs: index % 4 === 0 ? null : index * 3,
   errorCode: index % 5 !== 1 ? null : (['timeout', 'Timeout', null][index % 3] as string | null),
