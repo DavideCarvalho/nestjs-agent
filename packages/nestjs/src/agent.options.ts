@@ -190,6 +190,8 @@ export interface AgentModuleOptions {
    */
   actionProposalWorker?: {
     pollIntervalMs?: number;
+    /** The longest an idle worker waits between polls; default 5000. */
+    maxIdlePollIntervalMs?: number;
     leaseMs?: number;
     maxConcurrency?: number;
     onSettled?(proposal: ActionProposal): void | Promise<void>;

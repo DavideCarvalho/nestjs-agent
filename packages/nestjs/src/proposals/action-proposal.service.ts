@@ -33,6 +33,7 @@ import {
   Optional,
 } from '@nestjs/common';
 import type { AgentModuleOptions } from '../agent.options.js';
+import { ActionProposalWorkerService } from './action-proposal-worker.service.js';
 
 @Injectable()
 export class ActionProposalService {
@@ -46,6 +47,9 @@ export class ActionProposalService {
     @Optional()
     @Inject(CONTEXT_ACCESSOR)
     private readonly contextAccessor?: unknown,
+    @Optional()
+    @Inject(ActionProposalWorkerService)
+    private readonly worker?: ActionProposalWorkerService,
   ) {
     const text = options.actionProposalText;
     this.vocabulary = { ...DEFAULT_TEXT_ACTION_PROPOSAL_VOCABULARY, ...text?.vocabulary };
@@ -149,6 +153,7 @@ export class ActionProposalService {
       ...(command.remember !== undefined ? { remember: command.remember } : {}),
       ...(command.reason !== undefined ? { reason: command.reason } : {}),
     });
+    this.worker?.wake();
     return toActionProposalMutationView(result);
   }
   async handleTextDecision(threadId: string, actor: Actor, text: string) {

@@ -116,6 +116,10 @@ export class ActionProposalWorkerService implements OnModuleInit, OnModuleDestro
     });
     this.worker.start();
   }
+  /** Have this process's worker, if it runs one, look for work now. */
+  wake(): void {
+    this.worker?.wake();
+  }
   async onModuleDestroy() {
     await this.worker?.stop();
   }

@@ -10,6 +10,13 @@ export interface ActionProposalWorkerOptions {
   executor: ActionProposalExecutor;
   workerId: string;
   pollIntervalMs?: number;
+  /**
+   * The longest an idle worker waits between polls. While `hasActionProposalWork()` finds nothing, the
+   * wait doubles from `pollIntervalMs` up to this; work, or {@link ActionProposalWorker.wake}, puts it
+   * back. A proposal approved in ANOTHER process is noticed within this time. Default 5000, kept under a
+   * third of the lease; at or below `pollIntervalMs` the worker polls at one steady pace.
+   */
+  maxIdlePollIntervalMs?: number;
   leaseMs?: number;
   maxConcurrency?: number;
   onError?(error: unknown): void;
@@ -23,8 +30,12 @@ export interface ActionProposalWorkerOptions {
 export class ActionProposalWorker {
   private readonly leaseMs: number;
   private readonly pollIntervalMs: number;
+  private readonly maxIdlePollIntervalMs: number;
+  private waitMs: number;
+  private woken = false;
+  private tickNow: (() => void) | undefined;
   private readonly maxConcurrency: number;
-  private timer?: ReturnType<typeof setTimeout>;
+  private timer: ReturnType<typeof setTimeout> | undefined;
   private stopped = false;
   private readonly renewals = new Set<ReturnType<typeof setInterval>>();
   private active: Promise<void> | undefined;
@@ -37,20 +48,41 @@ export class ActionProposalWorker {
         throw new RangeError('Worker configuration must be positive safe integers');
     if (this.pollIntervalMs >= this.leaseMs / 3)
       throw new RangeError('Worker poll interval must be below one third of lease');
+    const maxIdle = options.maxIdlePollIntervalMs ?? 5000;
+    if (!Number.isSafeInteger(maxIdle) || maxIdle <= 0)
+      throw new RangeError('Worker configuration must be positive safe integers');
+    this.maxIdlePollIntervalMs = Math.max(
+      this.pollIntervalMs,
+      Math.min(maxIdle, Math.ceil(this.leaseMs / 3) - 1),
+    );
+    this.waitMs = this.pollIntervalMs;
     if (!options.workerId) throw new TypeError('workerId is required');
   }
   start(): void {
-    if (this.timer !== undefined || this.stopped) return;
+    if (this.tickNow !== undefined || this.stopped) return;
     const tick = async () => {
       if (this.stopped) return;
+      this.timer = undefined;
+      this.woken = false;
       try {
         await this.runOnce();
       } catch (error) {
         this.options.onError?.(error);
       }
-      if (!this.stopped) this.timer = setTimeout(tick, this.pollIntervalMs);
+      if (!this.stopped) this.timer = setTimeout(tick, this.woken ? 0 : this.waitMs);
+    };
+    this.tickNow = () => {
+      if (this.timer === undefined) return;
+      clearTimeout(this.timer);
+      this.timer = setTimeout(tick, 0);
     };
     this.timer = setTimeout(tick, 0);
+  }
+  /** Look now: this process just made work. During a pass, the next one follows it at once. */
+  wake(): void {
+    this.waitMs = this.pollIntervalMs;
+    this.woken = true;
+    if (!this.stopped) this.tickNow?.();
   }
   async stop(): Promise<void> {
     this.stopped = true;
@@ -69,7 +101,11 @@ export class ActionProposalWorker {
     });
   }
   private async tick(): Promise<void> {
-    if ((await this.options.store.hasActionProposalWork?.()) === false) return;
+    if ((await this.options.store.hasActionProposalWork?.()) === false) {
+      this.waitMs = Math.min(this.waitMs * 2, this.maxIdlePollIntervalMs);
+      return;
+    }
+    this.waitMs = this.pollIntervalMs;
     await this.options.store.expireActionProposals({ limit: 100 });
     const work: Promise<void>[] = [];
     for (let index = 0; index < this.maxConcurrency && !this.stopped; index++) {

@@ -218,3 +218,37 @@ it('stops lease renewal on shutdown and cannot settle after that lease expires',
     vi.useRealTimers();
   }
 });
+it('backs off while idle, and looks at once when woken or when work was found', async () => {
+  vi.useFakeTimers();
+  try {
+    const looks: number[] = [];
+    let work = false;
+    const store = Object.assign(new InMemoryAgentStore({ clock: Date.now }), {
+      hasActionProposalWork: async () => {
+        looks.push(Date.now() - began);
+        return work;
+      },
+    });
+    const executor = new ActionProposalExecutor({
+      resolver: { resolve: async () => null },
+      resolveExecution: async () => {
+        throw new Error('unused');
+      },
+    });
+    const worker = new ActionProposalWorker({ store, executor, workerId: 'w' });
+    const began = Date.now();
+    worker.start();
+    await vi.advanceTimersByTimeAsync(16_500);
+    expect(looks).toEqual([0, 2000, 6000, 11_000, 16_000]);
+    work = true;
+    worker.wake();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(looks.slice(5)).toEqual([16_500, 17_500]);
+    await worker.stop();
+    worker.wake();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(looks).toHaveLength(7);
+  } finally {
+    vi.useRealTimers();
+  }
+});
