@@ -541,7 +541,7 @@ export class RedisVectorStore implements LexicalVectorStore, AtomicReplaceVector
         'MATCH',
         pattern,
         'COUNT',
-        '256',
+        String(SCAN_PAGE),
       ]);
       const page = parseScanReply(reply);
       cursor = page.cursor;
@@ -583,9 +583,13 @@ export class RedisVectorStore implements LexicalVectorStore, AtomicReplaceVector
         ? ordered.slice(offset)
         : ordered.slice(offset, offset + options.limit);
 
+    // Sent together, so a page costs one round trip rather than one per chunk.
+    const replies = await Promise.all(
+      page.map((entry) => this.client.sendCommand(['HMGET', entry.key, 'text', 'metadata_json'])),
+    );
     const chunks: StoredChunk[] = [];
-    for (const entry of page) {
-      const reply = await this.client.sendCommand(['HMGET', entry.key, 'text', 'metadata_json']);
+    for (const [position, entry] of page.entries()) {
+      const reply = replies[position];
       const fields = Array.isArray(reply) ? reply : [];
       const text = fields[0] === null || fields[0] === undefined ? undefined : toStr(fields[0]);
       if (text === undefined) {

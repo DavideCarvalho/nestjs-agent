@@ -493,3 +493,37 @@ describe('PgLexicalVectorStore (real Postgres full-text search)', () => {
     expect(hits[0]?.id).toBeDefined();
   });
 });
+
+describe('PgVectorStore document index (real pgvector)', () => {
+  it('is added to a table that lacks it, and serves the per-document statements', async () => {
+    const client: PgClient = {
+      query: (sql, params) => pool.query(sql, params).then((result) => result.rows),
+    };
+    const indexed = new PgVectorStore(client, { dimensions: 3, table: 'indexed_chunks' });
+    await indexed.ensureSchema();
+    await pool.query('DROP INDEX indexed_chunks_document_idx');
+    await indexed.upsert(
+      Array.from({ length: 300 }, (_, index) => ({
+        id: `doc-${Math.floor(index / 3)}#${index % 3}`,
+        text: `chunk ${index}`,
+        embedding: [1, 0, 0],
+      })),
+    );
+
+    await indexed.ensureSchema();
+
+    await pool.query('ANALYZE indexed_chunks');
+    const plan = await pool.query(
+      "EXPLAIN DELETE FROM indexed_chunks WHERE regexp_replace(id, '#[0-9]+$', '') = 'doc-7'",
+    );
+    expect(JSON.stringify(plan.rows)).toContain('indexed_chunks_document_idx');
+    expect((await indexed.listChunks('doc-7')).map((chunk) => chunk.id)).toEqual([
+      'doc-7#0',
+      'doc-7#1',
+      'doc-7#2',
+    ]);
+    await indexed.remove('doc-7');
+    expect(await indexed.listChunks('doc-7')).toEqual([]);
+    expect(await indexed.countChunks()).toBe(297);
+  });
+});

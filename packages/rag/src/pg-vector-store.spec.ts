@@ -412,15 +412,18 @@ describe('PgVectorStore.search (mixed dimensions, nullable, iterative scan)', ()
 
     expect(calls.map((call) => [call.tx, call.sql.split('\n')[0]?.trim()])).toEqual([
       [false, "SELECT extversion FROM pg_extension WHERE extname = 'vector'"],
-      [true, "SELECT set_config('hnsw.iterative_scan', $1, true)"],
-      [true, "SELECT set_config('hnsw.ef_search', $1, true)"],
+      [
+        true,
+        "SELECT set_config('hnsw.iterative_scan', $1, true), set_config('hnsw.ef_search', $2, true)",
+      ],
       [true, 'SELECT id, text, source, metadata, 1 - (embedding <=> $1::vector) AS score'],
-      [true, "SELECT set_config('hnsw.iterative_scan', $1, true)"],
-      [true, "SELECT set_config('hnsw.ef_search', $1, true)"],
+      [
+        true,
+        "SELECT set_config('hnsw.iterative_scan', $1, true), set_config('hnsw.ef_search', $2, true)",
+      ],
       [true, 'SELECT id, text, source, metadata, 1 - (embedding <=> $1::vector) AS score'],
     ]);
-    expect(calls[1]?.params).toEqual(['strict_order']);
-    expect(calls[2]?.params).toEqual(['100']);
+    expect(calls[1]?.params).toEqual(['strict_order', '100']);
   });
 
   it('skips the iterative scan on pgvector < 0.8 (where setting it is an error)', async () => {
