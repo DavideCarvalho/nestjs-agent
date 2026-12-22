@@ -46,7 +46,7 @@ import {
   type UpdateToolCallInput,
   type UsageTotals,
 } from '@dudousxd/nestjs-agent-core';
-import { type EntityManager, type FilterQuery, raw } from '@mikro-orm/core';
+import { type EntityManager, EventType, type FilterQuery, raw } from '@mikro-orm/core';
 import { AgentGenuiCall } from './entities/agent-genui-call.entity';
 import { AgentMessage } from './entities/agent-message.entity';
 import { AgentQueuedMessage } from './entities/agent-queued-message.entity';
@@ -69,6 +69,27 @@ export type { ThreadTurnPage, ThreadTurnQuery };
 
 /** How much of a thread's last message its summary shows. */
 const PREVIEW_LENGTH = 120;
+
+/** The entities written one row at a time, see `forOneRow`. */
+type OneRowEntity =
+  | typeof AgentThread
+  | typeof AgentQueuedMessage
+  | typeof AgentRun
+  | typeof AgentToolCall
+  | typeof AgentTokenUsage;
+
+/** What an app can listen to around a flush that inserts or updates a row. */
+const WRITE_EVENTS = [
+  EventType.beforeCreate,
+  EventType.afterCreate,
+  EventType.beforeUpdate,
+  EventType.afterUpdate,
+  EventType.beforeUpsert,
+  EventType.afterUpsert,
+  EventType.beforeFlush,
+  EventType.onFlush,
+  EventType.afterFlush,
+];
 
 /** The message columns a model turn reads. `usage`, `follow_ups` and `run_id` are nobody's business here. */
 const TURN_MESSAGE_FIELDS = [
@@ -187,15 +208,19 @@ export class MikroOrmAgentStore
 
   /**
    * A fork for a write whose flush is ONE row: the statement is atomic by itself, so it goes out bare
-   * instead of between a `begin` and a `commit`, two more round trips each. Hooks and subscribers run
-   * as ever. A flush of more than one row keeps its transaction.
+   * instead of between a `begin` and a `commit`, two more round trips each. When the app listens to
+   * this entity's writes the flush keeps its transaction: a listener may write rows of its own, or
+   * throw to refuse the write.
    */
-  private forOneRow(): EntityManager {
-    return forkIn(this.em, this.schema, { disableTransactions: true });
+  private forOneRow(entity: OneRowEntity): EntityManager {
+    const events = this.em.getEventManager();
+    const meta = this.em.getMetadata().get(entity as typeof AgentThread);
+    const observed = WRITE_EVENTS.some((event) => events.hasListeners(event, meta));
+    return forkIn(this.em, this.schema, observed ? {} : { disableTransactions: true });
   }
 
   async createThread(input: CreateThreadInput): Promise<ThreadSummary> {
-    const em = this.forOneRow();
+    const em = this.forOneRow(AgentThread);
     const now = new Date();
     const thread = em.create(AgentThread, {
       id: input.id ?? crypto.randomUUID(),
@@ -531,7 +556,7 @@ export class MikroOrmAgentStore
   }
 
   async softDeleteThread(threadId: string): Promise<void> {
-    const em = this.forOneRow();
+    const em = this.forOneRow(AgentThread);
     const thread = await em.findOne(AgentThread, { id: threadId });
     if (thread !== null) {
       thread.deletedAt = new Date();
@@ -665,7 +690,7 @@ export class MikroOrmAgentStore
   }
 
   async setTitle(threadId: string, title: string): Promise<void> {
-    const em = this.forOneRow();
+    const em = this.forOneRow(AgentThread);
     const thread = await em.findOne(AgentThread, { id: threadId });
     if (thread !== null) {
       thread.title = title;
@@ -675,7 +700,7 @@ export class MikroOrmAgentStore
   }
 
   async promoteThread(threadId: string): Promise<void> {
-    const em = this.forOneRow();
+    const em = this.forOneRow(AgentThread);
     const thread = await em.findOne(AgentThread, { id: threadId });
     if (thread?.transient) {
       thread.transient = false;
@@ -732,7 +757,7 @@ export class MikroOrmAgentStore
   }
 
   async enqueueMessage(input: EnqueueMessageInput): Promise<QueuedMessage> {
-    const em = this.forOneRow();
+    const em = this.forOneRow(AgentQueuedMessage);
     const existing = await em.find(
       AgentQueuedMessage,
       { thread: input.threadId },
@@ -841,7 +866,7 @@ export class MikroOrmAgentStore
   }
 
   async setQueuePause(threadId: string, pause: QueuePause | null): Promise<void> {
-    const em = this.forOneRow();
+    const em = this.forOneRow(AgentThread);
     const thread = await em.findOne(AgentThread, { id: threadId });
     if (thread !== null) {
       thread.queuePause = pause;
@@ -871,7 +896,7 @@ export class MikroOrmAgentStore
   }
 
   async setActiveStream(threadId: string, runId: string | null): Promise<void> {
-    const em = this.forOneRow();
+    const em = this.forOneRow(AgentThread);
     const thread = await em.findOne(AgentThread, { id: threadId });
     if (thread !== null) {
       thread.activeStreamId = runId;
@@ -886,7 +911,7 @@ export class MikroOrmAgentStore
    * thread doesn't exist or the patch is empty.
    */
   async updateThread(threadId: string, patch: UpdateThreadInput): Promise<void> {
-    const em = this.forOneRow();
+    const em = this.forOneRow(AgentThread);
     const thread = await em.findOne(AgentThread, { id: threadId });
     if (thread === null) {
       return;
@@ -993,7 +1018,7 @@ export class MikroOrmAgentStore
    * to the input is otherwise accepted and dropped, silently, by every adapter that re-declares it.
    */
   async recordRunStart(run: RecordRunStartInput): Promise<void> {
-    const em = this.forOneRow();
+    const em = this.forOneRow(AgentRun);
     const runRow = em.create(AgentRun, {
       id: run.runId,
       thread: em.getReference(AgentThread, run.threadId),
@@ -1012,7 +1037,7 @@ export class MikroOrmAgentStore
 
   /** Settle a run's outcome. A no-op when the run is unknown (mirrors `setTitle`/`updateThread`). */
   async recordRunEnd(end: RecordRunEndInput): Promise<void> {
-    const em = this.forOneRow();
+    const em = this.forOneRow(AgentRun);
     const runRow = await em.findOne(AgentRun, { id: end.runId });
     if (runRow === null) {
       return;
@@ -1139,7 +1164,7 @@ export class MikroOrmAgentStore
   }
 
   async recordToolCall(input: RecordToolCallInput): Promise<void> {
-    const em = this.forOneRow();
+    const em = this.forOneRow(AgentToolCall);
     const toolCall = em.create(AgentToolCall, {
       id: input.toolCallId,
       message: em.getReference(AgentMessage, input.messageId),
@@ -1287,7 +1312,7 @@ export class MikroOrmAgentStore
   }
 
   async recordUsage(input: RecordUsageInput): Promise<void> {
-    const em = this.forOneRow();
+    const em = this.forOneRow(AgentTokenUsage);
     const usage = em.create(AgentTokenUsage, {
       id: crypto.randomUUID(),
       thread: input.threadId !== undefined ? em.getReference(AgentThread, input.threadId) : null,

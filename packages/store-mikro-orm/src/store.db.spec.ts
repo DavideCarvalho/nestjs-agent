@@ -77,6 +77,28 @@ describeEachDialect('MikroOrmAgentStore', (dialect) => {
       });
     });
 
+    it('keeps the transaction of a one-row write the app listens to', async () => {
+      const own = await openFreshOrm(dialect, {});
+      try {
+        await ensureAgentSchema(own);
+        const observed = new MikroOrmAgentStore(own.em);
+        own.em.getEventManager().registerSubscriber({
+          getSubscribedEntities: () => [AgentThread],
+          afterCreate: async () => {
+            throw new Error('refused by the app');
+          },
+        });
+        const actor = { id: 'observed-actor' };
+        await expect(observed.createThread({ actor, id: 'refused' })).rejects.toThrow(
+          'refused by the app',
+        );
+        // The row was inserted before the listener ran: only a rollback takes it back.
+        expect(await observed.getThread('refused')).toBeNull();
+      } finally {
+        await own.close(true);
+      }
+    });
+
     it('creates a thread under the id the caller names, and refuses one already taken', async () => {
       const actor = { id: 'named-actor' };
       const named = await store.createThread({ actor, id: 'thread-from-client' });
