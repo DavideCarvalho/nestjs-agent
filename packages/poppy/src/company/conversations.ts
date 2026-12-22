@@ -676,7 +676,10 @@ export class PoppyConversations {
         while (pending.length > 0) yield pending.shift() as PoppyStreamItem;
         if (dirty) {
           dirty = false;
-          const page = await this.options.store.listEvents(conversation.id, afterSeq, PAGE_SIZE);
+          const { events: page, conversation: current } = await this.#look(
+            conversation.id,
+            afterSeq,
+          );
           while (pending.length > 0) yield pending.shift() as PoppyStreamItem;
           for (const entry of page) {
             afterSeq = entry.seq;
@@ -686,7 +689,6 @@ export class PoppyConversations {
             dirty = true;
             continue;
           }
-          const current = await this.options.store.getConversation(conversation.id);
           if (!current || current.status === 'closed') {
             yield { kind: 'state', status: 'closed' };
             return;
@@ -713,6 +715,17 @@ export class PoppyConversations {
       this.#bus.off(`delta:${conversation.id}`, onDelta);
       signal.removeEventListener('abort', notify);
     }
+  }
+
+  /** The next page of events and the conversation after them, in one round trip where the store can. */
+  async #look(
+    id: string,
+    afterSeq: number,
+  ): Promise<{ events: StoredPoppyEvent[]; conversation: PoppyConversationRecord | null }> {
+    const { store } = this.options;
+    if (store.pollEvents !== undefined) return store.pollEvents(id, afterSeq, PAGE_SIZE);
+    const events = await store.listEvents(id, afterSeq, PAGE_SIZE);
+    return { events, conversation: await store.getConversation(id) };
   }
 
   async #waitForEvent(conversationId: string, ms: number): Promise<void> {
