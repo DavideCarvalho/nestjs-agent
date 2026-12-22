@@ -91,6 +91,24 @@ function noopEmitUi(scope: string): AiToolCtx['emitUi'] {
   };
 }
 
+/**
+ * A tool's input schema as the SDK registers it, kept per schema object. A server is built for every
+ * request, and converting and compiling each tool's schema was nearly all that request cost. A tool
+ * whose schema differs per caller hands over another object (`describe`), so it is converted anew.
+ */
+const compiled = new WeakMap<ToolDefinition['inputSchema'], ReturnType<typeof fromJsonSchema>>();
+
+function compiledInputSchema(
+  schema: ToolDefinition['inputSchema'],
+): ReturnType<typeof fromJsonSchema> {
+  let ready = compiled.get(schema);
+  if (ready === undefined) {
+    ready = fromJsonSchema(toMcpInputSchema(schema));
+    compiled.set(schema, ready);
+  }
+  return ready;
+}
+
 function asText(output: unknown): string {
   return typeof output === 'string' ? output : JSON.stringify(output);
 }
@@ -142,7 +160,7 @@ export async function registerAgentTools(
         name,
         {
           description: definition.description,
-          inputSchema: fromJsonSchema(toMcpInputSchema(definition.inputSchema)),
+          inputSchema: compiledInputSchema(definition.inputSchema),
           // The one thing a client can act on without knowing this library's kinds: whether calling
           // it changes anything. `action` reaches here only under `actions: 'execute'`.
           annotations: { readOnlyHint: definition.kind === 'read' },

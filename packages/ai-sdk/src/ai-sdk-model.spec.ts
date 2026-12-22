@@ -11,6 +11,7 @@ vi.mock('ai', () => ({
   streamText: (args: unknown) => streamTextMock(args),
   tool: (definition: unknown) => definition,
   jsonSchema: (schema: unknown) => ({ jsonSchema: schema }),
+  asSchema: (schema: unknown) => schema,
   Output: { object: (options: unknown) => ({ outputSpec: options }) },
 }));
 

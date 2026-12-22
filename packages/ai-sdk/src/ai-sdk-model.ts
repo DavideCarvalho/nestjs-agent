@@ -507,10 +507,26 @@ function mapTools(tools: ToolDefinition[]): ToolSet {
   for (const definition of tools) {
     set[definition.name] = tool({
       description: definition.description,
-      inputSchema: toSdkInputSchema(definition.inputSchema),
+      inputSchema: sdkInputSchema(definition.inputSchema),
     });
   }
   return set;
+}
+
+/**
+ * {@link toSdkInputSchema} kept per schema object. The SDK derives a tool's JSON schema once per
+ * `Schema` it is handed and would otherwise be handed a new one for every tool on every model call. A
+ * tool whose schema differs per caller hands over another object (`describe`).
+ */
+const sdkSchemas = new WeakMap<StandardSchemaV1, FlexibleSchema<unknown>>();
+
+function sdkInputSchema(schema: StandardSchemaV1): FlexibleSchema<unknown> {
+  let ready = sdkSchemas.get(schema);
+  if (ready === undefined) {
+    ready = asSchema(toSdkInputSchema(schema));
+    sdkSchemas.set(schema, ready);
+  }
+  return ready;
 }
 
 /**

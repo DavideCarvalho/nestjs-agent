@@ -418,3 +418,47 @@ describe('registerAgentTools context', () => {
     expect(textOf(alone.content)).toMatch(/^mcp:/);
   });
 });
+
+describe('registerAgentTools — tool schemas across requests', () => {
+  it('converts a schema once for every request, and a per-caller schema for each caller', async () => {
+    const converted = vi.fn(() => ({ type: 'object', properties: { q: { type: 'string' } } }));
+    const shared = {
+      '~standard': {
+        version: 1,
+        vendor: 'spec',
+        validate: (value: unknown) => ({ value }),
+        jsonSchema: { input: converted },
+      },
+    } as unknown as ToolSpec['inputSchema'];
+    const registry = new ToolRegistry();
+    registry.register(
+      { name: 'shared', kind: 'read', description: 'shared', inputSchema: shared },
+      { execute: async () => 'ok' },
+    );
+    registry.register(
+      { name: 'mine', kind: 'read', description: 'mine', inputSchema: z.object({}) },
+      {
+        execute: async () => 'ok',
+        describe: ({ actor }) => ({ inputSchema: z.object({ who: z.literal(actor.id) }) }),
+      },
+    );
+    const listFor = async (actor: Actor) => {
+      const server = new McpServer({ name: 'spec', version: '1' });
+      await registerAgentTools(server, { actor, registry, policy: new DefaultRolesPolicy() });
+      const client = new Client({ name: 'client', version: '1' });
+      const [left, right] = InMemoryTransport.createLinkedPair();
+      await Promise.all([server.connect(right), client.connect(left)]);
+      const { tools } = await client.listTools();
+      await client.close();
+      return tools;
+    };
+
+    const [first, second] = [await listFor({ id: 'ana' }), await listFor({ id: 'bob' })];
+
+    expect(converted).toHaveBeenCalledTimes(1);
+    expect(second[0]).toEqual(first[0]);
+    expect(JSON.stringify(first[1]?.inputSchema)).toContain('ana');
+    expect(JSON.stringify(second[1]?.inputSchema)).toContain('bob');
+    expect(JSON.stringify(second[1]?.inputSchema)).not.toContain('ana');
+  });
+});
