@@ -71,13 +71,20 @@ export class MikroOrmChannelStore implements ChannelStore {
     }
     const id = storedKey(key);
     // An expired claim is free again.
+    if (!this.mysql) {
+      // One statement: the insert, or taking over the row in its way when that one has expired.
+      const claimed = await this.execute(
+        'insert into "agent_channel_state" ("key", "value", "expires_at", "created_at") values (?, null, ?, ?) on conflict ("key") do update set "value" = null, "expires_at" = excluded."expires_at", "created_at" = excluded."created_at" where "agent_channel_state"."expires_at" <= ?',
+        [id, now + ttlMs, now, now],
+      );
+      return affected(claimed) === 1;
+    }
     await this.execute('delete from "agent_channel_state" where "key" = ? and "expires_at" <= ?', [
       id,
       now,
     ]);
-    const insert = this.mysql
-      ? 'insert ignore into "agent_channel_state" ("key", "value", "expires_at", "created_at") values (?, null, ?, ?)'
-      : 'insert into "agent_channel_state" ("key", "value", "expires_at", "created_at") values (?, null, ?, ?) on conflict ("key") do nothing';
+    const insert =
+      'insert ignore into "agent_channel_state" ("key", "value", "expires_at", "created_at") values (?, null, ?, ?)';
     return affected(await this.execute(insert, [id, now + ttlMs, now])) === 1;
   }
 

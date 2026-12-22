@@ -67,7 +67,11 @@ export function agentRunSchema(collation?: string): EntitySchema<AgentRun> {
     class: AgentRun,
     tableName: 'agent_run',
     repository: () => AgentRunRepository,
-    indexes: [{ name: 'agent_run_started_idx', properties: ['startedAt'] }],
+    indexes: [
+      { name: 'agent_run_started_idx', properties: ['startedAt'] },
+      // A thread's runs, newest first: the console's thread page, and the thread's own cascade.
+      { name: 'agent_run_thread_started_idx', properties: ['thread', 'startedAt'] },
+    ],
     properties: {
       id: { type: 'string', primary: true, ...str },
       thread: {

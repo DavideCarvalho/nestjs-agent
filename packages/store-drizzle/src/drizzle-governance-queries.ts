@@ -60,8 +60,10 @@ import {
   count,
   desc,
   eq,
+  getTableColumns,
   gte,
   inArray,
+  isNotNull,
   isNull,
   like,
   lt,
@@ -121,6 +123,22 @@ function isToolKind(value: string): value is ToolKind {
 const RUN_STATUSES: readonly string[] = ['running', 'completed', 'failed', 'cancelled'];
 function isRunStatus(value: string): value is AgentRunStatus {
   return RUN_STATUSES.includes(value);
+}
+
+const DAY_MS = 86_400_000;
+
+/** A column nobody asked to group by. */
+const NOTHING = sql<null>`null`;
+
+/** What {@link DrizzleGovernanceQueries}' usage sums can be split by, beyond the model. */
+type UsageDimension = 'actor' | 'thread' | 'feature' | 'day';
+
+/** The UTC day a timestamp column falls on, as days since the epoch. */
+function utcDayOf(dialect: AgentDialect, column: Column): SQL<unknown> {
+  if (dialect === 'postgres') return sql`floor(extract(epoch from ${column}) / 86400)`;
+  // `datetime(3)` columns hold UTC; TO_DAYS counts from year 0.
+  if (dialect === 'mysql') return sql`(to_days(${column}) - 719528)`;
+  return sql`(${column} / 86400000)`;
 }
 
 /** Inclusive UTC day start, reusing {@link dayBoundsUtc}'s date math so both bounds parse identically. */
@@ -209,7 +227,19 @@ function toRunTimings(run: typeof agentRun.$inferSelect): RunTimings | null {
 }
 
 /** Map a tool-call row onto the run drill-down's row (execution outcome, not activity-feed shape). */
-function toRunToolCallRow(toolCall: typeof agentToolCall.$inferSelect): RunToolCallRow {
+function toRunToolCallRow(
+  toolCall: Pick<
+    typeof agentToolCall.$inferSelect,
+    | 'id'
+    | 'toolName'
+    | 'toolType'
+    | 'status'
+    | 'executionMs'
+    | 'executedByRef'
+    | 'error'
+    | 'createdAt'
+  >,
+): RunToolCallRow {
   return {
     toolCallId: toolCall.id,
     toolName: toolCall.toolName,
@@ -337,6 +367,11 @@ export class DrizzleGovernanceQueries implements AgentGovernanceQueries {
     );
   }
 
+  /** On MySQL, `column`'s bytes as a further GROUP BY key: its collation may ignore case. */
+  private exactly(column: Column): SQL[] {
+    return this.dialect === 'mysql' ? [sql`cast(${column} as binary)`] : [];
+  }
+
   private async loadPricing(): Promise<Map<string, ModelPrice>> {
     const prices = await this.pricingStore.listCurrentPrices();
     const pricing = new Map<string, ModelPrice>();
@@ -352,17 +387,14 @@ export class DrizzleGovernanceQueries implements AgentGovernanceQueries {
   }
 
   /**
-   * The usage rows in range, with only what the bucketers read: `requests` always (a recorded row
-   * counts as its own requests in every rollup), and the feature/unit columns only for the
-   * per-feature reads that group by them.
+   * The usage rows in range, with only what {@link bucketUsageBreakdown} reads. It counts rows
+   * without a recorded cost and splits estimated spend, so it reads the ledger row by row.
    */
   private async usageInRange(
     range: GovernanceRange | TimestampRange,
-    withFeature = false,
   ): Promise<GovernanceUsageInput[]> {
     const { start, end } = usageRangeBounds(range);
     const usage = this.t.agentTokenUsage;
-    // Only what the bucketers read.
     const rows = await this.db
       .select({
         modelId: usage.modelId,
@@ -375,35 +407,96 @@ export class DrizzleGovernanceQueries implements AgentGovernanceQueries {
         cacheReadTokens: usage.cacheReadTokens,
         costUsd: usage.costUsd,
         requests: usage.requests,
-        ...(withFeature
-          ? {
-              feature: usage.feature,
-              purpose: usage.purpose,
-              costSource: usage.costSource,
-              audioSeconds: usage.audioSeconds,
-              characters: usage.characters,
-            }
-          : {}),
+        feature: usage.feature,
+        purpose: usage.purpose,
+        costSource: usage.costSource,
+        audioSeconds: usage.audioSeconds,
+        characters: usage.characters,
       })
       .from(usage)
       .where(
-        and(
-          gte(this.t.agentTokenUsage.createdAt, start),
-          lt(this.t.agentTokenUsage.createdAt, end),
-          this.tenantOn(usage.tenantRef),
-        ),
+        and(gte(usage.createdAt, start), lt(usage.createdAt, end), this.tenantOn(usage.tenantRef)),
       );
     return rows.map(toUsageInput);
   }
 
+  /**
+   * The usage in range summed by the database: one row per model, per {@link UsageDimension} asked
+   * for, and per whether the row recorded a cost — the grain at which the bucketers' cost formula is
+   * linear, so feeding them these sums gives what feeding them every ledger row did.
+   */
+  private async usageSums(
+    range: GovernanceRange,
+    by: readonly UsageDimension[],
+  ): Promise<GovernanceUsageInput[]> {
+    const { start, end } = usageRangeBounds(range);
+    const usage = this.t.agentTokenUsage;
+    const actorRef = by.includes('actor') ? usage.actorRef : NOTHING;
+    const threadId = by.includes('thread') ? usage.threadId : NOTHING;
+    const feature = by.includes('feature') ? usage.feature : NOTHING;
+    const purpose = by.includes('feature') ? usage.purpose : NOTHING;
+    const day = by.includes('day') ? utcDayOf(this.dialect, usage.createdAt) : NOTHING;
+    const unpriced = sql`case when ${usage.costUsd} is null then 1 else 0 end`;
+    const keys = [
+      usage.modelId,
+      ...(by.includes('actor') ? [usage.actorRef] : []),
+      ...(by.includes('thread') ? [usage.threadId] : []),
+      ...(by.includes('feature') ? [usage.feature, usage.purpose] : []),
+    ];
+    const rows = (await this.db
+      .select({
+        modelId: usage.modelId,
+        actorRef,
+        threadId,
+        feature,
+        purpose,
+        day,
+        unpriced,
+        requests: sql`sum(coalesce(${usage.requests}, 1))`,
+        inputTokens: sum(usage.inputTokens),
+        outputTokens: sum(usage.outputTokens),
+        cacheWriteTokens: sum(usage.cacheWriteTokens),
+        cacheReadTokens: sum(usage.cacheReadTokens),
+        audioSeconds: sum(usage.audioSeconds),
+        characters: sum(usage.characters),
+        costUsd: sum(usage.costUsd),
+      })
+      .from(usage)
+      .where(
+        and(gte(usage.createdAt, start), lt(usage.createdAt, end), this.tenantOn(usage.tenantRef)),
+      )
+      .groupBy(
+        ...keys,
+        ...keys.flatMap((key) => this.exactly(key)),
+        ...(by.includes('day') ? [day] : []),
+        unpriced,
+      )) as Record<string, unknown>[];
+    return rows.map((row) => ({
+      modelId: String(row.modelId),
+      actorRef: row.actorRef === null ? '' : String(row.actorRef),
+      threadId: row.threadId === null ? null : String(row.threadId),
+      feature: row.feature as string | null,
+      purpose: row.purpose as string | null,
+      day: row.day === null ? '' : new Date(Number(row.day) * DAY_MS).toISOString().slice(0, 10),
+      requests: Number(row.requests),
+      inputTokens: Number(row.inputTokens),
+      outputTokens: Number(row.outputTokens),
+      cacheWriteTokens: Number(row.cacheWriteTokens ?? 0),
+      cacheReadTokens: Number(row.cacheReadTokens ?? 0),
+      audioSeconds: Number(row.audioSeconds ?? 0),
+      characters: Number(row.characters ?? 0),
+      costUsd: Number(row.unpriced) === 1 ? null : Number(row.costUsd),
+    }));
+  }
+
   async spendByModel(range: GovernanceRange): Promise<ModelSpendRow[]> {
     const pricing = await this.loadPricing();
-    return bucketByModel(await this.usageInRange(range), pricing);
+    return bucketByModel(await this.usageSums(range, []), pricing);
   }
 
   async spendByFeature(range: GovernanceRange): Promise<FeatureSpendRow[]> {
     const pricing = await this.loadPricing();
-    return bucketByFeature(await this.usageInRange(range, true), pricing);
+    return bucketByFeature(await this.usageSums(range, ['feature']), pricing);
   }
 
   async usageBreakdown(
@@ -411,12 +504,12 @@ export class DrizzleGovernanceQueries implements AgentGovernanceQueries {
     filter?: UsageBreakdownFilter,
   ): Promise<UsageBreakdownRow[]> {
     const pricing = await this.loadPricing();
-    return bucketUsageBreakdown(await this.usageInRange(range, true), pricing, filter);
+    return bucketUsageBreakdown(await this.usageInRange(range), pricing, filter);
   }
 
   async spendByActor(range: GovernanceRange): Promise<ActorSpendRow[]> {
     const pricing = await this.loadPricing();
-    return bucketByActor(await this.usageInRange(range), pricing);
+    return bucketByActor(await this.usageSums(range, ['actor', 'thread']), pricing);
   }
 
   /**
@@ -426,7 +519,7 @@ export class DrizzleGovernanceQueries implements AgentGovernanceQueries {
    */
   async spendByThread(range: GovernanceRange, limit: number): Promise<ThreadSpendRow[]> {
     const pricing = await this.loadPricing();
-    const rows = await this.usageInRange(range);
+    const rows = await this.usageSums(range, ['thread']);
     const threadIds = [
       ...new Set(rows.flatMap((row) => (row.threadId === null ? [] : [row.threadId]))),
     ];
@@ -449,7 +542,7 @@ export class DrizzleGovernanceQueries implements AgentGovernanceQueries {
 
   async usageTrend(range: GovernanceRange): Promise<UsageTrendPoint[]> {
     const pricing = await this.loadPricing();
-    return bucketUsageTrend(await this.usageInRange(range), pricing);
+    return bucketUsageTrend(await this.usageSums(range, ['day']), pricing);
   }
 
   async recentToolCalls(limit: number): Promise<ToolCallActivityRow[]> {
@@ -552,71 +645,97 @@ export class DrizzleGovernanceQueries implements AgentGovernanceQueries {
     return this.toThreadActivityRows(threads);
   }
 
-  /** The range's runs, with only the columns the rollups read. */
-  private async runsInRange(range: GovernanceRange) {
+  /** The range's runs the scope may see. */
+  private runsWithin(range: GovernanceRange): SQL | undefined {
     const { start, end } = dayBoundsUtc(range);
     const run = this.t.agentRun;
-    return this.db
-      .select({
-        agentName: run.agentName,
-        status: run.status,
-        retries: run.retries,
-        durationMs: run.durationMs,
-        ttftMs: run.ttftMs,
-        parentRunId: run.parentRunId,
-        startedAt: run.startedAt,
-      })
-      .from(run)
-      .where(and(gte(run.startedAt, start), lte(run.startedAt, end), this.threadIn(run.threadId)));
+    return and(gte(run.startedAt, start), lte(run.startedAt, end), this.threadIn(run.threadId));
+  }
+
+  /**
+   * {@link percentileMs} of `column` over the `total` runs of `where` that have one, read off the
+   * ordered column by offset rather than by loading every duration.
+   */
+  private async percentileOf(
+    column: AgentTables['agentRun']['durationMs'] | AgentTables['agentRun']['ttftMs'],
+    where: SQL | undefined,
+    total: number,
+    p: number,
+  ): Promise<number | null> {
+    if (total === 0) return null;
+    const [row] = await this.db
+      .select({ value: column })
+      .from(this.t.agentRun)
+      .where(and(where, isNotNull(column)))
+      .orderBy(asc(column))
+      .limit(1)
+      .offset(Math.min(total - 1, Math.floor(p * total)));
+    return row?.value ?? null;
   }
 
   async runMetrics(range: GovernanceRange): Promise<RunMetrics> {
-    const runs = await this.runsInRange(range);
-    let completed = 0;
-    let failed = 0;
-    let retries = 0;
-    const settledDurationsMs: number[] = [];
-    const ttftsMs: number[] = [];
-    for (const run of runs) {
-      if (run.status === 'completed') {
-        completed += 1;
-      } else if (run.status === 'failed') {
-        failed += 1;
-      }
-      retries += run.retries;
-      if ((run.status === 'completed' || run.status === 'failed') && run.durationMs != null) {
-        settledDurationsMs.push(run.durationMs);
-      }
-      // A person waited for the first token of a completed TOP-LEVEL turn only: a delegated child
-      // streams into its parent's turn.
-      if (run.status === 'completed' && run.parentRunId == null && run.ttftMs != null) {
-        ttftsMs.push(run.ttftMs);
-      }
-    }
-    settledDurationsMs.sort((left, right) => left - right);
-    ttftsMs.sort((left, right) => left - right);
+    const run = this.t.agentRun;
+    const within = this.runsWithin(range);
+    const settled = or(eq(run.status, 'completed'), eq(run.status, 'failed'));
+    // A person waited for the first token of a completed TOP-LEVEL turn only: a delegated child
+    // streams into its parent's turn.
+    const waitedFor = and(eq(run.status, 'completed'), isNull(run.parentRunId));
+    const countIf = (condition: SQL | undefined) =>
+      sql<unknown>`sum(case when ${condition} then 1 else 0 end)`;
+    const [row] = await this.db
+      .select({
+        runs: count(),
+        completed: countIf(eq(run.status, 'completed')),
+        failed: countIf(eq(run.status, 'failed')),
+        retries: sum(run.retries),
+        durations: countIf(and(settled, isNotNull(run.durationMs))),
+        ttfts: countIf(and(waitedFor, isNotNull(run.ttftMs))),
+      })
+      .from(run)
+      .where(within);
+    const runs = Number(row?.runs ?? 0);
+    const completed = Number(row?.completed ?? 0);
+    const durations = Number(row?.durations ?? 0);
+    const ttfts = Number(row?.ttfts ?? 0);
+    const [durationP50Ms, durationP95Ms, ttftP50Ms, ttftP95Ms] = await Promise.all([
+      this.percentileOf(run.durationMs, and(within, settled), durations, 0.5),
+      this.percentileOf(run.durationMs, and(within, settled), durations, 0.95),
+      this.percentileOf(run.ttftMs, and(within, waitedFor), ttfts, 0.5),
+      this.percentileOf(run.ttftMs, and(within, waitedFor), ttfts, 0.95),
+    ]);
     return {
-      runs: runs.length,
+      runs,
       completed,
-      failed,
-      successRate: runs.length === 0 ? 0 : completed / runs.length,
-      retries,
-      durationP50Ms: percentileMs(settledDurationsMs, 0.5),
-      durationP95Ms: percentileMs(settledDurationsMs, 0.95),
-      ttftP50Ms: percentileMs(ttftsMs, 0.5),
-      ttftP95Ms: percentileMs(ttftsMs, 0.95),
+      failed: Number(row?.failed ?? 0),
+      successRate: runs === 0 ? 0 : completed / runs,
+      retries: Number(row?.retries ?? 0),
+      durationP50Ms: durationP50Ms ?? null,
+      durationP95Ms: durationP95Ms ?? null,
+      ttftP50Ms: ttftP50Ms ?? null,
+      ttftP95Ms: ttftP95Ms ?? null,
     };
   }
 
   async runsByAgent(range: GovernanceRange): Promise<RunAgentBreakdownRow[]> {
-    const runs = await this.runsInRange(range);
+    const run = this.t.agentRun;
+    const rows = await this.db
+      .select({
+        agentName: run.agentName,
+        runs: count(),
+        failed: sql<unknown>`sum(case when ${eq(run.status, 'failed')} then 1 else 0 end)`,
+        retries: sum(run.retries),
+      })
+      .from(run)
+      .where(this.runsWithin(range))
+      .groupBy(run.agentName, ...this.exactly(run.agentName));
     const byAgent = new Map<string, { runs: number; failed: number; retries: number }>();
-    for (const run of runs) {
-      const agentName = run.agentName ?? DEFAULT_AGENT_BUCKET;
+    for (const row of rows) {
+      // An unnamed run and one named like the default bucket are one bucket.
+      const agentName = row.agentName ?? DEFAULT_AGENT_BUCKET;
       const bucket = byAgent.get(agentName) ?? { runs: 0, failed: 0, retries: 0 };
-      bucket.runs += 1;
-      bucket.failed += run.status === 'failed' ? 1 : 0;
-      bucket.retries += run.retries;
+      bucket.runs += Number(row.runs);
+      bucket.failed += Number(row.failed);
+      bucket.retries += Number(row.retries ?? 0);
       byAgent.set(agentName, bucket);
     }
     const result: RunAgentBreakdownRow[] = [];
@@ -630,22 +749,16 @@ export class DrizzleGovernanceQueries implements AgentGovernanceQueries {
   }
 
   async runErrors(range: GovernanceRange): Promise<RunErrorBreakdownRow[]> {
-    const { start, end } = dayBoundsUtc(range);
-    const runs = await this.db
-      .select({ errorCode: this.t.agentRun.errorCode })
-      .from(this.t.agentRun)
-      .where(
-        and(
-          gte(this.t.agentRun.startedAt, start),
-          lte(this.t.agentRun.startedAt, end),
-          eq(this.t.agentRun.status, 'failed'),
-          this.threadIn(this.t.agentRun.threadId),
-        ),
-      );
+    const run = this.t.agentRun;
+    const rows = await this.db
+      .select({ errorCode: run.errorCode, runs: count() })
+      .from(run)
+      .where(and(this.runsWithin(range), eq(run.status, 'failed')))
+      .groupBy(run.errorCode, ...this.exactly(run.errorCode));
     const byError = new Map<string, number>();
-    for (const run of runs) {
-      const errorCode = run.errorCode ?? UNCLASSIFIED_ERROR_CODE;
-      byError.set(errorCode, (byError.get(errorCode) ?? 0) + 1);
+    for (const row of rows) {
+      const errorCode = row.errorCode ?? UNCLASSIFIED_ERROR_CODE;
+      byError.set(errorCode, (byError.get(errorCode) ?? 0) + Number(row.runs));
     }
     const result: RunErrorBreakdownRow[] = [];
     for (const [errorCode, errorCount] of byError) {
@@ -658,21 +771,24 @@ export class DrizzleGovernanceQueries implements AgentGovernanceQueries {
   }
 
   async runTrend(range: GovernanceRange): Promise<RunTrendPoint[]> {
-    const runs = await this.runsInRange(range);
-    const byDay = new Map<string, { runs: number; failed: number }>();
-    for (const run of runs) {
-      const day = run.startedAt.toISOString().slice(0, 10);
-      const bucket = byDay.get(day) ?? { runs: 0, failed: 0 };
-      bucket.runs += 1;
-      bucket.failed += run.status === 'failed' ? 1 : 0;
-      byDay.set(day, bucket);
-    }
-    const result: RunTrendPoint[] = [];
-    for (const [day, bucket] of byDay) {
-      result.push({ day, ...bucket });
-    }
-    result.sort((left, right) => left.day.localeCompare(right.day));
-    return result;
+    const run = this.t.agentRun;
+    const day = utcDayOf(this.dialect, run.startedAt);
+    const rows = await this.db
+      .select({
+        day,
+        runs: count(),
+        failed: sql<unknown>`sum(case when ${eq(run.status, 'failed')} then 1 else 0 end)`,
+      })
+      .from(run)
+      .where(this.runsWithin(range))
+      .groupBy(day);
+    return rows
+      .map((row) => ({
+        day: new Date(Number(row.day) * DAY_MS).toISOString().slice(0, 10),
+        runs: Number(row.runs),
+        failed: Number(row.failed),
+      }))
+      .sort((left, right) => left.day.localeCompare(right.day));
   }
 
   async recentRuns(limit: number): Promise<RecentRunRow[]> {
@@ -1053,8 +1169,19 @@ export class DrizzleGovernanceQueries implements AgentGovernanceQueries {
     if (row === undefined) {
       return null;
     }
+    // Not the calls' input and output, which the detail does not show.
+    const call = this.t.agentToolCall;
     const toolCalls = await this.db
-      .select()
+      .select({
+        id: call.id,
+        toolName: call.toolName,
+        toolType: call.toolType,
+        status: call.status,
+        executionMs: call.executionMs,
+        executedByRef: call.executedByRef,
+        error: call.error,
+        createdAt: call.createdAt,
+      })
       .from(this.t.agentToolCall)
       .where(eq(this.t.agentToolCall.runId, runId))
       .orderBy(asc(this.t.agentToolCall.createdAt), asc(this.t.agentToolCall.id));
@@ -1099,7 +1226,13 @@ export class DrizzleGovernanceQueries implements AgentGovernanceQueries {
       .from(this.t.agentMessage)
       .where(eq(this.t.agentMessage.threadId, thread.id));
     const messages = await this.db
-      .select()
+      .select({
+        id: this.t.agentMessage.id,
+        role: this.t.agentMessage.role,
+        content: this.t.agentMessage.content,
+        agentName: this.t.agentMessage.agentName,
+        createdAt: this.t.agentMessage.createdAt,
+      })
       .from(this.t.agentMessage)
       .where(eq(this.t.agentMessage.threadId, thread.id))
       .orderBy(
@@ -1154,8 +1287,10 @@ export class DrizzleGovernanceQueries implements AgentGovernanceQueries {
   async genuiStats(range: GovernanceRange): Promise<GenuiStats> {
     const { start, end } = dayBoundsUtc(range);
     const table = this.t.agentGenuiCall;
+    // The sampled payloads stay in the database: the stats never look at them.
+    const { payload: _payload, ...columns } = getTableColumns(table);
     const rows = await this.db
-      .select()
+      .select(columns)
       .from(table)
       .where(
         and(
@@ -1164,7 +1299,7 @@ export class DrizzleGovernanceQueries implements AgentGovernanceQueries {
           this.threadIn(table.threadId),
         ),
       );
-    return summarizeGenuiCalls(rows.map(toGenuiCallRow));
+    return summarizeGenuiCalls(rows.map((row) => toGenuiCallRow({ ...row, payload: null })));
   }
 
   /** Tool-call counts for a set of messages in ONE grouped query — the detail view's no-N+1 guarantee. */

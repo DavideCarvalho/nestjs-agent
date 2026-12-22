@@ -88,6 +88,9 @@ import {
  */
 export type { ThreadTurnPage, ThreadTurnQuery };
 
+/** How much of a thread's last message its summary shows. */
+const PREVIEW_LENGTH = 120;
+
 /** The message columns a model turn reads. `usage`, `follow_ups` and `run_id` are nobody's business here. */
 function turnMessageColumns(message: AgentTables['agentMessage']) {
   return {
@@ -183,6 +186,10 @@ export class DrizzleAgentStore
     ...args: Parameters<ActionProposalWorkerStore['expireActionProposals']>
   ): ReturnType<ActionProposalWorkerStore['expireActionProposals']> {
     return this.proposals.expireActionProposals(...args);
+  }
+
+  hasActionProposalWork(): Promise<boolean> {
+    return this.proposals.hasActionProposalWork();
   }
 
   backfillActionProposalDiscoveryIndex(command: { limit: number }): Promise<number> {
@@ -284,28 +291,43 @@ export class DrizzleAgentStore
    * soft-deleted, same as {@link getThread}.
    */
   async loadThreadForTurn(query: ThreadTurnQuery): Promise<ThreadTurnPage | null> {
+    const message = this.t.agentMessage;
+    const limit = query.messageLimit;
+    const answered = this.db
+      .select({ id: message.id })
+      .from(message)
+      .where(and(eq(message.threadId, query.threadId), eq(message.role, 'assistant')));
+    // Where the window starts: the `limit`-th highest `seq`. NULL when the thread has fewer numbered
+    // messages than that. Asked for here so the window itself is an index range, not a sort of the
+    // whole thread ({@link messageOrderNewestFirst} is an expression no index serves).
+    const floor = this.db
+      .select({ seq: message.seq })
+      .from(message)
+      .where(and(eq(message.threadId, query.threadId), isNotNull(message.seq)))
+      .orderBy(desc(message.seq))
+      .limit(1)
+      .offset(Math.max(0, (limit ?? 1) - 1));
     const [thread] = await this.db
-      .select({ title: this.t.agentThread.title, defaultAgent: this.t.agentThread.defaultAgent })
+      .select({
+        title: this.t.agentThread.title,
+        defaultAgent: this.t.agentThread.defaultAgent,
+        answered: sql<unknown>`exists ${answered}`,
+        floor: limit !== undefined && limit > 0 ? sql<unknown>`${floor}` : sql<unknown>`null`,
+      })
       .from(this.t.agentThread)
       .where(and(eq(this.t.agentThread.id, query.threadId), isNull(this.t.agentThread.deletedAt)));
     if (thread === undefined) {
       return null;
     }
-    const messages = await this.loadTurnWindow(query.threadId, query.messageLimit);
-    const [answered] = await this.db
-      .select({ id: this.t.agentMessage.id })
-      .from(this.t.agentMessage)
-      .where(
-        and(
-          eq(this.t.agentMessage.threadId, query.threadId),
-          eq(this.t.agentMessage.role, 'assistant'),
-        ),
-      )
-      .limit(1);
+    const messages = await this.loadTurnWindow(
+      query.threadId,
+      limit,
+      thread.floor == null ? undefined : Number(thread.floor),
+    );
     return {
       title: thread.title,
       defaultAgent: thread.defaultAgent,
-      hasAssistantMessage: answered !== undefined,
+      hasAssistantMessage: Number(thread.answered) !== 0,
       messages,
     };
   }
@@ -313,10 +335,14 @@ export class DrizzleAgentStore
   /**
    * The newest `limit` messages of a thread, oldest first, projected to the columns a model turn
    * reads. Read newest-first so the LIMIT is the database's job, then reversed for the prompt.
+   *
+   * `floor`, when known, is a `seq` at least `limit` messages are at or above; those outrank every
+   * other message of the thread, so only they are read.
    */
   private async loadTurnWindow(
     threadId: string,
     limit: number | undefined,
+    floor?: number,
   ): Promise<StoredMessage[]> {
     if (limit !== undefined && limit <= 0) {
       return [];
@@ -324,9 +350,18 @@ export class DrizzleAgentStore
     const window = this.db
       .select(turnMessageColumns(this.t.agentMessage))
       .from(this.t.agentMessage)
-      .where(eq(this.t.agentMessage.threadId, threadId))
+      .where(
+        and(
+          eq(this.t.agentMessage.threadId, threadId),
+          floor !== undefined ? gte(this.t.agentMessage.seq, floor) : undefined,
+        ),
+      )
       .orderBy(...this.messageOrderNewestFirst());
     const rows: TurnMessageRow[] = limit === undefined ? await window : await window.limit(limit);
+    if (floor !== undefined && limit !== undefined && rows.length < limit) {
+      // Messages were truncated since the floor was read: what is left starts lower.
+      return this.loadTurnWindow(threadId, limit);
+    }
     return rows.reverse().map((row) => this.toStoredMessage(row));
   }
 
@@ -390,7 +425,7 @@ export class DrizzleAgentStore
     const numbered = highest.filter((row) => row.seq !== null);
     if (numbered.length > 0) {
       const rows = await this.db
-        .select({ threadId: message.threadId, content: message.content })
+        .select({ threadId: message.threadId, content: this.previewOf(message.content) })
         .from(message)
         .where(
           or(
@@ -409,7 +444,7 @@ export class DrizzleAgentStore
     for (const row of highest) {
       if (row.seq === null) {
         const [last] = await this.db
-          .select({ content: message.content })
+          .select({ content: this.previewOf(message.content) })
           .from(message)
           .where(eq(message.threadId, row.threadId))
           .orderBy(...this.messageOrderNewestFirst())
@@ -420,6 +455,11 @@ export class DrizzleAgentStore
       }
     }
     return contents;
+  }
+
+  /** Enough of `content` for {@link toSummary}'s preview; the rest of an answer stays in the database. */
+  private previewOf(content: AgentTables['agentMessage']['content']): SQL<string> {
+    return sql<string>`substr(${content}, 1, ${sql.raw(String(PREVIEW_LENGTH))})`;
   }
 
   async softDeleteThread(threadId: string): Promise<void> {
@@ -687,18 +727,6 @@ export class DrizzleAgentStore
   private messageOrderNewestFirst(): SQL[] {
     const message = this.t.agentMessage;
     return [desc(sql`coalesce(${message.seq}, 0)`), desc(message.createdAt), desc(message.id)];
-  }
-
-  /**
-   * The next `seq` in a thread: one past its highest. Two appends racing on ONE thread can draw the
-   * same number — the turn loop never does that, and the tie then falls back to `created_at`, `id`.
-   */
-  private async nextMessageSeq(threadId: string): Promise<number> {
-    const [row] = await this.db
-      .select({ last: max(this.t.agentMessage.seq) })
-      .from(this.t.agentMessage)
-      .where(eq(this.t.agentMessage.threadId, threadId));
-    return Number(row?.last ?? 0) + 1;
   }
 
   /** The run streaming the thread, or `null` — a projection of the one column. */
@@ -1043,8 +1071,15 @@ export class DrizzleAgentStore
   }
 
   async appendMessage(input: AppendMessageInput): Promise<StoredMessage> {
+    // The thread's existence and its highest `seq` in one read. Two appends racing on ONE thread can
+    // draw the same number — the turn loop never does that, and the tie then falls back to
+    // `created_at`, `id`.
+    const highest = this.db
+      .select({ last: max(this.t.agentMessage.seq) })
+      .from(this.t.agentMessage)
+      .where(eq(this.t.agentMessage.threadId, input.threadId));
     const [thread] = await this.db
-      .select()
+      .select({ id: this.t.agentThread.id, last: sql<unknown>`${highest}` })
       .from(this.t.agentThread)
       .where(eq(this.t.agentThread.id, input.threadId));
     if (thread === undefined) {
@@ -1071,7 +1106,7 @@ export class DrizzleAgentStore
       reasoningMs: input.reasoningMs ?? null,
       ui: input.ui ?? null,
       feedback: null,
-      seq: await this.nextMessageSeq(input.threadId),
+      seq: Number(thread.last ?? 0) + 1,
       createdAt: now,
     };
     await this.db.insert(this.t.agentMessage).values(message);
@@ -1114,7 +1149,7 @@ export class DrizzleAgentStore
 
   async truncateFrom(threadId: string, messageId: string): Promise<void> {
     const messages = await this.db
-      .select()
+      .select({ id: this.t.agentMessage.id })
       .from(this.t.agentMessage)
       .where(eq(this.t.agentMessage.threadId, threadId))
       .orderBy(...this.messageOrder());
@@ -1427,7 +1462,9 @@ export class DrizzleAgentStore
       defaultAgent: thread.defaultAgent,
       ...(thread.model != null ? { model: thread.model } : {}),
       persona: thread.persona ?? null,
-      ...(lastContent !== undefined ? { lastMessagePreview: lastContent.slice(0, 120) } : {}),
+      ...(lastContent !== undefined
+        ? { lastMessagePreview: lastContent.slice(0, PREVIEW_LENGTH) }
+        : {}),
     };
   }
 

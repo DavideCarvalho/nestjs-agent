@@ -930,6 +930,42 @@ describeEachDialect('MikroOrmAgentStore', (dialect) => {
       return thread;
     }
 
+    async function setSeq(id: string, seq: number | null): Promise<void> {
+      await windowOrm.em.fork().nativeUpdate(AgentMessage, { id }, { seq });
+    }
+
+    it('writes one row without a transaction around it, and two with one', async () => {
+      const thread = await threadOf('actor-window-writes', 1);
+      const sent = async (write: () => Promise<unknown>) => {
+        queries.length = 0;
+        await write();
+        return queries
+          .map((query) => /(begin|commit|insert into|update [`"])/i.exec(query)?.[1])
+          .map((verb) => verb?.split(' ')[0]);
+      };
+      const usage = { inputTokens: 1, outputTokens: 1 };
+      expect(
+        await sent(() =>
+          windowStore.recordUsage({
+            threadId: thread.id,
+            actorRef: 'a',
+            modelId: 'm',
+            purpose: 'chat',
+            usage,
+          }),
+        ),
+      ).toEqual(['insert']);
+      const append = await sent(() =>
+        windowStore.appendMessage({ threadId: thread.id, role: 'user', content: 'x' }),
+      );
+      expect(append.filter((verb) => verb !== undefined)).toEqual([
+        'begin',
+        'insert',
+        'update',
+        'commit',
+      ]);
+    });
+
     /** The reads that pull message CONTENT — not the one-column count of assistant messages. */
     /** The logged message reads, identifiers re-quoted MySQL-style so one pattern fits every dialect. */
     function transcriptReads(): string[] {
@@ -961,6 +997,29 @@ describeEachDialect('MikroOrmAgentStore', (dialect) => {
 
       expect(page?.messages.some((message) => message.role === 'assistant')).toBe(false);
       expect(page?.hasAssistantMessage).toBe(true);
+    });
+
+    it('orders a window over tied and unnumbered messages as the whole thread is ordered', async () => {
+      const thread = await threadOf('actor-window-legacy-mikro', 6);
+      const all = async () =>
+        (await windowStore.loadThreadForTurn({ threadId: thread.id }))?.messages ?? [];
+      const [first, second, , fourth, fifth] = await all();
+      // Two messages from before `seq`, and two appends that drew the same number.
+      for (const [message, seq] of [
+        [first, null],
+        [second, null],
+        [fourth, 5],
+        [fifth, 5],
+      ] as const) {
+        await setSeq(message?.id ?? '', seq);
+      }
+      const whole = (await all()).map((message) => message.id);
+      expect(whole).toHaveLength(7);
+
+      for (let messageLimit = 1; messageLimit <= 8; messageLimit += 1) {
+        const page = await windowStore.loadThreadForTurn({ threadId: thread.id, messageLimit });
+        expect(page?.messages.map((message) => message.id)).toEqual(whole.slice(-messageLimit));
+      }
     });
 
     it('asks the database for the window, not for the transcript', async () => {

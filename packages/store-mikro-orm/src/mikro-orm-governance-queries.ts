@@ -62,18 +62,35 @@ import { AgentRun } from './entities/agent-run.entity';
 import { AgentThread } from './entities/agent-thread.entity';
 import { AgentTokenUsage } from './entities/agent-token-usage.entity';
 import { AgentToolCall } from './entities/agent-tool-call.entity';
+import { floatAsRead } from './float-as-read';
 import { MESSAGE_ORDER_NEWEST_FIRST } from './message-order';
-import { type AgentSchemaOptions, assertAgentSchema, forkIn } from './schema-name';
+import {
+  type AgentSchemaOptions,
+  assertAgentSchema,
+  forkIn,
+  platformOf,
+  tableIn,
+} from './schema-name';
 
 /** No error code recorded on a failed run (the caller didn't classify it). Groups those together. */
 const UNCLASSIFIED_ERROR_CODE = 'unknown';
 /** Bucket key for a run with no `agentName` (mirrors {@link RunAgentBreakdownRow}'s contract). */
 const DEFAULT_AGENT_BUCKET = '(default)';
 
+const DAY_MS = 86_400_000;
+
+/** What {@link MikroOrmGovernanceQueries}' usage sums can be split by, beyond the model. */
+type UsageDimension = 'actor' | 'thread' | 'feature' | 'day';
+
+/** `days` since the epoch, as `YYYY-MM-DD`. */
+function dayString(days: unknown): string {
+  return new Date(Number(days) * DAY_MS).toISOString().slice(0, 10);
+}
+
 /**
  * MySQL-compatible percentile (no `PERCENTILE_CONT`): index into an ascending-sorted array by
- * offset. `null` when there are no settled durations in range. Shared by every reliability query
- * that reports p50/p95 so the SQL and in-memory adapters compute identically.
+ * offset. `null` when there are no settled durations in range. Shared by every per-tool latency
+ * read so the SQL and in-memory adapters compute identically.
  */
 function percentileMs(sortedDurationsMs: number[], p: number): number | null {
   if (sortedDurationsMs.length === 0) {
@@ -165,8 +182,31 @@ function toRunTimings(run: AgentRun): RunTimings | null {
   };
 }
 
+/** What an activity feed shows of a tool call and its message: not the call's input and output. */
+const TOOL_CALL_ACTIVITY_FIELDS = [
+  'toolName',
+  'toolType',
+  'status',
+  'createdAt',
+  'runId',
+  'message.thread',
+] as const;
+
+const RUN_TOOL_CALL_FIELDS = [
+  'id',
+  'toolName',
+  'toolType',
+  'status',
+  'executionMs',
+  'executedByRef',
+  'error',
+  'createdAt',
+] as const;
+
 /** Map a tool-call entity onto the run drill-down's row (execution outcome, not activity-feed shape). */
-function toRunToolCallRow(toolCall: AgentToolCall): RunToolCallRow {
+function toRunToolCallRow(
+  toolCall: Pick<AgentToolCall, (typeof RUN_TOOL_CALL_FIELDS)[number]>,
+): RunToolCallRow {
   return {
     toolCallId: toolCall.id,
     toolName: toolCall.toolName,
@@ -224,11 +264,6 @@ const USAGE_INPUT_FIELDS = [
   'cacheReadTokens',
   'costUsd',
   'requests',
-] as const;
-
-/** {@link USAGE_INPUT_FIELDS} plus what the per-feature reads group and sum by. */
-const FEATURE_INPUT_FIELDS = [
-  ...USAGE_INPUT_FIELDS,
   'feature',
   'purpose',
   'costSource',
@@ -238,7 +273,7 @@ const FEATURE_INPUT_FIELDS = [
 
 function toUsageInput(
   row: {
-    [K in (typeof FEATURE_INPUT_FIELDS)[number]]?: AgentTokenUsage[K] | undefined;
+    [K in (typeof USAGE_INPUT_FIELDS)[number]]?: AgentTokenUsage[K] | undefined;
   },
 ): GovernanceUsageInput {
   return {
@@ -329,16 +364,122 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
     return pricing;
   }
 
+  private table(name: string): string {
+    return tableIn(this.em, name, this.schema);
+  }
+
+  /** A `Date` as the platform binds it. */
+  private instant(date: Date): unknown {
+    return this.em.getPlatform().processDateProperty(date);
+  }
+
+  private async select(statement: string, params: unknown[]): Promise<Record<string, unknown>[]> {
+    return (await forkIn(this.em, this.schema)
+      .getConnection()
+      .execute(statement, params, 'all')) as Record<string, unknown>[];
+  }
+
+  /** {@link scoped} as raw SQL: the condition (`and …`, empty without a scope) and its bindings. */
+  private scopedSql(via: 'self' | 'thread'): { sql: string; params: unknown[] } {
+    const filter = this.tenant;
+    if (filter === undefined) return { sql: '', params: [] };
+    const condition =
+      filter.tenant === undefined
+        ? 'tenant_ref is null'
+        : filter.nulls
+          ? '(tenant_ref = ? or tenant_ref is null)'
+          : 'tenant_ref = ?';
+    return {
+      sql:
+        via === 'self'
+          ? ` and ${condition}`
+          : ` and thread_id in (select id from ${this.table('agent_thread')} where ${condition})`,
+      params: filter.tenant === undefined ? [] : [filter.tenant],
+    };
+  }
+
+  /**
+   * `columns` as GROUP BY keys. MySQL groups text by its collation, which ignores case under the
+   * default one, so there the bytes are a key as well.
+   */
+  private groupKeys(columns: readonly string[]): string[] {
+    return platformOf(this.em) === 'mysql'
+      ? columns.flatMap((column) => [column, `cast(${column} as binary)`])
+      : [...columns];
+  }
+
+  /**
+   * The UTC day of a timestamp column, in days since the epoch — or `null` where SQL cannot tell it: a
+   * MySQL `datetime` written in a timezone other than UTC, and a platform this store does not know.
+   */
+  private utcDayOf(column: string): string | null {
+    const platform = platformOf(this.em);
+    if (platform === 'postgres') return `floor(extract(epoch from ${column}) / 86400)`;
+    if (platform === 'sqlite') return `cast(${column} / 86400000 as integer)`;
+    if (platform !== 'mysql') return null;
+    return this.em.getPlatform().getTimezone() === 'Z' ? `(to_days(${column}) - 719528)` : null;
+  }
+
+  /**
+   * The usage in range summed by the database: one row per model, per {@link UsageDimension} asked
+   * for, and per whether the row recorded a cost — the grain at which the bucketers' cost formula is
+   * linear, so feeding them these sums gives what feeding them every ledger row did.
+   */
+  private async usageSums(
+    range: GovernanceRange,
+    by: readonly UsageDimension[],
+  ): Promise<GovernanceUsageInput[]> {
+    const day = by.includes('day') ? this.utcDayOf('created_at') : null;
+    if (by.includes('day') && day === null) {
+      return this.usageInRange(forkIn(this.em, this.schema), range);
+    }
+    const { start, end } = usageRangeBounds(range);
+    const columns = [
+      'model_id',
+      ...(by.includes('actor') ? ['actor_ref'] : []),
+      ...(by.includes('thread') ? ['thread_id'] : []),
+      ...(by.includes('feature') ? ['feature', 'purpose'] : []),
+    ];
+    const unpriced = 'case when cost_usd is null then 1 else 0 end';
+    const scope = this.scopedSql('self');
+    const rows = await this.select(
+      `select ${columns.join(', ')}, ${day ?? 'null'} as usage_day, ${unpriced} as unpriced,
+        sum(coalesce(requests, 1)) as requests, sum(input_tokens) as input_tokens,
+        sum(output_tokens) as output_tokens, sum(cache_write_tokens) as cache_write_tokens,
+        sum(cache_read_tokens) as cache_read_tokens, sum(${floatAsRead(this.em, 'audio_seconds')}) as audio_seconds,
+        sum(characters) as characters, sum(${floatAsRead(this.em, 'cost_usd')}) as cost_usd
+      from ${this.table('agent_token_usage')} where created_at >= ? and created_at < ?${scope.sql}
+      group by ${[...this.groupKeys(columns), ...(day !== null ? [day] : []), unpriced].join(', ')}`,
+      [this.instant(start), this.instant(end), ...scope.params],
+    );
+    return rows.map((row) => ({
+      modelId: String(row.model_id),
+      actorRef: String(row.actor_ref ?? ''),
+      threadId: row.thread_id == null ? null : String(row.thread_id),
+      feature: (row.feature ?? null) as string | null,
+      purpose: (row.purpose ?? null) as string | null,
+      day: day === null ? '' : dayString(row.usage_day),
+      requests: Number(row.requests),
+      inputTokens: Number(row.input_tokens),
+      outputTokens: Number(row.output_tokens),
+      cacheWriteTokens: Number(row.cache_write_tokens ?? 0),
+      cacheReadTokens: Number(row.cache_read_tokens ?? 0),
+      audioSeconds: Number(row.audio_seconds ?? 0),
+      characters: Number(row.characters ?? 0),
+      costUsd: Number(row.unpriced) === 1 ? null : Number(row.cost_usd),
+    }));
+  }
+
+  /** The usage rows in range one by one, for what sums cannot answer. */
   private async usageInRange(
     em: EntityManager,
     range: GovernanceRange | TimestampRange,
-    withFeature = false,
   ): Promise<GovernanceUsageInput[]> {
     const { start, end } = usageRangeBounds(range);
     const rows = await em.find(
       AgentTokenUsage,
       this.scoped({ createdAt: { $gte: start, $lt: end } }, 'self'),
-      { fields: withFeature ? FEATURE_INPUT_FIELDS : USAGE_INPUT_FIELDS },
+      { fields: USAGE_INPUT_FIELDS },
     );
     return rows.map(toUsageInput);
   }
@@ -355,15 +496,13 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
   }
 
   async spendByModel(range: GovernanceRange): Promise<ModelSpendRow[]> {
-    const em = forkIn(this.em, this.schema);
     const pricing = await this.loadPricing();
-    return bucketByModel(await this.usageInRange(em, range), pricing);
+    return bucketByModel(await this.usageSums(range, []), pricing);
   }
 
   async spendByFeature(range: GovernanceRange): Promise<FeatureSpendRow[]> {
-    const em = forkIn(this.em, this.schema);
     const pricing = await this.loadPricing();
-    return bucketByFeature(await this.usageInRange(em, range, true), pricing);
+    return bucketByFeature(await this.usageSums(range, ['feature']), pricing);
   }
 
   async usageBreakdown(
@@ -372,13 +511,12 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
   ): Promise<UsageBreakdownRow[]> {
     const em = forkIn(this.em, this.schema);
     const pricing = await this.loadPricing();
-    return bucketUsageBreakdown(await this.usageInRange(em, range, true), pricing, filter);
+    return bucketUsageBreakdown(await this.usageInRange(em, range), pricing, filter);
   }
 
   async spendByActor(range: GovernanceRange): Promise<ActorSpendRow[]> {
-    const em = forkIn(this.em, this.schema);
     const pricing = await this.loadPricing();
-    return bucketByActor(await this.usageInRange(em, range), pricing);
+    return bucketByActor(await this.usageSums(range, ['actor', 'thread']), pricing);
   }
 
   /**
@@ -389,7 +527,7 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
   async spendByThread(range: GovernanceRange, limit: number): Promise<ThreadSpendRow[]> {
     const em = forkIn(this.em, this.schema);
     const pricing = await this.loadPricing();
-    const rows = await this.usageInRange(em, range);
+    const rows = await this.usageSums(range, ['thread']);
     const threadIds = [...new Set(rows.map((row) => row.threadId))];
     if (threadIds.length === 0) {
       return [];
@@ -406,9 +544,8 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
   }
 
   async usageTrend(range: GovernanceRange): Promise<UsageTrendPoint[]> {
-    const em = forkIn(this.em, this.schema);
     const pricing = await this.loadPricing();
-    return bucketUsageTrend(await this.usageInRange(em, range), pricing);
+    return bucketUsageTrend(await this.usageSums(range, ['day']), pricing);
   }
 
   async recentToolCalls(limit: number): Promise<ToolCallActivityRow[]> {
@@ -417,6 +554,7 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
       orderBy: { createdAt: 'desc', id: 'desc' },
       limit,
       populate: ['message'],
+      fields: TOOL_CALL_ACTIVITY_FIELDS,
     });
     return rows.map((toolCall) => ({
       toolCallId: toolCall.id,
@@ -429,17 +567,8 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
     }));
   }
 
-  /**
-   * Message counts and token totals for a whole set of threads in TWO queries rather than two per
-   * thread. Both reads are narrowed to the columns the rollup needs and bounded by the caller's
-   * thread ids, so a 200-row page costs two statements instead of four hundred round trips.
-   *
-   * Counting happens in-process rather than as a `GROUP BY` because the SPI's contract is engine-
-   * portable and this class only holds the driver-agnostic `EntityManager` (no QueryBuilder); the
-   * row volume was already being fetched by the per-thread loop this replaces.
-   */
+  /** Message counts and token totals for a whole set of threads in TWO grouped queries. */
   private async threadRollups(
-    em: EntityManager,
     threadIds: string[],
   ): Promise<Map<string, { messageCount: number; totalTokens: number }>> {
     const rollups = new Map<string, { messageCount: number; totalTokens: number }>(
@@ -448,41 +577,33 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
     if (threadIds.length === 0) {
       return rollups;
     }
-    const messages = await em.find(
-      AgentMessage,
-      { thread: { $in: threadIds } },
-      { fields: ['thread'] },
+    const within = `where thread_id in (${threadIds.map(() => '?').join(', ')}) group by thread_id`;
+    const messages = await this.select(
+      `select thread_id, count(*) as messages from ${this.table('agent_message')} ${within}`,
+      threadIds,
     );
-    for (const message of messages) {
-      const bucket = rollups.get(message.thread.id);
+    for (const row of messages) {
+      const bucket = rollups.get(String(row.thread_id));
       if (bucket !== undefined) {
-        bucket.messageCount += 1;
+        bucket.messageCount = Number(row.messages);
       }
     }
-    const usageRows = await em.find(
-      AgentTokenUsage,
-      { thread: { $in: threadIds } },
-      { fields: ['thread', 'inputTokens', 'outputTokens'] },
+    const usage = await this.select(
+      `select thread_id, sum(input_tokens) as input_tokens, sum(output_tokens) as output_tokens from ${this.table('agent_token_usage')} ${within}`,
+      threadIds,
     );
-    for (const row of usageRows) {
-      if (row.thread === null || row.thread === undefined) continue;
-      const bucket = rollups.get(row.thread.id);
+    for (const row of usage) {
+      const bucket = rollups.get(String(row.thread_id));
       if (bucket !== undefined) {
-        bucket.totalTokens += row.inputTokens + row.outputTokens;
+        bucket.totalTokens = Number(row.input_tokens ?? 0) + Number(row.output_tokens ?? 0);
       }
     }
     return rollups;
   }
 
   /** Decorate an ordered thread list with its batched rollups, preserving the incoming order. */
-  private async toThreadActivityRows(
-    em: EntityManager,
-    threads: AgentThread[],
-  ): Promise<ThreadActivityRow[]> {
-    const rollups = await this.threadRollups(
-      em,
-      threads.map((thread) => thread.id),
-    );
+  private async toThreadActivityRows(threads: AgentThread[]): Promise<ThreadActivityRow[]> {
+    const rollups = await this.threadRollups(threads.map((thread) => thread.id));
     return threads.map((thread) => {
       const rollup = rollups.get(thread.id);
       return {
@@ -502,7 +623,7 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
       orderBy: { updatedAt: 'desc', id: 'desc' },
       limit,
     });
-    return this.toThreadActivityRows(em, threads);
+    return this.toThreadActivityRows(threads);
   }
 
   /** The range's runs, loaded with only the columns the caller rolls up. */
@@ -517,61 +638,88 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
     });
   }
 
-  async runMetrics(range: GovernanceRange): Promise<RunMetrics> {
-    const em = forkIn(this.em, this.schema);
-    const runs = await this.runsInRange(em, range, [
-      'status',
-      'retries',
-      'durationMs',
-      'ttftMs',
-      'parentRunId',
-    ]);
-    let completed = 0;
-    let failed = 0;
-    let retries = 0;
-    const settledDurationsMs: number[] = [];
-    const ttftsMs: number[] = [];
-    for (const run of runs) {
-      if (run.status === 'completed') {
-        completed += 1;
-      } else if (run.status === 'failed') {
-        failed += 1;
-      }
-      retries += run.retries;
-      if ((run.status === 'completed' || run.status === 'failed') && run.durationMs != null) {
-        settledDurationsMs.push(run.durationMs);
-      }
-      // A person waited for the first token of a completed TOP-LEVEL turn only: a delegated child
-      // streams into its parent's turn.
-      if (run.status === 'completed' && run.parentRunId == null && run.ttftMs != null) {
-        ttftsMs.push(run.ttftMs);
-      }
-    }
-    settledDurationsMs.sort((left, right) => left - right);
-    ttftsMs.sort((left, right) => left - right);
+  /** The range's runs the scope may see, as a WHERE clause and its bindings. */
+  private runsWithin(range: GovernanceRange): { sql: string; params: unknown[] } {
+    const { start, end } = dayBoundsUtc(range);
+    const scope = this.scopedSql('thread');
     return {
-      runs: runs.length,
+      sql: `started_at >= ? and started_at <= ?${scope.sql}`,
+      params: [this.instant(start), this.instant(end), ...scope.params],
+    };
+  }
+
+  /**
+   * {@link percentileMs} of `column` over the `total` runs of `where` that have one, read off the
+   * ordered column by offset rather than by loading every duration.
+   */
+  private async percentileOf(
+    column: 'duration_ms' | 'ttft_ms',
+    where: { sql: string; params: unknown[] },
+    total: number,
+    p: number,
+  ): Promise<number | null> {
+    if (total === 0) return null;
+    const [row] = await this.select(
+      `select ${column} as value from ${this.table('agent_run')} where ${where.sql} and ${column} is not null order by ${column} asc limit 1 offset ${Math.min(total - 1, Math.floor(p * total))}`,
+      where.params,
+    );
+    return row?.value == null ? null : Number(row.value);
+  }
+
+  async runMetrics(range: GovernanceRange): Promise<RunMetrics> {
+    const within = this.runsWithin(range);
+    const settled = "status in ('completed', 'failed')";
+    // A person waited for the first token of a completed TOP-LEVEL turn only: a delegated child
+    // streams into its parent's turn.
+    const waitedFor = "status = 'completed' and parent_run_id is null";
+    const countIf = (condition: string) => `sum(case when ${condition} then 1 else 0 end)`;
+    const [row] = await this.select(
+      `select count(*) as runs, ${countIf("status = 'completed'")} as completed, ${countIf("status = 'failed'")} as failed,
+        sum(retries) as retries, ${countIf(`${settled} and duration_ms is not null`)} as durations,
+        ${countIf(`${waitedFor} and ttft_ms is not null`)} as ttfts
+      from ${this.table('agent_run')} where ${within.sql}`,
+      within.params,
+    );
+    const runs = Number(row?.runs ?? 0);
+    const completed = Number(row?.completed ?? 0);
+    const durations = Number(row?.durations ?? 0);
+    const ttfts = Number(row?.ttfts ?? 0);
+    const ofSettled = { sql: `${within.sql} and ${settled}`, params: within.params };
+    const ofWaited = { sql: `${within.sql} and ${waitedFor}`, params: within.params };
+    const [durationP50Ms, durationP95Ms, ttftP50Ms, ttftP95Ms] = await Promise.all([
+      this.percentileOf('duration_ms', ofSettled, durations, 0.5),
+      this.percentileOf('duration_ms', ofSettled, durations, 0.95),
+      this.percentileOf('ttft_ms', ofWaited, ttfts, 0.5),
+      this.percentileOf('ttft_ms', ofWaited, ttfts, 0.95),
+    ]);
+    return {
+      runs,
       completed,
-      failed,
-      successRate: runs.length === 0 ? 0 : completed / runs.length,
-      retries,
-      durationP50Ms: percentileMs(settledDurationsMs, 0.5),
-      durationP95Ms: percentileMs(settledDurationsMs, 0.95),
-      ttftP50Ms: percentileMs(ttftsMs, 0.5),
-      ttftP95Ms: percentileMs(ttftsMs, 0.95),
+      failed: Number(row?.failed ?? 0),
+      successRate: runs === 0 ? 0 : completed / runs,
+      retries: Number(row?.retries ?? 0),
+      durationP50Ms: durationP50Ms ?? null,
+      durationP95Ms: durationP95Ms ?? null,
+      ttftP50Ms: ttftP50Ms ?? null,
+      ttftP95Ms: ttftP95Ms ?? null,
     };
   }
 
   async runsByAgent(range: GovernanceRange): Promise<RunAgentBreakdownRow[]> {
-    const em = forkIn(this.em, this.schema);
-    const runs = await this.runsInRange(em, range, ['agentName', 'status', 'retries']);
+    const within = this.runsWithin(range);
+    const rows = await this.select(
+      `select agent_name, count(*) as runs, sum(case when status = 'failed' then 1 else 0 end) as failed, sum(retries) as retries
+      from ${this.table('agent_run')} where ${within.sql} group by ${this.groupKeys(['agent_name']).join(', ')}`,
+      within.params,
+    );
     const byAgent = new Map<string, { runs: number; failed: number; retries: number }>();
-    for (const run of runs) {
-      const agentName = run.agentName ?? DEFAULT_AGENT_BUCKET;
+    for (const row of rows) {
+      // An unnamed run and one named like the default bucket are one bucket.
+      const agentName = row.agent_name == null ? DEFAULT_AGENT_BUCKET : String(row.agent_name);
       const bucket = byAgent.get(agentName) ?? { runs: 0, failed: 0, retries: 0 };
-      bucket.runs += 1;
-      bucket.failed += run.status === 'failed' ? 1 : 0;
-      bucket.retries += run.retries;
+      bucket.runs += Number(row.runs);
+      bucket.failed += Number(row.failed);
+      bucket.retries += Number(row.retries ?? 0);
       byAgent.set(agentName, bucket);
     }
     const result: RunAgentBreakdownRow[] = [];
@@ -585,17 +733,16 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
   }
 
   async runErrors(range: GovernanceRange): Promise<RunErrorBreakdownRow[]> {
-    const em = forkIn(this.em, this.schema);
-    const { start, end } = dayBoundsUtc(range);
-    const runs = await em.find(
-      AgentRun,
-      this.scoped({ startedAt: { $gte: start, $lte: end }, status: 'failed' as const }, 'thread'),
-      { fields: ['errorCode'] },
+    const within = this.runsWithin(range);
+    const rows = await this.select(
+      `select error_code, count(*) as runs from ${this.table('agent_run')}
+      where ${within.sql} and status = 'failed' group by ${this.groupKeys(['error_code']).join(', ')}`,
+      within.params,
     );
     const byError = new Map<string, number>();
-    for (const run of runs) {
-      const errorCode = run.errorCode ?? UNCLASSIFIED_ERROR_CODE;
-      byError.set(errorCode, (byError.get(errorCode) ?? 0) + 1);
+    for (const row of rows) {
+      const errorCode = row.error_code == null ? UNCLASSIFIED_ERROR_CODE : String(row.error_code);
+      byError.set(errorCode, (byError.get(errorCode) ?? 0) + Number(row.runs));
     }
     const result: RunErrorBreakdownRow[] = [];
     for (const [errorCode, count] of byError) {
@@ -608,19 +755,31 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
   }
 
   async runTrend(range: GovernanceRange): Promise<RunTrendPoint[]> {
-    const em = forkIn(this.em, this.schema);
-    const runs = await this.runsInRange(em, range, ['startedAt', 'status']);
     const byDay = new Map<string, { runs: number; failed: number }>();
-    for (const run of runs) {
-      const day = run.startedAt.toISOString().slice(0, 10);
+    const add = (day: string, runs: number, failed: number) => {
       const bucket = byDay.get(day) ?? { runs: 0, failed: 0 };
-      bucket.runs += 1;
-      bucket.failed += run.status === 'failed' ? 1 : 0;
+      bucket.runs += runs;
+      bucket.failed += failed;
       byDay.set(day, bucket);
+    };
+    const day = this.utcDayOf('started_at');
+    if (day === null) {
+      const em = forkIn(this.em, this.schema);
+      for (const run of await this.runsInRange(em, range, ['status', 'startedAt'])) {
+        add(run.startedAt.toISOString().slice(0, 10), 1, run.status === 'failed' ? 1 : 0);
+      }
+    } else {
+      const within = this.runsWithin(range);
+      const rows = await this.select(
+        `select ${day} as run_day, count(*) as runs, sum(case when status = 'failed' then 1 else 0 end) as failed
+        from ${this.table('agent_run')} where ${within.sql} group by ${day}`,
+        within.params,
+      );
+      for (const row of rows) add(dayString(row.run_day), Number(row.runs), Number(row.failed));
     }
     const result: RunTrendPoint[] = [];
-    for (const [day, bucket] of byDay) {
-      result.push({ day, ...bucket });
+    for (const [each, bucket] of byDay) {
+      result.push({ day: each, ...bucket });
     }
     result.sort((left, right) => left.day.localeCompare(right.day));
     return result;
@@ -770,6 +929,7 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
         limit: query.pageSize,
         offset: (query.page - 1) * query.pageSize,
         populate: ['message'],
+        fields: TOOL_CALL_ACTIVITY_FIELDS,
       },
     );
     return {
@@ -819,7 +979,7 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
       limit: query.pageSize,
       offset: (query.page - 1) * query.pageSize,
     });
-    const rows = await this.toThreadActivityRows(em, threads);
+    const rows = await this.toThreadActivityRows(threads);
     return { rows, total, page: query.page, pageSize: query.pageSize };
   }
 
@@ -937,7 +1097,8 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
     const toolCalls = await em.find(
       AgentToolCall,
       { runId },
-      { orderBy: { createdAt: 'asc', id: 'asc' } },
+      // Not the calls' input and output, which the detail does not show.
+      { fields: RUN_TOOL_CALL_FIELDS, orderBy: { createdAt: 'asc', id: 'asc' } },
     );
     return {
       run: toRecentRunRow(run),
@@ -971,7 +1132,11 @@ export class MikroOrmGovernanceQueries implements AgentGovernanceQueries {
     const messages = await em.find(
       AgentMessage,
       { thread },
-      { orderBy: MESSAGE_ORDER_NEWEST_FIRST, limit: query.messageLimit },
+      {
+        fields: ['role', 'content', 'agentName', 'createdAt'],
+        orderBy: MESSAGE_ORDER_NEWEST_FIRST,
+        limit: query.messageLimit,
+      },
     );
     const toolCallCounts = await this.toolCallCountsByMessage(
       em,

@@ -34,7 +34,7 @@ import {
   validateActionProposalListQuery,
   validateActionProposalWorkerClaim,
 } from '@dudousxd/nestjs-agent-core';
-import { and, asc, entityKind, eq, gt, isNull, lte, max, or, sql } from 'drizzle-orm';
+import { and, asc, entityKind, eq, gt, isNull, lte, max, or, type SQL, sql } from 'drizzle-orm';
 import { actionProposalTransactionMode } from './action-proposal-transaction-mode.js';
 import {
   type AgentDialect,
@@ -47,6 +47,7 @@ import {
   agentTablesFor,
   asBuilder,
   mysqlAffectedRows,
+  querySql,
 } from './dialect.js';
 
 interface MySqlInsertIgnore<Row> {
@@ -340,6 +341,51 @@ export class DrizzleActionProposalStore
     );
   }
 
+  /** Approved work nobody holds: queued, or executing under a lapsed lease. */
+  private claimable(now: number) {
+    const table = this.table;
+    return and(
+      eq(table.discoveryIndexVersion, 1),
+      eq(table.decision, 'approved'),
+      or(
+        eq(table.executionStatus, 'queued'),
+        and(eq(table.executionStatus, 'executing'), lte(table.leaseExpiresAt, now)),
+      ),
+    );
+  }
+
+  /** Pending past its expiry. */
+  private expirable(now: number) {
+    const table = this.table;
+    return and(
+      eq(table.discoveryIndexVersion, 1),
+      eq(table.decision, 'pending'),
+      lte(table.proposalExpiresAt, now),
+    );
+  }
+
+  /** An outcome to deliver that nobody holds. */
+  private deliverable(now: number) {
+    const table = this.table;
+    return and(
+      eq(table.deliveryStatus, 'pending'),
+      or(isNull(table.deliveryLeaseExpiresAt), lte(table.deliveryLeaseExpiresAt, now)),
+    );
+  }
+
+  /** One statement: does any of the three searches of a worker's pass have a row? */
+  async hasActionProposalWork(): Promise<boolean> {
+    const now = this.clock();
+    const any = (where: SQL | undefined) =>
+      sql`exists ${this.db.select({ id: this.table.id }).from(this.table).where(where)}`;
+    const [row] = await querySql<{ work: unknown }>(
+      this.rawDb,
+      this.dialect,
+      sql`select case when ${any(this.expirable(now))} or ${any(this.claimable(now))} or ${any(this.deliverable(now))} then 1 else 0 end as work`,
+    );
+    return Number(row?.work) !== 0;
+  }
+
   async claimNextActionProposal(command: ClaimActionProposal): Promise<ActionProposal | null> {
     const now = this.clock();
     validateActionProposalWorkerClaim(command, now);
@@ -347,16 +393,7 @@ export class DrizzleActionProposalStore
     const candidates = await this.db
       .select()
       .from(table)
-      .where(
-        and(
-          eq(table.discoveryIndexVersion, 1),
-          eq(table.decision, 'approved'),
-          or(
-            eq(table.executionStatus, 'queued'),
-            and(eq(table.executionStatus, 'executing'), lte(table.leaseExpiresAt, now)),
-          ),
-        ),
-      )
+      .where(this.claimable(now))
       .orderBy(asc(table.createdAt), asc(table.logicalSort))
       .limit(32);
     for (const candidate of candidates) {
@@ -377,13 +414,7 @@ export class DrizzleActionProposalStore
     const candidates = await this.db
       .select()
       .from(table)
-      .where(
-        and(
-          eq(table.discoveryIndexVersion, 1),
-          eq(table.decision, 'pending'),
-          lte(table.proposalExpiresAt, now),
-        ),
-      )
+      .where(this.expirable(now))
       .orderBy(asc(table.createdAt), asc(table.logicalSort))
       .limit(command.limit);
     let expired = 0;
@@ -475,12 +506,7 @@ export class DrizzleActionProposalStore
     const candidates = await this.db
       .select()
       .from(table)
-      .where(
-        and(
-          eq(table.deliveryStatus, 'pending'),
-          or(isNull(table.deliveryLeaseExpiresAt), lte(table.deliveryLeaseExpiresAt, now)),
-        ),
-      )
+      .where(this.deliverable(now))
       .orderBy(asc(table.createdAt), asc(table.logicalSort))
       .limit(32);
     for (const row of candidates) {

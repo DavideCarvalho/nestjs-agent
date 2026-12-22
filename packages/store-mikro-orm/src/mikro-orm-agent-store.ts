@@ -46,7 +46,7 @@ import {
   type UpdateToolCallInput,
   type UsageTotals,
 } from '@dudousxd/nestjs-agent-core';
-import { type EntityManager, type FilterQuery, QueryOrder, raw } from '@mikro-orm/core';
+import { type EntityManager, type FilterQuery, raw } from '@mikro-orm/core';
 import { AgentGenuiCall } from './entities/agent-genui-call.entity';
 import { AgentMessage } from './entities/agent-message.entity';
 import { AgentQueuedMessage } from './entities/agent-queued-message.entity';
@@ -54,6 +54,7 @@ import { AgentRun } from './entities/agent-run.entity';
 import { AgentThread } from './entities/agent-thread.entity';
 import { AgentTokenUsage } from './entities/agent-token-usage.entity';
 import { AgentToolCall } from './entities/agent-tool-call.entity';
+import { floatAsRead } from './float-as-read';
 import { MESSAGE_ORDER, MESSAGE_ORDER_NEWEST_FIRST } from './message-order';
 import { MikroOrmActionProposals } from './mikro-orm-action-proposals';
 import { type AgentSchemaOptions, forkIn, tableIn } from './schema-name';
@@ -65,6 +66,9 @@ import { coordinateSqliteWrite } from './sqlite-write-coordinator';
  * cannot drift apart.
  */
 export type { ThreadTurnPage, ThreadTurnQuery };
+
+/** How much of a thread's last message its summary shows. */
+const PREVIEW_LENGTH = 120;
 
 /** The message columns a model turn reads. `usage`, `follow_ups` and `run_id` are nobody's business here. */
 const TURN_MESSAGE_FIELDS = [
@@ -148,6 +152,9 @@ export class MikroOrmAgentStore
   ) {
     return this.proposals.claimNextActionProposal(...args);
   }
+  hasActionProposalWork(): Promise<boolean> {
+    return this.proposals.hasActionProposalWork();
+  }
   expireActionProposals(...args: Parameters<ActionProposalWorkerStore['expireActionProposals']>) {
     return this.proposals.expireActionProposals(...args);
   }
@@ -178,8 +185,17 @@ export class MikroOrmAgentStore
     return this.proposals.settleActionProposal(...args);
   }
 
+  /**
+   * A fork for a write whose flush is ONE row: the statement is atomic by itself, so it goes out bare
+   * instead of between a `begin` and a `commit`, two more round trips each. Hooks and subscribers run
+   * as ever. A flush of more than one row keeps its transaction.
+   */
+  private forOneRow(): EntityManager {
+    return forkIn(this.em, this.schema, { disableTransactions: true });
+  }
+
   async createThread(input: CreateThreadInput): Promise<ThreadSummary> {
-    const em = forkIn(this.em, this.schema);
+    const em = this.forOneRow();
     const now = new Date();
     const thread = em.create(AgentThread, {
       id: input.id ?? crypto.randomUUID(),
@@ -239,21 +255,43 @@ export class MikroOrmAgentStore
    */
   async loadThreadForTurn(query: ThreadTurnQuery): Promise<ThreadTurnPage | null> {
     const em = forkIn(this.em, this.schema);
-    const thread = await em.findOne(
-      AgentThread,
-      { id: query.threadId, deletedAt: null },
-      { fields: ['title', 'defaultAgent'] },
-    );
-    if (thread === null) {
+    const limit = query.messageLimit;
+    const threads = tableIn(this.em, 'agent_thread', this.schema);
+    const stored = tableIn(this.em, 'agent_message', this.schema);
+    // Where the window starts: the `limit`-th highest `seq`. NULL when the thread has fewer numbered
+    // messages than that. Asked for here so the window itself is an index range: `desc nulls last`
+    // sorts the whole thread, no index is in that order.
+    const windowed = limit !== undefined && limit > 0;
+    const floor = windowed
+      ? `(select seq from ${stored} where thread_id = ? and seq is not null order by seq desc limit 1 offset ${Math.trunc(limit) - 1})`
+      : 'null';
+    const [thread] = (await em.getConnection().execute(
+      `select title, default_agent,
+        case when exists (select 1 from ${stored} where thread_id = ? and role = 'assistant') then 1 else 0 end as answered,
+        ${floor} as floor_seq
+      from ${threads} where id = ? and deleted_at is null`,
+      [query.threadId, ...(windowed ? [query.threadId] : []), query.threadId],
+      'all',
+    )) as {
+      title: string;
+      default_agent: string | null;
+      answered: number | string;
+      floor_seq: number | string | null;
+    }[];
+    if (thread === undefined) {
       return null;
     }
-    const messages = await this.loadTurnWindow(em, query.threadId, query.messageLimit);
+    const messages = await this.loadTurnWindow(
+      em,
+      query.threadId,
+      limit,
+      thread.floor_seq === null ? undefined : Number(thread.floor_seq),
+    );
     const resultsByMessage = await this.loadToolResults(em, messages);
     return {
       title: thread.title,
-      defaultAgent: thread.defaultAgent ?? null,
-      hasAssistantMessage:
-        (await em.count(AgentMessage, { thread: query.threadId, role: 'assistant' })) > 0,
+      defaultAgent: thread.default_agent ?? null,
+      hasAssistantMessage: Number(thread.answered) !== 0,
       messages: messages.map((message) =>
         this.toStoredMessage(message, resultsByMessage.get(message.id)),
       ),
@@ -263,24 +301,32 @@ export class MikroOrmAgentStore
   /**
    * The newest `limit` messages of a thread, oldest first, projected to the columns a model turn
    * reads. Read newest-first so the LIMIT is the database's job, then reversed for the prompt.
+   *
+   * `floor`, when known, is a `seq` at least `limit` messages are at or above; those outrank every
+   * other message of the thread, so only they are read.
    */
   private async loadTurnWindow(
     em: EntityManager,
     threadId: string,
     limit: number | undefined,
+    floor?: number,
   ): Promise<TurnMessage[]> {
     if (limit !== undefined && limit <= 0) {
       return [];
     }
     const messages = await em.find(
       AgentMessage,
-      { thread: threadId },
+      { thread: threadId, ...(floor !== undefined ? { seq: { $gte: floor } } : {}) },
       {
         fields: TURN_MESSAGE_FIELDS,
         orderBy: MESSAGE_ORDER_NEWEST_FIRST,
         ...(limit !== undefined ? { limit } : {}),
       },
     );
+    if (floor !== undefined && limit !== undefined && messages.length < limit) {
+      // Messages were truncated since the floor was read: what is left starts lower.
+      return this.loadTurnWindow(em, threadId, limit);
+    }
     return messages.reverse();
   }
 
@@ -457,14 +503,15 @@ export class MikroOrmAgentStore
       )) as { thread_id: string; seq: number | string | null }[];
     const numbered = highest.filter((row) => row.seq !== null);
     if (numbered.length > 0) {
-      const rows = await em.find(
-        AgentMessage,
-        { $or: numbered.map((row) => ({ thread: row.thread_id, seq: Number(row.seq) })) },
-        { fields: ['thread', 'content', 'createdAt'], orderBy: MESSAGE_ORDER_NEWEST_FIRST },
-      );
+      // Enough of each for the preview; the rest of an answer stays in the database.
+      const rows = (await em.getConnection().execute(
+        `select thread_id, substr(content, 1, ${PREVIEW_LENGTH}) as content from ${tableIn(this.em, 'agent_message', this.schema)} where ${numbered.map(() => '(thread_id = ? and seq = ?)').join(' or ')} order by seq desc, created_at desc, id desc`,
+        numbered.flatMap((row) => [row.thread_id, Number(row.seq)]),
+        'all',
+      )) as { thread_id: string; content: string }[];
       for (const row of rows) {
-        if (!contents.has(row.thread.id)) {
-          contents.set(row.thread.id, row.content);
+        if (!contents.has(row.thread_id)) {
+          contents.set(row.thread_id, row.content);
         }
       }
     }
@@ -484,7 +531,7 @@ export class MikroOrmAgentStore
   }
 
   async softDeleteThread(threadId: string): Promise<void> {
-    const em = forkIn(this.em, this.schema);
+    const em = this.forOneRow();
     const thread = await em.findOne(AgentThread, { id: threadId });
     if (thread !== null) {
       thread.deletedAt = new Date();
@@ -618,7 +665,7 @@ export class MikroOrmAgentStore
   }
 
   async setTitle(threadId: string, title: string): Promise<void> {
-    const em = forkIn(this.em, this.schema);
+    const em = this.forOneRow();
     const thread = await em.findOne(AgentThread, { id: threadId });
     if (thread !== null) {
       thread.title = title;
@@ -628,7 +675,7 @@ export class MikroOrmAgentStore
   }
 
   async promoteThread(threadId: string): Promise<void> {
-    const em = forkIn(this.em, this.schema);
+    const em = this.forOneRow();
     const thread = await em.findOne(AgentThread, { id: threadId });
     if (thread?.transient) {
       thread.transient = false;
@@ -685,7 +732,7 @@ export class MikroOrmAgentStore
   }
 
   async enqueueMessage(input: EnqueueMessageInput): Promise<QueuedMessage> {
-    const em = forkIn(this.em, this.schema);
+    const em = this.forOneRow();
     const existing = await em.find(
       AgentQueuedMessage,
       { thread: input.threadId },
@@ -794,7 +841,7 @@ export class MikroOrmAgentStore
   }
 
   async setQueuePause(threadId: string, pause: QueuePause | null): Promise<void> {
-    const em = forkIn(this.em, this.schema);
+    const em = this.forOneRow();
     const thread = await em.findOne(AgentThread, { id: threadId });
     if (thread !== null) {
       thread.queuePause = pause;
@@ -824,7 +871,7 @@ export class MikroOrmAgentStore
   }
 
   async setActiveStream(threadId: string, runId: string | null): Promise<void> {
-    const em = forkIn(this.em, this.schema);
+    const em = this.forOneRow();
     const thread = await em.findOne(AgentThread, { id: threadId });
     if (thread !== null) {
       thread.activeStreamId = runId;
@@ -839,7 +886,7 @@ export class MikroOrmAgentStore
    * thread doesn't exist or the patch is empty.
    */
   async updateThread(threadId: string, patch: UpdateThreadInput): Promise<void> {
-    const em = forkIn(this.em, this.schema);
+    const em = this.forOneRow();
     const thread = await em.findOne(AgentThread, { id: threadId });
     if (thread === null) {
       return;
@@ -946,7 +993,7 @@ export class MikroOrmAgentStore
    * to the input is otherwise accepted and dropped, silently, by every adapter that re-declares it.
    */
   async recordRunStart(run: RecordRunStartInput): Promise<void> {
-    const em = forkIn(this.em, this.schema);
+    const em = this.forOneRow();
     const runRow = em.create(AgentRun, {
       id: run.runId,
       thread: em.getReference(AgentThread, run.threadId),
@@ -965,7 +1012,7 @@ export class MikroOrmAgentStore
 
   /** Settle a run's outcome. A no-op when the run is unknown (mirrors `setTitle`/`updateThread`). */
   async recordRunEnd(end: RecordRunEndInput): Promise<void> {
-    const em = forkIn(this.em, this.schema);
+    const em = this.forOneRow();
     const runRow = await em.findOne(AgentRun, { id: end.runId });
     if (runRow === null) {
       return;
@@ -1008,17 +1055,27 @@ export class MikroOrmAgentStore
 
   async appendMessage(input: AppendMessageInput): Promise<StoredMessage> {
     const em = forkIn(this.em, this.schema);
-    const thread = await em.findOne(AgentThread, { id: input.threadId });
-    if (thread === null) {
+    // The thread's existence and its highest `seq` in one read. Two appends racing on ONE thread can
+    // draw the same number — the turn loop never does that, and the tie then falls back to
+    // `created_at`, `id`.
+    const [found] = (await em
+      .getConnection()
+      .execute(
+        `select id, (select max(seq) from ${tableIn(this.em, 'agent_message', this.schema)} where thread_id = ?) as last_seq from ${tableIn(this.em, 'agent_thread', this.schema)} where id = ?`,
+        [input.threadId, input.threadId],
+        'all',
+      )) as { id: string; last_seq: number | string | null }[];
+    if (found === undefined) {
       throw new Error(`thread ${input.threadId} not found`);
     }
+    const thread = em.getReference(AgentThread, found.id);
     const now = new Date();
     const message = em.create(AgentMessage, {
       id: crypto.randomUUID(),
       thread,
       role: input.role,
       content: input.content,
-      seq: await this.nextMessageSeq(em, thread.id),
+      seq: Number(found.last_seq ?? 0) + 1,
       createdAt: now,
       ...(input.toolCalls !== undefined ? { toolCalls: input.toolCalls } : {}),
       ...(input.toolResults !== undefined ? { toolResults: input.toolResults } : {}),
@@ -1039,19 +1096,6 @@ export class MikroOrmAgentStore
     em.persist(message);
     await em.flush();
     return this.toStoredMessage(message);
-  }
-
-  /**
-   * The next `seq` in a thread: one past its highest. Two appends racing on ONE thread can draw the
-   * same number — the turn loop never does that, and the tie then falls back to `created_at`, `id`.
-   */
-  private async nextMessageSeq(em: EntityManager, threadId: string): Promise<number> {
-    const [last] = await em.find(
-      AgentMessage,
-      { thread: threadId, seq: { $ne: null } },
-      { fields: ['seq'], orderBy: { seq: QueryOrder.DESC }, limit: 1 },
-    );
-    return (last?.seq ?? 0) + 1;
   }
 
   async setMessageUi(messageId: string, ui: AgentUiComponent[]): Promise<void> {
@@ -1080,11 +1124,11 @@ export class MikroOrmAgentStore
 
   async truncateFrom(threadId: string, messageId: string): Promise<void> {
     const em = forkIn(this.em, this.schema);
-    const thread = await em.findOne(AgentThread, { id: threadId });
-    if (thread === null) {
-      return;
-    }
-    const messages = await em.find(AgentMessage, { thread }, { orderBy: MESSAGE_ORDER });
+    const messages = await em.find(
+      AgentMessage,
+      { thread: threadId },
+      { fields: ['id'], orderBy: MESSAGE_ORDER },
+    );
     const cutoff = messages.findIndex((message) => message.id === messageId);
     if (cutoff < 0) {
       return;
@@ -1095,7 +1139,7 @@ export class MikroOrmAgentStore
   }
 
   async recordToolCall(input: RecordToolCallInput): Promise<void> {
-    const em = forkIn(this.em, this.schema);
+    const em = this.forOneRow();
     const toolCall = em.create(AgentToolCall, {
       id: input.toolCallId,
       message: em.getReference(AgentMessage, input.messageId),
@@ -1243,7 +1287,7 @@ export class MikroOrmAgentStore
   }
 
   async recordUsage(input: RecordUsageInput): Promise<void> {
-    const em = forkIn(this.em, this.schema);
+    const em = this.forOneRow();
     const usage = em.create(AgentTokenUsage, {
       id: crypto.randomUUID(),
       thread: input.threadId !== undefined ? em.getReference(AgentThread, input.threadId) : null,
@@ -1328,7 +1372,7 @@ export class MikroOrmAgentStore
       end: new Date(`${toDay}T23:59:59.999Z`),
     }));
     const param = (date: Date) => platform.processDateProperty(date);
-    const cost = costAsRead(em);
+    const cost = floatAsRead(em, 'cost_usd');
     const columns: string[] = [];
     const params: unknown[] = [];
     bounds.forEach(({ start, end }, index) => {
@@ -1367,7 +1411,9 @@ export class MikroOrmAgentStore
       defaultAgent: thread.defaultAgent ?? null,
       ...(thread.model != null ? { model: thread.model } : {}),
       persona: thread.persona ?? null,
-      ...(lastContent !== undefined ? { lastMessagePreview: lastContent.slice(0, 120) } : {}),
+      ...(lastContent !== undefined
+        ? { lastMessagePreview: lastContent.slice(0, PREVIEW_LENGTH) }
+        : {}),
     };
   }
 
@@ -1402,20 +1448,4 @@ export class MikroOrmAgentStore
       ...(message.feedback != null ? { feedback: message.feedback } : {}),
     };
   }
-}
-
-/**
- * `cost_usd` as the number the driver hands back for a row. Postgres and MySQL keep the column
- * single-precision and send it as its shortest decimal, which is what `sumUsage` added up; summing
- * the raw floats instead would drift in the eighth digit. SQLite stores a double.
- */
-function costAsRead(em: EntityManager): string {
-  const platform = em.getPlatform().constructor.name.toLowerCase();
-  if (platform.includes('mysql') || platform.includes('maria')) {
-    return 'cast(cast(cost_usd as char) as double)';
-  }
-  if (platform.includes('postgre')) {
-    return 'cast(cast(cost_usd as text) as double precision)';
-  }
-  return 'cost_usd';
 }

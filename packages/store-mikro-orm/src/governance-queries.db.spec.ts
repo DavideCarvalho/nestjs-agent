@@ -2322,22 +2322,26 @@ describeEachDialect('MikroOrmGovernanceQueries', (dialect) => {
       await read();
       return statements
         .map((statement) => statement.replaceAll('"', '`'))
-        .filter((statement) => new RegExp(`select .* from \`${table}\``, 'i').test(statement));
+        .filter((statement) =>
+          new RegExp(`select [\\s\\S]* from \`?${table}\\b`, 'i').test(statement),
+        );
     }
 
-    it('reads usage rows without the columns no bucket uses', async () => {
+    it('sums usage in the database instead of reading its rows', async () => {
       for (const read of [
         () => logged.spendByModel(range),
         () => logged.spendByActor(range),
+        () => logged.spendByFeature(range),
+        () => logged.spendByThread(range, 5),
         () => logged.usageTrend(range),
       ]) {
         const [select] = await selectsFrom('agent_token_usage', read);
-        expect(select).toMatch(/`input_tokens`/);
-        expect(select).not.toMatch(/`purpose`|`message_id`|`cost_source`/);
+        expect(select).toMatch(/sum\(input_tokens\)[\s\S]*group by/);
+        expect(select).not.toMatch(/message_id|cost_source/);
       }
     });
 
-    it('reads runs without their error text or prompt hash', async () => {
+    it('rolls runs up in the database instead of reading their rows', async () => {
       for (const read of [
         () => logged.runMetrics(range),
         () => logged.runsByAgent(range),
@@ -2345,8 +2349,8 @@ describeEachDialect('MikroOrmGovernanceQueries', (dialect) => {
         () => logged.runErrors(range),
       ]) {
         const [select] = await selectsFrom('agent_run', read);
-        expect(select).toBeDefined();
-        expect(select).not.toMatch(/`error_message`|`prompt_hash`|\.\*/);
+        expect(select).toMatch(/count\(\*\)/);
+        expect(select).not.toMatch(/error_message|prompt_hash|\.\*/);
       }
     });
 

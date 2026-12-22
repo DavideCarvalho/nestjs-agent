@@ -922,6 +922,13 @@ describeEachDialect('DrizzleAgentStore', (dialect) => {
       return thread;
     }
 
+    async function setSeq(id: string, seq: number | null): Promise<void> {
+      await windowDb
+        .update(handle.t.agentMessage)
+        .set({ seq })
+        .where(eq(handle.t.agentMessage.id, id));
+    }
+
     /** The reads that pull message CONTENT — not the one-column probe for an assistant message. */
     function transcriptReads(): string[] {
       return queries
@@ -967,6 +974,29 @@ describeEachDialect('DrizzleAgentStore', (dialect) => {
       expect(read).not.toMatch(/select \*/i);
       expect(read).not.toMatch(/"usage"/);
       expect(read).not.toMatch(/"follow_ups"/);
+    });
+
+    it('orders a window over tied and unnumbered messages as the whole thread is ordered', async () => {
+      const thread = await threadOf('actor-window-legacy-drizzle', 6);
+      const all = async () =>
+        (await windowStore.loadThreadForTurn({ threadId: thread.id }))?.messages ?? [];
+      const [first, second, , fourth, fifth] = await all();
+      // Two messages from before `seq`, and two appends that drew the same number.
+      for (const [message, seq] of [
+        [first, null],
+        [second, null],
+        [fourth, 5],
+        [fifth, 5],
+      ] as const) {
+        await setSeq(message?.id ?? '', seq);
+      }
+      const whole = (await all()).map((message) => message.id);
+      expect(whole).toHaveLength(7);
+
+      for (let messageLimit = 1; messageLimit <= 8; messageLimit += 1) {
+        const page = await windowStore.loadThreadForTurn({ threadId: thread.id, messageLimit });
+        expect(page?.messages.map((message) => message.id)).toEqual(whole.slice(-messageLimit));
+      }
     });
 
     it('reads no messages at all for an empty window', async () => {
