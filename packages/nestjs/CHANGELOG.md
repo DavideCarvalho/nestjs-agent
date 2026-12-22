@@ -1,5 +1,14 @@
 # @dudousxd/nestjs-agent
 
+## 4.2.2
+
+### Patch Changes
+
+- [#494](https://github.com/DavideCarvalho/nestjs-agent/pull/494) [`5b73b23`](https://github.com/DavideCarvalho/nestjs-agent/commit/5b73b23fed8ebdbbdbc6b04a011507a7f4827075) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - Checking whether a durable run still holds a thread reads the run row where the gateway can (`getRun`), not the run's whole timeline.
+- Updated dependencies [[`5b73b23`](https://github.com/DavideCarvalho/nestjs-agent/commit/5b73b23fed8ebdbbdbc6b04a011507a7f4827075), [`5b73b23`](https://github.com/DavideCarvalho/nestjs-agent/commit/5b73b23fed8ebdbbdbc6b04a011507a7f4827075)]:
+  - @dudousxd/nestjs-agent-core@1.0.1
+  - @dudousxd/nestjs-agent-ai-sdk@1.0.1
+
 ## 4.2.1
 
 ### Patch Changes

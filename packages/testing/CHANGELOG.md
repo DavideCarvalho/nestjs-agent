@@ -1,5 +1,11 @@
 # @dudousxd/nestjs-agent-testing
 
+## 1.0.1
+
+### Patch Changes
+
+- [#494](https://github.com/DavideCarvalho/nestjs-agent/pull/494) [`5b73b23`](https://github.com/DavideCarvalho/nestjs-agent/commit/5b73b23fed8ebdbbdbc6b04a011507a7f4827075) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - `ActionProposalWorker` asks a store that implements the new optional `hasActionProposalWork()` whether there is anything to do, and runs its three searches only then: one statement per idle poll instead of three. `PoppyStore` gains an optional `pollEvents()`, the events after a position and the conversation in one look. A store without either keeps working as before. The store contracts in `nestjs-agent-testing` cover both.
+
 ## 1.0.0
 
 ### Major Changes

@@ -1,5 +1,11 @@
 # @dudousxd/nestjs-agent-poppy
 
+## 2.0.2
+
+### Patch Changes
+
+- [#494](https://github.com/DavideCarvalho/nestjs-agent/pull/494) [`5b73b23`](https://github.com/DavideCarvalho/nestjs-agent/commit/5b73b23fed8ebdbbdbc6b04a011507a7f4827075) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - An open Poppy event stream looks for new events with one store call where the store has `pollEvents`. On Redis, a stream idle for 10.5 s sends 16 commands instead of 39, a page of events 2 instead of 3, and pruning 300 events 7 instead of 304.
+
 ## 2.0.1
 
 ### Patch Changes

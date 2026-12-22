@@ -1,5 +1,12 @@
 # @dudousxd/nestjs-agent-data
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [[`5b73b23`](https://github.com/DavideCarvalho/nestjs-agent/commit/5b73b23fed8ebdbbdbc6b04a011507a7f4827075)]:
+  - @dudousxd/nestjs-agent-core@1.0.1
+
 ## 1.0.0
 
 ### Major Changes
