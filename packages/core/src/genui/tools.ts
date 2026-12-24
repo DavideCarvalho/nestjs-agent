@@ -44,6 +44,7 @@ import {
   treeJsonSchema,
   validateTree,
 } from './tree.js';
+import { catalogOfTurn } from './turn-components.js';
 
 /** A lib tool: register it with `provideAgentTool(tool)` (NestJS) or `registry.register(tool.spec, tool.handler)`. */
 export interface GenuiTool {
@@ -70,6 +71,8 @@ export interface GenuiCatalogScope {
   agentName?: string;
   /** The channel the turn runs on (`web`, `whatsapp`, …), when known. */
   channel?: string;
+  /** The components the turn may draw. The library narrows the resolved catalog to them itself. */
+  uiComponents?: readonly string[];
 }
 
 /** Answers which catalog applies to a request — a tenant's own, versioned components. */
@@ -238,6 +241,7 @@ function scopeOf(input: {
   threadId?: string;
   agentName?: string;
   channel?: string;
+  uiComponents?: readonly string[];
 }): GenuiCatalogScope {
   return {
     actor: input.actor,
@@ -245,6 +249,7 @@ function scopeOf(input: {
     ...(input.actor.tenantRef !== undefined ? { tenant: input.actor.tenantRef } : {}),
     ...(input.agentName !== undefined ? { agentName: input.agentName } : {}),
     ...(input.channel !== undefined ? { channel: input.channel } : {}),
+    ...(input.uiComponents !== undefined ? { uiComponents: input.uiComponents } : {}),
   };
 }
 
@@ -293,8 +298,10 @@ async function catalogFor(
   options: GenuiToolsOptions,
   scope: GenuiCatalogScope,
 ): Promise<Catalog> {
-  const resolved =
-    options.resolveCatalog === undefined ? catalog : await options.resolveCatalog(scope);
+  const resolved = catalogOfTurn(
+    options.resolveCatalog === undefined ? catalog : await options.resolveCatalog(scope),
+    scope.uiComponents,
+  );
   return options.channels === undefined
     ? resolved
     : channelCatalog(resolved, channelFor(options, scope.channel));

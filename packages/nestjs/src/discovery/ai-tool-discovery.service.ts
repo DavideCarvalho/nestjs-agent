@@ -11,13 +11,14 @@ import {
   type ToolRegistry,
 } from '@dudousxd/nestjs-agent-core';
 import { type AiToolEntry, AiTools } from '@nestjs/ai';
-import { Inject, Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnApplicationBootstrap, Optional } from '@nestjs/common';
 import { DiscoveryService, ModuleRef } from '@nestjs/core';
 import { z } from 'zod';
 import type { AgentModuleOptions } from '../agent.options.js';
 import { delegateToolName } from '../agent-deps.factory.js';
 import { readAiToolMetadata } from '../decorator/ai-tool.decorator.js';
 import { type FunctionalTool, isBrandedFunctionalTool } from '../functional-tool.js';
+import { AgentOwnGenui } from '../genui/agent-own-genui.js';
 import {
   type AgentFunctionCaller,
   defaultAgentFunctionCaller,
@@ -36,6 +37,7 @@ export class AiToolDiscoveryService implements OnApplicationBootstrap {
     @Inject(AGENT_REGISTRY) private readonly agents: AgentRegistry,
     @Inject(AGENT_OPTIONS) private readonly options: AgentModuleOptions,
     private readonly moduleRef: ModuleRef,
+    @Optional() private readonly ownGenui?: AgentOwnGenui,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -158,6 +160,20 @@ export class AiToolDiscoveryService implements OnApplicationBootstrap {
     // Static functional tools passed straight to `forRoot({ tools })`.
     for (const tool of this.options.tools ?? []) {
       if (this.registerFunctionalTool(tool)) {
+        functional += 1;
+      }
+    }
+
+    // The tool each agent with a UI of its own (`@Agent({ genui })`) draws it with. A name already
+    // taken is an error: skipped like the ones above, the agent would draw with someone else's tool.
+    for (const { agentName, tools } of this.ownGenui?.list() ?? []) {
+      for (const tool of tools) {
+        if (this.registry.has(tool.spec.name)) {
+          throw new Error(
+            `Agent "${agentName}" names its UI tool "${tool.spec.name}", which is already registered.`,
+          );
+        }
+        this.registry.register(tool.spec, tool.handler);
         functional += 1;
       }
     }

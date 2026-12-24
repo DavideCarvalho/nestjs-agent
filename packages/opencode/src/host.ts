@@ -162,6 +162,18 @@ export interface OpenCodeSessionRef {
    */
   agentName?: string;
   persona?: string;
+  /**
+   * What the thread's latest run may draw, when its agent chooses (`@TurnComponents()`): asked once
+   * per run and kept here, so a resumed run and a call landing on another process are held to the
+   * same answer. No `uiComponents` → every component.
+   */
+  turn?: OpenCodeTurnComponents;
+}
+
+/** See {@link OpenCodeSessionRef.turn}. */
+export interface OpenCodeTurnComponents {
+  runId: string;
+  uiComponents?: readonly string[];
 }
 
 /**

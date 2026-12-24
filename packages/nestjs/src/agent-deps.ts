@@ -2,6 +2,7 @@ import type {
   Actor,
   AgentIntake,
   AgentPricingStore,
+  AgentRunInput,
   AgentStore,
   ApprovalPolicy,
   HistoryPolicy,
@@ -28,6 +29,8 @@ import type { StandardSchemaV1 } from '@standard-schema/spec';
 /** Everything `runAgentLoop` needs, minus the per-run `day` the runner stamps. */
 export interface AgentDeps {
   resolveUiCatalog?: ResolveToolUiCatalog;
+  /** The components a turn may draw (`@TurnComponents()`), by name. See `AgentLoopDeps`. */
+  turnComponents?: (input: AgentRunInput) => Promise<readonly string[] | undefined>;
   /** genui `channels`: the channel's prompt block, and what tool pushes were delivered as. */
   uiChannelGuide?: ToolUiChannelGuide;
   actionApprovalMode?: 'blocking' | 'independent';

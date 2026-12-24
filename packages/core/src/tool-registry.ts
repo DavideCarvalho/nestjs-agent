@@ -359,6 +359,7 @@ function describeScopeOf(ctx: AiToolCtx): ToolDescribeScope {
     ...(ctx.threadId ? { threadId: ctx.threadId } : {}),
     ...(ctx.agentName !== undefined ? { agentName: ctx.agentName } : {}),
     ...(ctx.uiCapabilities !== undefined ? { uiCapabilities: ctx.uiCapabilities } : {}),
+    ...(ctx.uiComponents !== undefined ? { uiComponents: ctx.uiComponents } : {}),
     channel: ctx.channel ?? turnChannel(ctx.pageContext),
   };
 }

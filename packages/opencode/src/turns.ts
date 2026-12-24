@@ -66,6 +66,7 @@ import type {
   OpenCodeServer,
   OpenCodeSessionRef,
   OpenCodeSessionStore,
+  OpenCodeTurnComponents,
 } from './host.js';
 import { LOOP_SERVED_KINDS, type OpenCodeToolsTokens } from './mcp.js';
 import {
@@ -226,7 +227,7 @@ export interface OpenCodeToolDispatch {
   /** What the call knows of the turn: who it runs for, as which agent and persona, on what page. */
   input: Pick<
     AgentRunInput,
-    'threadId' | 'actor' | 'agentName' | 'persona' | 'pageContext' | 'model'
+    'threadId' | 'actor' | 'agentName' | 'persona' | 'pageContext' | 'model' | 'uiComponents'
   >;
 }
 
@@ -237,6 +238,23 @@ export class OpenCodeToolNotStartedError extends Error {
   constructor(tool: string, cause: unknown) {
     super(`the tool "${tool}" could not be started: ${errorText(cause, 'error')}`, { cause });
   }
+}
+
+/**
+ * What the session is told of the turn's components, every turn its agent chooses: OpenCode lists the
+ * tools once per session, so their descriptions cannot say it. An entry stays until it is replaced:
+ * emptied once the thread moves to an agent that makes no choice.
+ */
+function componentsNote(
+  turn: OpenCodeTurnComponents | undefined,
+  known: OpenCodeSessionRef | null,
+): string | undefined {
+  if (turn === undefined) return known?.turn !== undefined ? '' : undefined;
+  const names = turn.uiComponents;
+  if (names === undefined)
+    return 'On this turn you may use every UI component your tools describe.';
+  if (names.length === 0) return 'On this turn no UI component is available: do not draw any.';
+  return `On this turn you may use only these UI components: ${names.join(', ')}. A call that uses any other is refused, whatever a tool's description lists.`;
 }
 
 interface LiveTurn {
@@ -498,7 +516,7 @@ export class OpenCodeTurns implements OnApplicationShutdown {
         return undefined;
       }
       return {
-        input: live.input,
+        input: await this.heldToComponents(runId, live.input),
         runId,
         ctx: {
           threadId: live.input.threadId,
@@ -525,7 +543,7 @@ export class OpenCodeTurns implements OnApplicationShutdown {
       ...(known.persona !== undefined ? { persona: known.persona } : {}),
     };
     return {
-      input,
+      input: await this.heldToComponents(runId, input, known),
       runId,
       ctx: {
         threadId,
@@ -533,6 +551,48 @@ export class OpenCodeTurns implements OnApplicationShutdown {
         emitUi: this.uiEmitterFor(input, runId, scope(runId)),
       },
     };
+  }
+
+  /**
+   * Which components `runId` may draw: what its thread's session holds for it, else the agent's
+   * choice, asked now. `undefined` when the agent makes none.
+   */
+  private async componentsOf(
+    runId: string,
+    input: AgentRunInput,
+    known: OpenCodeSessionRef | null,
+  ): Promise<OpenCodeTurnComponents | undefined> {
+    const choose = this.deps.forAgent(input.agentName).turnComponents;
+    if (choose === undefined) return undefined;
+    if (known?.turn?.runId === runId) return known.turn;
+    const uiComponents = await choose(input);
+    return { runId, ...(uiComponents !== undefined ? { uiComponents } : {}) };
+  }
+
+  /** The input a tool call of `runId` runs with: the turn's, held to the components it may draw. */
+  private async heldToComponents(
+    runId: string,
+    input: AgentRunInput,
+    known?: OpenCodeSessionRef,
+  ): Promise<AgentRunInput> {
+    if (this.deps.forAgent(input.agentName).turnComponents === undefined) return input;
+    const session = known ?? (await this.sessions.get(input.threadId));
+    const turn = await this.componentsOf(runId, input, session);
+    return turn?.uiComponents === undefined ? input : { ...input, uiComponents: turn.uiComponents };
+  }
+
+  /** The thread's session, as whom its latest turn ran, and what that turn may draw. */
+  private async saveSession(
+    input: AgentRunInput,
+    { startedAt: _clock, ...session }: SessionHandle,
+    turn: OpenCodeTurnComponents | undefined,
+  ): Promise<void> {
+    await this.sessions.set(input.threadId, {
+      ...session,
+      ...(input.agentName !== undefined ? { agentName: input.agentName } : {}),
+      ...(input.persona !== undefined ? { persona: input.persona } : {}),
+      ...(turn !== undefined ? { turn } : {}),
+    });
   }
 
   /**
@@ -586,6 +646,7 @@ export class OpenCodeTurns implements OnApplicationShutdown {
           ...(input.agentName !== undefined ? { agentName: input.agentName } : {}),
           ...(input.persona !== undefined ? { persona: input.persona } : {}),
           ...(input.pageContext !== undefined ? { pageContext: input.pageContext } : {}),
+          ...(input.uiComponents !== undefined ? { uiComponents: input.uiComponents } : {}),
         },
         this.rolesPolicyFor(input),
         allowed !== undefined ? { allowedTools: allowed } : {},
@@ -755,12 +816,14 @@ export class OpenCodeTurns implements OnApplicationShutdown {
       handle = await this.createSession(runId, input, server, earlier);
       created = true;
     }
-    if (created || known?.agentName !== input.agentName || known?.persona !== input.persona) {
-      await this.sessions.set(input.threadId, {
-        ...handle,
-        ...(input.agentName !== undefined ? { agentName: input.agentName } : {}),
-        ...(input.persona !== undefined ? { persona: input.persona } : {}),
-      });
+    const turn = await this.componentsOf(runId, input, known);
+    if (
+      created ||
+      known?.agentName !== input.agentName ||
+      known?.persona !== input.persona ||
+      known?.turn?.runId !== turn?.runId
+    ) {
+      await this.saveSession(input, handle, turn);
     }
     await this.host.beforePrompt?.({
       input,
@@ -769,7 +832,13 @@ export class OpenCodeTurns implements OnApplicationShutdown {
       client: server.client,
       created,
     });
-    await this.refreshInstructions(runId, input, server.client, handle.sessionId);
+    await this.refreshInstructions(
+      runId,
+      input,
+      server.client,
+      handle.sessionId,
+      componentsNote(turn, known),
+    );
     // The clock travels with the handle (journaled by a durable run) only when a limit reads it.
     const begun: SessionHandle =
       this.limitsFor(input).wallClockMs !== undefined ? { ...handle, startedAt } : handle;
@@ -887,11 +956,13 @@ export class OpenCodeTurns implements OnApplicationShutdown {
     input: AgentRunInput,
     client: OpenCodeClient,
     sessionId: string,
+    components?: string,
   ): Promise<void> {
     const memory = await this.memoryBlock(input);
     const entries: Record<string, string> = {
       [this.settings.systemKey ?? 'aviary.system']: await this.systemPrompt(input),
       ...(memory !== undefined ? { 'aviary.memory': memory } : {}),
+      ...(components !== undefined ? { 'aviary.components': components } : {}),
       ...((await this.host.instructions?.({ input, runId, sessionId })) ?? {}),
     };
     for (const [key, value] of Object.entries(entries)) {
@@ -1273,9 +1344,17 @@ export class OpenCodeTurns implements OnApplicationShutdown {
           : `The user did not approve the action ${ask.action}. Continue without it and explain.`
         : `The user answered your question: ${JSON.stringify('answers' in reply ? reply.answers : {})}. Continue.`;
     const thread = await this.store.getThread(input.threadId);
+    const turn = await this.componentsOf(runId, input, await this.sessions.get(input.threadId));
     const created = await this.createSession(runId, input, server, thread?.messages ?? [], note);
     const handle: SessionHandle = { ...created, ...(startedAt !== undefined ? { startedAt } : {}) };
-    await this.refreshInstructions(runId, input, server.client, handle.sessionId);
+    await this.saveSession(input, handle, turn);
+    await this.refreshInstructions(
+      runId,
+      input,
+      server.client,
+      handle.sessionId,
+      componentsNote(turn, null),
+    );
     this.drop(runId);
     const live = await this.ensureLive(runId, input, handle, false, spent);
     // The old request's card settles as decided; OpenCode is told in the note.

@@ -20,6 +20,8 @@ export interface ActionProposalExecutionContext {
   persona?: string;
   requestId: string;
   uiCapabilities?: UiCapabilities;
+  /** The components the proposing turn could draw (`AgentRunInput.uiComponents`). */
+  uiComponents?: readonly string[];
   pageContext?: PageContext;
   /**
    * Set when a PERSONAL AGENT (`personal_agent`, e.g. a Poppy conversation) proposed it: the roles

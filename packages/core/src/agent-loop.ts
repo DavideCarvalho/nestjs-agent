@@ -186,6 +186,11 @@ export interface AgentLoopDeps<TOutput = unknown> {
   actionApprovalMode?: ActionApprovalMode;
   resolveUiCatalog?: ResolveToolUiCatalog;
   /**
+   * The names of the components this turn may draw, or `undefined` for every one. Asked once, inside
+   * the `components:resolve` checkpoint. Undefined → no choice is made, and no checkpoint spent.
+   */
+  turnComponents?: (input: AgentRunInput) => Promise<readonly string[] | undefined>;
+  /**
    * genui `channels`: on a channel the server draws for (WhatsApp, Telegram, email), a prompt block
    * saying how each component reaches the user there, and — on each tool result that pushed UI —
    * `delivered`, what the user actually received. Undefined → neither.
@@ -873,6 +878,7 @@ async function resolveSystemPrompt(
         threadId: input.threadId,
         ...(input.agentName !== undefined ? { agentName: input.agentName } : {}),
         ...(input.uiCapabilities !== undefined ? { uiCapabilities: input.uiCapabilities } : {}),
+        ...(input.uiComponents !== undefined ? { uiComponents: input.uiComponents } : {}),
         channel: turnChannel(input.pageContext),
       })
       .catch(() => undefined);
@@ -1691,6 +1697,7 @@ function toolContext(deps: AgentLoopDeps, input: AgentRunInput, hooks: AgentLoop
     ...(input.persona !== undefined ? { persona: input.persona } : {}),
     ...(input.pageContext !== undefined ? { pageContext: input.pageContext } : {}),
     ...(input.uiCapabilities !== undefined ? { uiCapabilities: input.uiCapabilities } : {}),
+    ...(input.uiComponents !== undefined ? { uiComponents: input.uiComponents } : {}),
     channel: turnChannel(input.pageContext),
     ...(deps.host !== undefined ? { host: deps.host } : {}),
     ...(hooks.abortSignal !== undefined ? { abortSignal: hooks.abortSignal } : {}),
@@ -2299,6 +2306,7 @@ async function claimToolCall(
           ...(input.persona !== undefined ? { persona: input.persona } : {}),
           ...(input.pageContext !== undefined ? { pageContext: input.pageContext } : {}),
           ...(input.uiCapabilities !== undefined ? { uiCapabilities: input.uiCapabilities } : {}),
+          ...(input.uiComponents !== undefined ? { uiComponents: input.uiComponents } : {}),
           // A personal agent's proposal keeps the roles that gated it, so the worker — which
           // re-resolves the requester as the whole account — runs it under the same gate.
           ...(isPersonalAgent(input.actor)
@@ -2665,6 +2673,7 @@ async function invokeClaimedTool(
         ...(input.persona !== undefined ? { persona: input.persona } : {}),
         ...(input.pageContext !== undefined ? { pageContext: input.pageContext } : {}),
         ...(input.uiCapabilities !== undefined ? { uiCapabilities: input.uiCapabilities } : {}),
+        ...(input.uiComponents !== undefined ? { uiComponents: input.uiComponents } : {}),
       };
       const envelope: ToolStepEnvelope = {
         toolName: call.name,
@@ -3443,10 +3452,23 @@ async function runAgentLoopBody<TOutput>(
         undefined);
   // From here on the input names the persona the turn actually runs under — none, when the one it
   // asked for is no longer declared — so provenance and tool context never claim one that did not apply.
-  const input: AgentRunInput =
+  const identified: AgentRunInput =
     persona === undefined || persona.id !== requested.persona
       ? withoutPersona(requested)
       : requested;
+  // Which components the turn may draw, asked once and journaled, so a resumed run is held to the
+  // answer it started with. Only an agent that declares the choice spends a position here.
+  const chooseComponents = boundDeps.turnComponents;
+  const chosen =
+    chooseComponents === undefined
+      ? undefined
+      : await hooks.step('components:resolve', async () => ({
+          names: (await chooseComponents(identified)) ?? null,
+        }));
+  const input: AgentRunInput =
+    chosen === undefined || chosen.names === null
+      ? identified
+      : { ...identified, uiComponents: chosen.names };
   // A turn with a selected model runs EVERY call it makes on it — the answer, a structured-output
   // pass, the follow-ups — and labels its usage with it when the provider reports no model id.
   const deps: AgentLoopDeps<TOutput> =
@@ -3803,6 +3825,7 @@ async function runAgentLoopBody<TOutput>(
           ...(input.persona !== undefined ? { persona: input.persona } : {}),
           ...(input.pageContext !== undefined ? { pageContext: input.pageContext } : {}),
           ...(input.uiCapabilities !== undefined ? { uiCapabilities: input.uiCapabilities } : {}),
+          ...(input.uiComponents !== undefined ? { uiComponents: input.uiComponents } : {}),
         },
         ...(gated ? { bufferOutput: true } : {}),
         ...(input.model !== undefined ? { model: input.model } : {}),
@@ -3826,6 +3849,7 @@ async function runAgentLoopBody<TOutput>(
                 ...(input.uiCapabilities !== undefined
                   ? { uiCapabilities: input.uiCapabilities }
                   : {}),
+                ...(input.uiComponents !== undefined ? { uiComponents: input.uiComponents } : {}),
                 channel: turnChannel(input.pageContext),
                 ...(input.agentName !== undefined ? { agentName: input.agentName } : {}),
               },
@@ -3862,6 +3886,7 @@ async function runAgentLoopBody<TOutput>(
             threadId: input.threadId,
             ...(input.agentName !== undefined ? { agentName: input.agentName } : {}),
             ...(input.uiCapabilities !== undefined ? { uiCapabilities: input.uiCapabilities } : {}),
+            ...(input.uiComponents !== undefined ? { uiComponents: input.uiComponents } : {}),
             channel: turnChannel(input.pageContext),
           }),
         );

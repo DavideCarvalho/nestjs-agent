@@ -4,17 +4,20 @@ import {
   type AgentDefinition,
   type AgentDelegation,
   AgentRegistry,
+  type ChooseTurnComponents,
   type PromptBuilder,
   type PromptContext,
   type PromptContributor,
 } from '@dudousxd/nestjs-agent-core';
-import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnModuleInit, Optional } from '@nestjs/common';
 import { DiscoveryService, MetadataScanner } from '@nestjs/core';
 import { type AgentOptions, readAgentMetadata } from '../decorator/agent.decorator.js';
 import {
   SYSTEM_PROMPT_CONTRIBUTOR_METADATA,
   SYSTEM_PROMPT_METADATA,
 } from '../decorator/system-prompt.decorator.js';
+import { TURN_COMPONENTS_METADATA } from '../decorator/turn-components.decorator.js';
+import { AgentOwnGenui } from '../genui/agent-own-genui.js';
 
 /**
  * Populates the {@link AgentRegistry} from `@Agent`-decorated providers and collects every
@@ -31,9 +34,10 @@ export class AgentDiscoveryService implements OnModuleInit {
     private readonly scanner: MetadataScanner,
     @Inject(AGENT_REGISTRY) private readonly registry: AgentRegistry,
     @Inject(AGENT_PROMPT_CONTRIBUTORS) private readonly contributors: PromptContributor[],
+    @Optional() private readonly ownGenui?: AgentOwnGenui,
   ) {}
 
-  onModuleInit(): void {
+  async onModuleInit(): Promise<void> {
     for (const wrapper of this.discovery.getProviders()) {
       const instance = wrapper.instance;
       if (instance === null || typeof instance !== 'object') {
@@ -42,10 +46,21 @@ export class AgentDiscoveryService implements OnModuleInit {
       const meta = readAgentMetadata(instance.constructor);
       if (meta !== undefined) {
         this.registry.register(this.definitionFrom(instance, meta));
+        await this.addGenui(meta);
       }
       this.collectContributors(instance);
     }
     this.assertPersonas(this.registry.list());
+  }
+
+  private async addGenui(meta: AgentOptions): Promise<void> {
+    if (meta.genui === undefined) return;
+    if (meta.tools === undefined) {
+      throw new Error(
+        `Agent "${meta.name}" declares genui but no tools. List the tools it uses: without a list it is offered every tool, other UI tools included.`,
+      );
+    }
+    await this.ownGenui?.add(meta.name, meta.genui);
   }
 
   /** Build the internal {@link AgentDefinition} from an `@Agent` instance and its options. */
@@ -55,6 +70,7 @@ export class AgentDiscoveryService implements OnModuleInit {
       promptMethod !== undefined
         ? (ctx: PromptContext) => promptMethod(ctx) as string | Promise<string>
         : (meta.systemPrompt ?? 'You are a helpful assistant.');
+    const turnComponents = this.methodWith(instance, TURN_COMPONENTS_METADATA);
     return {
       name: meta.name,
       ...(meta.description !== undefined ? { description: meta.description } : {}),
@@ -78,6 +94,9 @@ export class AgentDiscoveryService implements OnModuleInit {
       ...(meta.handoff !== undefined ? { delegatesTo: this.handoffEdges(meta) } : {}),
       ...(meta.personas !== undefined ? { personas: meta.personas } : {}),
       ...(meta.defaultPersona !== undefined ? { defaultPersona: meta.defaultPersona } : {}),
+      ...(turnComponents !== undefined
+        ? { turnComponents: (turn) => turnComponents(turn) as ReturnType<ChooseTurnComponents> }
+        : {}),
     };
   }
 
@@ -170,7 +189,7 @@ export class AgentDiscoveryService implements OnModuleInit {
   private methodWith(
     instance: object,
     metadataKey: symbol,
-  ): ((ctx: PromptContext) => unknown) | undefined {
+  ): ((ctx: unknown) => unknown) | undefined {
     const prototype = Object.getPrototypeOf(instance) as object;
     for (const name of this.scanner.getAllMethodNames(prototype)) {
       if (Reflect.getMetadata(metadataKey, prototype, name) === true) {
@@ -181,15 +200,11 @@ export class AgentDiscoveryService implements OnModuleInit {
   }
 
   /** Bind a named method to its instance, guarding that it is actually a function. */
-  private boundMethod(
-    instance: object,
-    name: string,
-  ): ((ctx: PromptContext) => unknown) | undefined {
+  private boundMethod(instance: object, name: string): ((ctx: unknown) => unknown) | undefined {
     const candidate = (instance as Record<string, unknown>)[name];
     if (typeof candidate !== 'function') {
       return undefined;
     }
-    return (ctx: PromptContext) =>
-      (candidate as (ctx: PromptContext) => unknown).call(instance, ctx);
+    return (ctx: unknown) => (candidate as (ctx: unknown) => unknown).call(instance, ctx);
   }
 }

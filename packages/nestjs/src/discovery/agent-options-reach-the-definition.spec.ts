@@ -1,10 +1,12 @@
 import { AGENT_REGISTRY, type AgentRegistry } from '@dudousxd/nestjs-agent-core';
+import { defineCatalog } from '@dudousxd/nestjs-agent-core/genui';
 import { FakeModelProvider, InMemoryAgentStore } from '@dudousxd/nestjs-agent-testing';
 import { Injectable } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { describe, expect, it } from 'vitest';
 import { AgentModule } from '../agent.module.js';
 import { Agent, type AgentOptions } from '../decorator/agent.decorator.js';
+import { AgentOwnGenui } from '../genui/agent-own-genui.js';
 import { HeaderActorResolver } from '../resolver/header-actor-resolver.js';
 
 @Agent({ name: 'target' })
@@ -49,6 +51,7 @@ const EVERY_AGENT_OPTION: Required<AgentOptions> = {
     { id: 'terse', label: 'Terse', systemPrompt: 'Be terse.', allowedTools: ['getWeather'] },
   ],
   defaultPersona: 'terse',
+  genui: { tool: 'show_screen', catalog: defineCatalog([]) },
 };
 
 @Agent(EVERY_AGENT_OPTION)
@@ -106,6 +109,8 @@ describe('@Agent options reaching the registered definition', () => {
     expect(definition?.outputSchema).toBeDefined();
     // `handoff` becomes delegation edges; a bare class resolves to the agent's name.
     expect(definition?.delegatesTo).toEqual(['target']);
+    // `genui` is not part of the definition: it holds live tools, kept by the agents' UI registry.
+    expect(app.get(AgentOwnGenui).get('fully-specified')?.toolName).toBe('show_screen');
 
     await app.close();
   });

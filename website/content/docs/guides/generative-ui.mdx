@@ -234,6 +234,58 @@ narrowing applies to the client's
 
 In a test, `overrideProvider(GenuiCatalogResolver).useValue({ resolve: () => testCatalog })`.
 
+## One agent's own UI [#per-agent]
+
+`AgentGenuiModule` serves every agent. An agent that draws something of its own (a guided form, a
+review screen) declares it on the class, with its own components, sandbox and tool:
+
+```ts
+@Agent({
+  name: 'setup',
+  tools: ['save_answer'],
+  genui: {
+    tool: 'show_screen',
+    catalog: setupCatalog,
+    sandbox: { kit: true, instructions: 'Use for tables and for comparing.' },
+    terminal: true,
+  },
+})
+@Injectable()
+export class SetupAgent {
+  constructor(private readonly progress: SetupProgress) {}
+
+  @TurnComponents()
+  async components(turn: TurnScope): Promise<TurnComponentsChoice> {
+    const section = await this.progress.of(turn.threadId);
+    return section === 'connections' ? { except: ['Sandbox'] } : 'all';
+  }
+}
+```
+
+- `tool` is added to the agent's `tools` and offered to no other agent. `tools` is required next to
+  `genui`, so the module's UI tools are not offered beside it. A tool name already taken fails the boot.
+- Without `sandbox`, the agent composes screens from `catalog` only.
+- What the agent pushes is checked against its own catalog, also when one of your tools pushes it with
+  `ctx.emitUi`.
+- `GET <base>/config` answers for the whole page: the module's sandbox kit first, then the agents'.
+  Register the sandbox renderer in the browser as usual.
+
+### Components per turn [#per-turn]
+
+A `@TurnComponents()` method says which components a turn may draw: `'all'`, `{ except: [...] }` or
+`{ only: [...] }`. It also works for an agent that uses the module's catalog.
+
+It is asked once, when the turn begins, and the answer is kept with the run, so a resumed turn is held
+to it. A component left out is not described to the model, and a call that uses it is refused with an
+error the model can act on. A name the agent does not declare fails the turn, so a misspelt `except`
+never allows what it meant to leave out. `internal` components are not affected.
+
+On the OpenCode engine, tools are listed once per session, so the turn's choice is written to the
+session's instructions (`aviary.components`) and enforced on each call.
+
+Adding the method to an agent adds a checkpoint to its durable runs: let the runs in flight finish
+before you deploy it.
+
 <Callout type="info">
 Under the hood this is the core's `ToolHandler.describe(scope)`: a hook any tool can implement to
 vary its model-facing description and schema per turn. Without Nest, `genuiTools(catalog, {
