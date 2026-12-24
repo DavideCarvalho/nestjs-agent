@@ -174,7 +174,7 @@
   },
   "devDependencies": {
     "@a2ui/web_core": "0.18.0",
-    "@ag-ui/client": "1.0.5",
+    "@ag-ui/client": "1.0.6",
     "@ag-ui/core": "1.0.5",
     "@dudousxd/durable-worker": "0.24.0",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
