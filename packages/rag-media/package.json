@@ -51,14 +51,14 @@
     "reflect-metadata": "^0.2.0"
   },
   "dependencies": {
-    "@dudousxd/nestjs-diagnostics": "^0.13.0 || ^1.0.0"
+    "@dudousxd/nestjs-diagnostics": "0.13.0"
   },
   "devDependencies": {
     "@dudousxd/nestjs-agent-core": "workspace:*",
     "@dudousxd/nestjs-agent-rag": "workspace:*",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
-    "@nestjs/common": "^12.7.0",
-    "reflect-metadata": "^0.2.2",
+    "@nestjs/common": "12.7.1",
+    "reflect-metadata": "0.2.2",
     "tsup": "9.0.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
