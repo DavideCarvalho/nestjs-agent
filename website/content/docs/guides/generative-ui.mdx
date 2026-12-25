@@ -255,7 +255,7 @@ export class SetupAgent {
   constructor(private readonly progress: SetupProgress) {}
 
   @TurnComponents()
-  async components(turn: TurnScope): Promise<TurnComponentsChoice> {
+  async components(turn: TurnScope): Promise<TurnComponentsChoice<typeof setupCatalog, 'Sandbox'>> {
     const section = await this.progress.of(turn.threadId);
     return section === 'connections' ? { except: ['Sandbox'] } : 'all';
   }
@@ -279,6 +279,12 @@ It is asked once, when the turn begins, and the answer is kept with the run, so 
 to it. A component left out is not described to the model, and a call that uses it is refused with an
 error the model can act on. A name the agent does not declare fails the turn, so a misspelt `except`
 never allows what it meant to leave out. `internal` components are not affected.
+
+Typed by the catalog, as above, a wrong name is a compile error and the editor completes the right ones.
+The second argument names what is declared outside the catalog: the sandbox. Write the type on the
+method: a decorator cannot read it from `@Agent`. A bare `TurnComponentsChoice` takes any string, and
+so does a catalog whose names the types lost: a component whose props type is written out needs its
+name too, `defineComponent<Props, 'ReviewList'>({ … })`.
 
 On the OpenCode engine, tools are listed once per session, so the turn's choice is written to the
 session's instructions (`aviary.components`) and enforced on each call.

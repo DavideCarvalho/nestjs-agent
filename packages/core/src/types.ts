@@ -2,6 +2,7 @@ import type { StandardSchemaV1 } from '@standard-schema/spec';
 import type { ClaimedActionApproval } from './action-proposal-approval.js';
 import type { AgentIntake, ElicitationReply } from './elicitation.js';
 import type { UiCapabilities } from './genui/capabilities.js';
+import type { Catalog } from './genui/catalog.js';
 import type { SandboxClientConfig } from './genui/sandbox-kit.js';
 import type { ActionProposalOutcome } from './spi/action-proposal-outcome-store.js';
 import type { ChatQueueState } from './spi/chat-queue.js';
@@ -500,9 +501,22 @@ export interface TurnScope {
 /**
  * Which of the components declared for an agent a turn may draw: all of them, all but some, or only
  * some. It chooses among what is declared and never adds: a name that is not declared is an error.
+ *
+ * Give it the agent's catalog to have the names checked as they are written, plus the name of what is
+ * declared outside it: `TurnComponentsChoice<typeof setupCatalog, 'Sandbox'>`. Bare, any name compiles
+ * and a wrong one fails the turn.
  */
-export type TurnComponentsChoice =
-  'all' | { except: readonly string[] } | { only: readonly string[] };
+export type TurnComponentsChoice<
+  From extends Catalog | string = string,
+  Also extends string = never,
+> =
+  | 'all'
+  | { except: readonly (ComponentNameOf<From> | Also)[] }
+  | { only: readonly (ComponentNameOf<From> | Also)[] };
+
+/** The component names a catalog's type holds (`string` when it lost them). */
+export type ComponentNameOf<From extends Catalog | string> =
+  From extends Catalog<infer Name> ? Name : Extract<From, string>;
 
 /** An agent's choice of components for one turn. Asked once, when the turn begins. */
 export type ChooseTurnComponents = (

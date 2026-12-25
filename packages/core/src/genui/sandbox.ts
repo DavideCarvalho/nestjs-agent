@@ -580,9 +580,9 @@ export type SandboxThemeSource =
   | readonly string[]
   | (() => Record<string, string> | readonly string[] | undefined);
 
-export interface DefineSandboxOptions {
+export interface DefineSandboxOptions<Name extends string = string> {
   /** Component name. Default `Sandbox`. */
-  name?: string;
+  name?: Name;
   /** Replaces the model-facing description (keep the "last resort" rule in it). */
   description?: string;
   /** Extra rules appended to the description (house style, what the app wants from it). */
@@ -619,7 +619,10 @@ export interface SandboxView {
 }
 
 /** A sandbox definition: a {@link ComponentDefinition} that carries its {@link SandboxPolicy}. */
-export type SandboxDefinition = ComponentDefinition<SandboxProps> & {
+export type SandboxDefinition<Name extends string = string> = ComponentDefinition<
+  SandboxProps,
+  Name
+> & {
   readonly sandbox: SandboxPolicy;
   /** Theme and kit, as the definition was given them. */
   readonly sandboxView?: SandboxView;
@@ -703,7 +706,9 @@ const jsxSchema: JsonSchema = {
  * const catalog = defineCatalog([...myComponents, defineSandbox({ policy: { allow: { images: ['https://tile.openstreetmap.org'] } } })])
  * ```
  */
-export function defineSandbox(options: DefineSandboxOptions = {}): SandboxDefinition {
+export function defineSandbox<const Name extends string = typeof SANDBOX_COMPONENT>(
+  options: DefineSandboxOptions<Name> = {},
+): SandboxDefinition<Name> {
   const policy = options.policy ?? {};
   assertSandboxPolicy(policy);
   const kitOn = options.kit !== undefined && options.kit !== false;
@@ -720,8 +725,9 @@ export function defineSandbox(options: DefineSandboxOptions = {}): SandboxDefini
   // server has yet to resolve (`kit: true`).
   const jsxAllowed = () =>
     kitOn && (docsSource === undefined || resolveSource(docsSource)?.jsx === true);
-  const definition = defineComponent<SandboxProps>({
-    name: options.name ?? SANDBOX_COMPONENT,
+  const definition = defineComponent<SandboxProps, Name>({
+    // Left out, `Name` is its default: the literal.
+    name: options.name ?? (SANDBOX_COMPONENT as Name),
     // The code, parsed before the call is accepted: a view the frame cannot draw is refused with
     // where and how to fix it (see validateSandboxCode).
     check: async (props): Promise<GenuiCheck[]> => {
@@ -773,7 +779,7 @@ export function defineSandbox(options: DefineSandboxOptions = {}): SandboxDefini
       get: () => (resolveSource(docsSource)?.jsx === true ? withJsx : sandboxSchema),
     });
   }
-  return Object.freeze(result) as SandboxDefinition;
+  return Object.freeze(result) as SandboxDefinition<Name>;
 }
 
 /**
@@ -826,7 +832,7 @@ export function sandboxDrawsJsx(props: Pick<SandboxProps, 'jsx' | 'html'>): bool
 }
 
 /** The builtin sandbox: no network, default limits. */
-export const Sandbox: SandboxDefinition = defineSandbox();
+export const Sandbox: SandboxDefinition<typeof SANDBOX_COMPONENT> = defineSandbox();
 
 /** The sandbox policy a definition carries (`{}` for a component that is not a sandbox). */
 export function sandboxPolicyOf(definition: unknown): SandboxPolicy | undefined {

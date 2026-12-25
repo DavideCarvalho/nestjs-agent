@@ -106,7 +106,7 @@ function bar(value: number, max: number, width = 20): string {
   return '█'.repeat(n) || '▏';
 }
 
-export const DataTable = defineComponent<Props>({
+export const DataTable = defineComponent<Props, 'DataTable'>({
   name: 'DataTable',
   title: 'Data table',
   description:
@@ -135,7 +135,7 @@ export const DataTable = defineComponent<Props>({
   fallbackText: (props) => `${heading(props)}${textTable(props.columns ?? [], props.rows ?? [])}`,
 });
 
-export const Chart = defineComponent<Props>({
+export const Chart = defineComponent<Props, 'Chart'>({
   name: 'Chart',
   title: 'Chart',
   description:
@@ -204,7 +204,7 @@ function chartText(props: Props): string {
   return `${heading(props)}\`\`\`\n${lines.join('\n')}\n\`\`\``;
 }
 
-export const KpiCards = defineComponent<Props>({
+export const KpiCards = defineComponent<Props, 'KpiCards'>({
   name: 'KpiCards',
   title: 'KPI cards',
   description: 'A few key numbers (metrics, totals, counts) as cards.',
@@ -236,7 +236,7 @@ export const KpiCards = defineComponent<Props>({
       .join('\n')}`,
 });
 
-export const SourceCards = defineComponent<Props>({
+export const SourceCards = defineComponent<Props, 'SourceCards'>({
   name: 'SourceCards',
   title: 'Sources',
   description: 'The documents, pages or links an answer is based on, as cards.',
@@ -261,7 +261,7 @@ export const SourceCards = defineComponent<Props>({
       .join('\n')}`,
 });
 
-export const Checklist = defineComponent<Props>({
+export const Checklist = defineComponent<Props, 'Checklist'>({
   name: 'Checklist',
   title: 'Checklist',
   description: 'Steps or a to-do list with done/not-done state.',
@@ -284,7 +284,7 @@ export const Checklist = defineComponent<Props>({
       .join('\n')}`,
 });
 
-export const Timeline = defineComponent<Props>({
+export const Timeline = defineComponent<Props, 'Timeline'>({
   name: 'Timeline',
   title: 'Timeline',
   description: 'Events in chronological order (the history of a project, an incident, a deal).',
@@ -307,7 +307,7 @@ export const Timeline = defineComponent<Props>({
       .join('\n')}`,
 });
 
-export const CodeBlock = defineComponent<Props>({
+export const CodeBlock = defineComponent<Props, 'CodeBlock'>({
   name: 'CodeBlock',
   title: 'Code',
   description: 'A code snippet or file excerpt with syntax highlighting.',
@@ -315,7 +315,7 @@ export const CodeBlock = defineComponent<Props>({
   fallbackText: (props) => `${heading(props)}\`\`\`\n${s(props.code)}\n\`\`\``,
 });
 
-export const Diff = defineComponent<Props>({
+export const Diff = defineComponent<Props, 'Diff'>({
   name: 'Diff',
   title: 'Diff',
   description: 'A before/after change to a text or code file, as a line diff.',
@@ -326,7 +326,7 @@ export const Diff = defineComponent<Props>({
       .join('\n')}\n\`\`\``,
 });
 
-export const Callout = defineComponent<Props>({
+export const Callout = defineComponent<Props, 'Callout'>({
   name: 'Callout',
   title: 'Callout',
   description: 'A short note, warning or success message, emphasized.',
@@ -342,7 +342,7 @@ export const Callout = defineComponent<Props>({
     `${props.tone === 'warning' || props.tone === 'danger' ? ':warning: ' : ':information_source: '}${heading(props)}${s(props.text)}`,
 });
 
-export const Stack = defineComponent<Props>({
+export const Stack = defineComponent<Props, 'Stack'>({
   name: 'Stack',
   title: 'Stack',
   description: 'Lays its children out vertically (or horizontally with direction=row).',
@@ -351,7 +351,7 @@ export const Stack = defineComponent<Props>({
   fallbackText: () => '',
 });
 
-export const Card = defineComponent<Props>({
+export const Card = defineComponent<Props, 'Card'>({
   name: 'Card',
   title: 'Card',
   description: 'A box with an optional title around its children.',
@@ -361,7 +361,7 @@ export const Card = defineComponent<Props>({
     props.title ? `*${s(props.title)}*${props.subtitle ? ` — ${s(props.subtitle)}` : ''}` : '',
 });
 
-export const Heading = defineComponent<Props>({
+export const Heading = defineComponent<Props, 'Heading'>({
   name: 'Heading',
   title: 'Heading',
   description: 'A heading.',
@@ -369,7 +369,7 @@ export const Heading = defineComponent<Props>({
   fallbackText: (props) => `*${s(props.text)}*`,
 });
 
-export const Text = defineComponent<Props>({
+export const Text = defineComponent<Props, 'Text'>({
   name: 'Text',
   title: 'Text',
   description: 'A paragraph of plain text (no markdown).',
@@ -377,7 +377,7 @@ export const Text = defineComponent<Props>({
   fallbackText: (props) => s(props.text),
 });
 
-export const Badge = defineComponent<Props>({
+export const Badge = defineComponent<Props, 'Badge'>({
   name: 'Badge',
   title: 'Badge',
   description: 'A small label.',
@@ -391,7 +391,7 @@ export const Badge = defineComponent<Props>({
   fallbackText: (props) => `[${s(props.text)}]`,
 });
 
-export const Link = defineComponent<Props>({
+export const Link = defineComponent<Props, 'Link'>({
   name: 'Link',
   title: 'Link',
   description: 'A link to an http(s) URL.',
@@ -399,7 +399,7 @@ export const Link = defineComponent<Props>({
   fallbackText: (props) => `<${s(props.url)}|${s(props.text || props.url)}>`,
 });
 
-export const Image = defineComponent<Props>({
+export const Image = defineComponent<Props, 'Image'>({
   name: 'Image',
   title: 'Image',
   description: 'An image from an https URL.',
@@ -407,8 +407,20 @@ export const Image = defineComponent<Props>({
   fallbackText: (props) => s(props.url),
 });
 
+/** The names in {@link BUILTIN_COMPONENTS}. */
+export type BuiltinComponentName =
+  | 'DataTable'
+  | 'Chart'
+  | 'KpiCards'
+  | 'SourceCards'
+  | 'Checklist'
+  | 'Timeline'
+  | 'CodeBlock'
+  | 'Diff'
+  | 'Callout';
+
 /** Content components: data a model shows. */
-export const BUILTIN_COMPONENTS: readonly ComponentDefinition<Props>[] = [
+export const BUILTIN_COMPONENTS: readonly ComponentDefinition<Props, BuiltinComponentName>[] = [
   DataTable,
   Chart,
   KpiCards,
@@ -420,8 +432,12 @@ export const BUILTIN_COMPONENTS: readonly ComponentDefinition<Props>[] = [
   Callout,
 ];
 
+/** The names in {@link LAYOUT_COMPONENTS}. */
+export type LayoutComponentName =
+  'Stack' | 'Card' | 'Heading' | 'Text' | 'Badge' | 'Link' | 'Image';
+
 /** Layout and text primitives, mostly for composing trees (`Stack`, `Card` take children). */
-export const LAYOUT_COMPONENTS: readonly ComponentDefinition<Props>[] = [
+export const LAYOUT_COMPONENTS: readonly ComponentDefinition<Props, LayoutComponentName>[] = [
   Stack,
   Card,
   Heading,
