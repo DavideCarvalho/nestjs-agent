@@ -88,7 +88,7 @@ importers:
         version: 0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
       '@dudousxd/nestjs-durable':
         specifier: '>=0.70.2 <2.0.0'
-        version: 0.70.2(2ca149f1e40dcce715b2ebc26528b196)
+        version: 0.70.2(df6d9e02b67b16a1c62b796536c14b42)
       '@dudousxd/nestjs-durable-core':
         specifier: '>=0.108.0 <2.0.0'
         version: 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
@@ -616,7 +616,7 @@ importers:
         version: 2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
       '@dudousxd/nestjs-durable':
         specifier: ^0.70.2
-        version: 0.70.2(2ca149f1e40dcce715b2ebc26528b196)
+        version: 0.70.2(df6d9e02b67b16a1c62b796536c14b42)
       '@dudousxd/nestjs-durable-core':
         specifier: ^0.108.0
         version: 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
@@ -634,7 +634,7 @@ importers:
         version: 0.11.0(@dudousxd/nestjs-media-core@0.14.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/storage@0.0.5(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(reflect-metadata@0.2.2))(@nestjs/storage@0.0.5(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0(@noble/hashes@1.8.2))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))
       '@nestjs/ai':
         specifier: ^1.0.0
-        version: 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/resilience@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/testing@12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1))(@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(ai@7.1.5(zod@4.6.7))(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        version: 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/resilience@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/testing@12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1))(@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(ai@7.1.5(zod@4.6.7))(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/authorization':
         specifier: ^1.0.0
         version: 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -664,7 +664,7 @@ importers:
         version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
       '@nestjs/workflows':
         specifier: ^1.0.0
-        version: 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        version: 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@types/express':
         specifier: 5.0.6
         version: 5.0.6
@@ -685,7 +685,7 @@ importers:
         version: 6.2.0
       nestjs-agent-before:
         specifier: npm:@dudousxd/nestjs-agent@4.2.1
-        version: '@dudousxd/nestjs-agent@4.2.1(b07077fece297a7fd37800bdc36ac113)'
+        version: '@dudousxd/nestjs-agent@4.2.1(12d98c8cb7a867f61d05449f8e6e4fb5)'
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -722,7 +722,7 @@ importers:
         version: link:../testing
       '@dudousxd/nestjs-durable':
         specifier: ^0.70.2
-        version: 0.70.2(2ca149f1e40dcce715b2ebc26528b196)
+        version: 0.70.2(df6d9e02b67b16a1c62b796536c14b42)
       '@dudousxd/nestjs-durable-core':
         specifier: ^0.108.0
         version: 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
@@ -868,7 +868,7 @@ importers:
         version: 8.23.1
       drizzle-orm:
         specifier: 0.45.4
-        version: 0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0)
+        version: 0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0)
       pg:
         specifier: 8.23.1
         version: 8.23.1
@@ -1051,7 +1051,7 @@ importers:
         version: 13.2.0
       drizzle-orm:
         specifier: ^0.45.4
-        version: 0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0)
+        version: 0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0)
       mysql2:
         specifier: 3.27.0
         version: 3.27.0(@types/node@26.6.12)
@@ -1086,17 +1086,17 @@ importers:
         specifier: ^7.2.14
         version: 7.2.14(dataloader@2.2.3)
       '@mikro-orm/mysql':
-        specifier: 7.2.15
-        version: 7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@types/node@26.6.12)
+        specifier: 7.2.16
+        version: 7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@types/node@26.6.12)
       '@mikro-orm/nestjs':
         specifier: ^7.1.0
         version: 7.1.0(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
       '@mikro-orm/postgresql':
-        specifier: 7.2.15
-        version: 7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))
+        specifier: 7.2.16
+        version: 7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))
       '@mikro-orm/sqlite':
-        specifier: 7.2.15
-        version: 7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))
+        specifier: 7.2.16
+        version: 7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))
       '@nestjs/common':
         specifier: ^12.7.0
         version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -2195,11 +2195,11 @@ packages:
       dataloader:
         optional: true
 
-  '@mikro-orm/mysql@7.2.15':
-    resolution: {integrity: sha512-SOnhoDXwzh7nMlDAxJ7onYTdULjeaSWKgmRzuNevsadODtLtbzvd8sMMOKGJR5WRg2pEHX20cK7juq3qGtDVbw==}
+  '@mikro-orm/mysql@7.2.16':
+    resolution: {integrity: sha512-xpvUbNsnHS8nQloobldZYYyTp/u0QxpPNsRwCOdCebf1iaLbJ8c/KJW5OcMrsY4qAFXT37iObp2xwtXPxQTn+A==}
     engines: {node: '>= 22.17.0'}
     peerDependencies:
-      '@mikro-orm/core': 7.2.15
+      '@mikro-orm/core': 7.2.16
 
   '@mikro-orm/nestjs@7.1.0':
     resolution: {integrity: sha512-S7UXOR4jYtl+lSl23GxQNoWaI3naf5WGUaWMjqZ1o+xcp+fha8une9Yu3qEizZNA+iulE4qA+yaB6sKnA67fbw==}
@@ -2210,23 +2210,23 @@ packages:
       '@nestjs/core': ^11.0.5 || ^12.0.0
       reflect-metadata: ^0.1.0 || ^0.2.0
 
-  '@mikro-orm/postgresql@7.2.15':
-    resolution: {integrity: sha512-e//ND/4wVIWG9Pj/VTvHAyrRP3lPJ6hRXfhhi6LgYVdkDmwt787NSZS51bgAGpzK4PORbuWq/WgZrciIgqgBcg==}
+  '@mikro-orm/postgresql@7.2.16':
+    resolution: {integrity: sha512-ank46jN5TD2FvFHBbQs0ThHV9KBKAxldp3qvMYq4fxzuM5unzaNY9RX7lBzj/1XEHU3riq+IBymLA7+/z9HAeA==}
     engines: {node: '>= 22.17.0'}
     peerDependencies:
-      '@mikro-orm/core': 7.2.15
+      '@mikro-orm/core': 7.2.16
 
-  '@mikro-orm/sql@7.2.15':
-    resolution: {integrity: sha512-iGlM/LMfFgg+UijZNmdM4z38X2kLea7EpxxLZdcSVvgrkGFBNw8srtIpnzTUxJ41/M4/lEma3aMZiZMgPGkYCQ==}
+  '@mikro-orm/sql@7.2.16':
+    resolution: {integrity: sha512-GNPt2/3GESMbQcq87Ad7rDTGtbsG8voRNYflbk4gv/EFJtXDCt7xIf6QPgLv7bedmG50T8GInNRb5zlDoUdKCw==}
     engines: {node: '>= 22.17.0'}
     peerDependencies:
-      '@mikro-orm/core': 7.2.15
+      '@mikro-orm/core': 7.2.16
 
-  '@mikro-orm/sqlite@7.2.15':
-    resolution: {integrity: sha512-3B1qXD3zPRiuiDQVE8f0KH0A/uTpigTED9sG7SwZBwaZzz0uP0TF7MY4k/3IjSE4i5D8v/ba0VUMkXWHhgu7iw==}
+  '@mikro-orm/sqlite@7.2.16':
+    resolution: {integrity: sha512-PUZsAhEyL1XRvGGfEK5PL+pQWYZv7pMMqhS2LNb4if3D/t5lM3OLJFMbu5lls4CdQAP/lUYkFwE1WA8DX6dfTQ==}
     engines: {node: '>= 22.17.0'}
     peerDependencies:
-      '@mikro-orm/core': 7.2.15
+      '@mikro-orm/core': 7.2.16
 
   '@modelcontextprotocol/client@2.5.0':
     resolution: {integrity: sha512-timRBD/kfCcYsLoo8IVonaNJmMx5HHBe74gpdCqShZwykkW9XyhUXbvO6M6Fq1KYrs3bOnJ8VKw36hji8lSscQ==}
@@ -5680,8 +5680,8 @@ packages:
   khroma@2.1.0:
     resolution: {integrity: sha512-Ls993zuzfayK269Svk9hzpeGUKob/sIgZzyHYdjQoAdQetRKpOLj+k/QQQ/6Qi0Yz65mlROrfd+Ev+1+7dz9Kw==}
 
-  kysely@0.29.9:
-    resolution: {integrity: sha512-K48ErswC3MlIcBqR0pYIIEl+n9rIgwxgzaM1FxKHMXn7egxr1NHj7bCeF98mXl9A3/QoL5I7mo5S/mLXgeDgGA==}
+  kysely@0.29.10:
+    resolution: {integrity: sha512-iA90P/U8gpUd2LNn3rm4Y+aZnOdBkN+AWzHHgBPe8tVNC3BtOvmMY1uYngwFSK/bZ71a9b6EXY8hoEwAt2rgNA==}
     engines: {node: '>=22.0.0'}
 
   launch-editor@2.14.2:
@@ -8122,11 +8122,11 @@ snapshots:
       - reflect-metadata
     optional: true
 
-  '@dudousxd/nestjs-agent@4.2.1(b07077fece297a7fd37800bdc36ac113)':
+  '@dudousxd/nestjs-agent@4.2.1(12d98c8cb7a867f61d05449f8e6e4fb5)':
     dependencies:
       '@dudousxd/nestjs-agent-ai-sdk': 1.0.0(@dudousxd/nestjs-agent-core@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(ai@7.1.5(zod@4.6.7))
       '@dudousxd/nestjs-agent-core': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
-      '@nestjs/ai': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/resilience@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/testing@12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1))(@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(ai@7.1.5(zod@4.6.7))(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/ai': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/resilience@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/testing@12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1))(@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(ai@7.1.5(zod@4.6.7))(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/platform-express': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
@@ -8136,12 +8136,12 @@ snapshots:
       reflect-metadata: 0.2.2
       zod: 4.6.7
     optionalDependencies:
-      '@dudousxd/nestjs-durable': 0.70.2(2ca149f1e40dcce715b2ebc26528b196)
+      '@dudousxd/nestjs-durable': 0.70.2(df6d9e02b67b16a1c62b796536c14b42)
       '@dudousxd/nestjs-durable-core': 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
       '@dudousxd/nestjs-media': 0.13.0(@dudousxd/nestjs-media-core@0.14.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/storage@0.0.5(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(reflect-metadata@0.2.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/storage@0.0.5(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
       '@nestjs/authorization': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/storage': 0.0.5(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
-      '@nestjs/workflows': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/workflows': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       ioredis: 6.2.0
       vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
     transitivePeerDependencies:
@@ -8185,7 +8185,7 @@ snapshots:
       '@dudousxd/nestjs-durable-core': 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
       '@nestjs/event-emitter': 12.0.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)
 
-  '@dudousxd/nestjs-durable@0.70.2(2ca149f1e40dcce715b2ebc26528b196)':
+  '@dudousxd/nestjs-durable@0.70.2(df6d9e02b67b16a1c62b796536c14b42)':
     dependencies:
       '@dudousxd/nestjs-durable-core': 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -8194,7 +8194,7 @@ snapshots:
     optionalDependencies:
       '@dudousxd/durable-worker': 0.24.0(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(ioredis@6.2.0)
       '@dudousxd/nestjs-context': 2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
-      '@nestjs/workflows': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/workflows': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       zod: 4.6.7
 
   '@dudousxd/nestjs-media-client@0.4.0': {}
@@ -8555,11 +8555,11 @@ snapshots:
     optionalDependencies:
       dataloader: 2.2.3
 
-  '@mikro-orm/mysql@7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@types/node@26.6.12)':
+  '@mikro-orm/mysql@7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@types/node@26.6.12)':
     dependencies:
       '@mikro-orm/core': 7.2.14(dataloader@2.2.3)
-      '@mikro-orm/sql': 7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))
-      kysely: 0.29.9
+      '@mikro-orm/sql': 7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))
+      kysely: 0.29.10
       mysql2: 3.25.0(@types/node@26.6.12)
       sqlstring: 2.3.3
     transitivePeerDependencies:
@@ -8572,11 +8572,11 @@ snapshots:
       '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata: 0.2.2
 
-  '@mikro-orm/postgresql@7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))':
+  '@mikro-orm/postgresql@7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))':
     dependencies:
       '@mikro-orm/core': 7.2.14(dataloader@2.2.3)
-      '@mikro-orm/sql': 7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))
-      kysely: 0.29.9
+      '@mikro-orm/sql': 7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))
+      kysely: 0.29.10
       pg: 8.23.1
       pg-connection-string: 2.14.1
       pg-cursor: 2.22.1(pg@8.23.1)
@@ -8586,17 +8586,17 @@ snapshots:
     transitivePeerDependencies:
       - pg-native
 
-  '@mikro-orm/sql@7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))':
+  '@mikro-orm/sql@7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))':
     dependencies:
       '@mikro-orm/core': 7.2.14(dataloader@2.2.3)
-      kysely: 0.29.9
+      kysely: 0.29.10
 
-  '@mikro-orm/sqlite@7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))':
+  '@mikro-orm/sqlite@7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))':
     dependencies:
       '@mikro-orm/core': 7.2.14(dataloader@2.2.3)
-      '@mikro-orm/sql': 7.2.15(@mikro-orm/core@7.2.14(dataloader@2.2.3))
+      '@mikro-orm/sql': 7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))
       better-sqlite3: 13.2.0
-      kysely: 0.29.9
+      kysely: 0.29.10
 
   '@modelcontextprotocol/client@2.5.0':
     dependencies:
@@ -8720,7 +8720,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@nestjs/ai@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/resilience@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/testing@12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1))(@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(ai@7.1.5(zod@4.6.7))(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+  '@nestjs/ai@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/resilience@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/testing@12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1))(@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(ai@7.1.5(zod@4.6.7))(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -8730,7 +8730,7 @@ snapshots:
       rxjs: 7.8.2
     optionalDependencies:
       '@nestjs/testing': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
-      '@nestjs/workflows': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/workflows': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
 
   '@nestjs/authorization@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
@@ -8815,10 +8815,10 @@ snapshots:
       '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata: 0.2.2
 
-  '@nestjs/store-kit@0.1.3(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)':
+  '@nestjs/store-kit@0.1.3(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)':
     optionalDependencies:
-      drizzle-orm: 0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0)
-      kysely: 0.29.9
+      drizzle-orm: 0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0)
+      kysely: 0.29.10
       mysql2: 3.27.0(@types/node@26.6.12)
       pg: 8.23.1
 
@@ -8830,11 +8830,11 @@ snapshots:
     optionalDependencies:
       '@nestjs/platform-express': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
 
-  '@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+  '@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/store-kit': 0.1.3(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)
+      '@nestjs/store-kit': 0.1.3(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)
       reflect-metadata: 0.2.2
       rxjs: 7.8.2
     optionalDependencies:
@@ -10981,13 +10981,13 @@ snapshots:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
-  drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0):
+  drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0):
     optionalDependencies:
       '@opentelemetry/api': 1.9.1
       '@types/better-sqlite3': 9.6.0
       '@types/pg': 8.23.1
       better-sqlite3: 13.2.0
-      kysely: 0.29.9
+      kysely: 0.29.10
       mysql2: 3.27.0(@types/node@26.6.12)
       pg: 8.23.1
       postgres: 4.3.0
@@ -11711,7 +11711,7 @@ snapshots:
 
   khroma@2.1.0: {}
 
-  kysely@0.29.9: {}
+  kysely@0.29.10: {}
 
   launch-editor@2.14.2:
     dependencies:
