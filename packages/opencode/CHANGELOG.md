@@ -1,5 +1,15 @@
 # @dudousxd/nestjs-agent-opencode
 
+## 2.3.0
+
+### Minor Changes
+
+- [#505](https://github.com/DavideCarvalho/nestjs-agent/pull/505) [`d7dd342`](https://github.com/DavideCarvalho/nestjs-agent/commit/d7dd34273c62e51a1a49727a0d76f86800eada9d) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - `limits.stalledStepMs`: a turn whose step got stuck is recovered instead of waiting for the wall-clock limit. When a part of the step has ended, nothing in it is open and no event comes for that long, the session is interrupted and told to go on, once; a second time, the turn is stopped with the reason `stalled`. Off unless set.
+
+### Patch Changes
+
+- [#505](https://github.com/DavideCarvalho/nestjs-agent/pull/505) [`4a926ec`](https://github.com/DavideCarvalho/nestjs-agent/commit/4a926ec6df1dc3e2ca1e2c5888f93721ab70c3e9) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - A turn's limits and `stopTurn` abort its session on a real OpenCode. The engine took `session.execution.started` for the end of the execution, so a stop was only recorded (`settling`) and the session ran on until `turnTimeoutMs`.
+
 ## 2.2.0
 
 ### Minor Changes
