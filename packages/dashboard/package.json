@@ -79,7 +79,7 @@
     "@nestjs/core": "^12.7.0",
     "@nestjs/platform-express": "12.7.1",
     "@nestjs/testing": "12.7.1",
-    "@swc/core": "1.16.31",
+    "@swc/core": "1.16.32",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/charts": "1.5.1",
     "@tanstack/react-query": "5.108.9",
@@ -105,7 +105,7 @@
     "tsup": "9.0.0",
     "tw-animate-css": "1.5.0",
     "typescript": "7.0.2",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "vitest": "5.1.2"
   },
   "engines": {
