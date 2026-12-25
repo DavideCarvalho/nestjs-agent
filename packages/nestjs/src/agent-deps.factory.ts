@@ -46,12 +46,7 @@ import type { Catalog } from '@dudousxd/nestjs-agent-core/genui';
 import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import type { AgentModuleOptions } from './agent.options.js';
 import type { AgentDeps } from './agent-deps.js';
-import {
-  AGENT_GENUI,
-  type AgentGenui,
-  GENUI_CATALOG,
-  GenuiCatalogResolver,
-} from './genui/agent-genui.module.js';
+import { AGENT_GENUI, type AgentGenui, GENUI_CATALOG } from './genui/agent-genui.module.js';
 import { type ConfiguredModel, describeConfigured, resolveTurnModel } from './model-resolution.js';
 
 /**
@@ -95,7 +90,8 @@ export class AgentDepsFactory {
     @Inject(AGENT_MEMORY)
     private readonly memory: MemoryConfig | undefined,
     @Optional() @Inject(GENUI_CATALOG) private readonly uiCatalog?: Catalog,
-    @Optional() private readonly uiCatalogResolver?: GenuiCatalogResolver,
+    // Carries the per-request resolver too. Never inject `GenuiCatalogResolver` by class here: this
+    // bundle's copy of it is not the one `/genui` exports, so it would silently be `undefined`.
     @Optional() @Inject(AGENT_GENUI) private readonly genui?: AgentGenui,
     @Optional() @Inject(AGENT_MODEL_CATALOG) private readonly modelCatalog?: ModelCatalog,
   ) {
@@ -286,7 +282,7 @@ export class AgentDepsFactory {
     scope: import('@dudousxd/nestjs-agent-core').ToolDescribeScope,
   ) => {
     const catalog =
-      this.uiCatalogResolver?.resolve({
+      this.genui?.resolveCatalog?.({
         ...scope,
         ...(scope.actor.tenantRef !== undefined ? { tenant: scope.actor.tenantRef } : {}),
       }) ?? this.uiCatalog;
@@ -301,7 +297,7 @@ export class AgentDepsFactory {
       const channels = this.genui?.channels;
       this.#uiChannelGuide =
         channels === undefined ||
-        (this.uiCatalog === undefined && this.uiCatalogResolver === undefined)
+        (this.uiCatalog === undefined && this.genui?.resolveCatalog === undefined)
           ? null
           : createToolUiChannelGuide({
               channels,
@@ -341,7 +337,7 @@ export class AgentDepsFactory {
         ? { approvalPolicy: this.options.approvalPolicy }
         : {}),
       registry: this.registry,
-      ...(this.uiCatalog !== undefined || this.uiCatalogResolver !== undefined
+      ...(this.uiCatalog !== undefined || this.genui?.resolveCatalog !== undefined
         ? { resolveUiCatalog: this.resolveUiCatalog }
         : {}),
       ...(uiChannelGuide !== undefined ? { uiChannelGuide } : {}),
