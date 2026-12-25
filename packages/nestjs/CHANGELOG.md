@@ -1,5 +1,13 @@
 # @dudousxd/nestjs-agent
 
+## 4.2.3
+
+### Patch Changes
+
+- [#500](https://github.com/DavideCarvalho/nestjs-agent/pull/500) [`17de613`](https://github.com/DavideCarvalho/nestjs-agent/commit/17de6136113643f32b019bc04a65e93ace6fef5b) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - A configured `GenuiCatalogResolver` now also decides what a pushed component is checked against. The main entry asked Nest for the resolver by class, and its bundled copy of that class is not the one `@dudousxd/nestjs-agent/genui` exports, so in the published package the final check silently fell back to the module's `catalog` and refused components only the resolver knew. `check:dist` now catches this for every entry.
+  
+  `AgentDepsFactory`'s constructor no longer takes the resolver (its 13th argument): code that builds it by hand and passes that argument, `genui` or `modelCatalog` moves the later ones up by one.
+
 ## 4.2.2
 
 ### Patch Changes
