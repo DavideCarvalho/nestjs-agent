@@ -13,6 +13,8 @@ export interface AiToolCtx {
   /** Reports presentation failures separately from successful domain execution. */
   onPresentationError?(error: unknown, details: { toolName: string }): void | Promise<void>;
   uiCapabilities?: UiCapabilities;
+  /** The components the turn may draw (`AgentRunInput.uiComponents`). Absent → every one. */
+  uiComponents?: readonly string[];
   actor: Actor;
   threadId: string;
   runId: string;
@@ -203,6 +205,8 @@ export interface ToolInputPreview {
 /** Who a turn's tool list is being built for — what {@link ToolHandler.describe} can vary on. */
 export interface ToolDescribeScope {
   uiCapabilities?: UiCapabilities;
+  /** The components the turn may draw (`AgentRunInput.uiComponents`). Absent → every one. */
+  uiComponents?: readonly string[];
   /**
    * The channel the turn runs on — `web`, `whatsapp`, `telegram`, `mobile`… (`turnChannel` of its
    * page context). Absent where a list is built outside a turn (the MCP server's `tools/list`).

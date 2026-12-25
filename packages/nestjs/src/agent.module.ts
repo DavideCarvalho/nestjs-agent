@@ -71,6 +71,7 @@ import { AgentDiscoveryService } from './discovery/agent-discovery.service.js';
 import { AiToolDiscoveryService } from './discovery/ai-tool-discovery.service.js';
 import { type DeclaredSkill, SkillDiscoveryService } from './discovery/skill-discovery.service.js';
 import type { AgentEngine } from './engine.js';
+import { AgentOwnGenui } from './genui/agent-own-genui.js';
 import { InProcessTokenStreamSink } from './in-process-sink.js';
 import { LedgerQuotaProvider } from './ledger-quota-provider.js';
 import { defaultAgentFunctionCaller } from './nest-ai/agent-functions.js';
@@ -355,6 +356,7 @@ function sharedProviders(
         resolveCatalog(o, model),
       inject: [AGENT_OPTIONS, AGENT_MODEL],
     },
+    AgentOwnGenui,
     AgentDepsFactory,
     { provide: AGENT_DEPS_FACTORY, useExisting: AgentDepsFactory },
     // Seeds a configured model's missing price row from models.dev and warns about one that would

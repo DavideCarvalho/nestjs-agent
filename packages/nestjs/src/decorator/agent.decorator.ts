@@ -7,6 +7,7 @@ import type {
 } from '@dudousxd/nestjs-agent-core';
 import type { Type } from '@nestjs/common';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
+import type { AgentOwnGenuiOptions } from '../genui/agent-own-genui.js';
 
 /**
  * Declares a class as an agent. The class is discovered at boot (via `DiscoveryService`) and
@@ -130,6 +131,13 @@ export interface AgentOptions {
   personas?: Persona[];
   /** The persona a send runs under when neither it nor its thread names one. Omit → none. */
   defaultPersona?: string;
+  /**
+   * The UI this agent draws: its own components, its own sandbox and the tool it draws them with, in
+   * place of `AgentGenuiModule`'s. Needs {@link tools}, so the module's UI tools are not offered next
+   * to it; its own tool is added to that list. A `@TurnComponents()` method on the class says which of
+   * the components each turn may draw.
+   */
+  genui?: AgentOwnGenuiOptions;
 }
 
 export const AGENT_METADATA = Symbol.for('@dudousxd/nestjs-agent:agent-metadata');

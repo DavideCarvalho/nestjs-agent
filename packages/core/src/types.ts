@@ -2,6 +2,7 @@ import type { StandardSchemaV1 } from '@standard-schema/spec';
 import type { ClaimedActionApproval } from './action-proposal-approval.js';
 import type { AgentIntake, ElicitationReply } from './elicitation.js';
 import type { UiCapabilities } from './genui/capabilities.js';
+import type { Catalog } from './genui/catalog.js';
 import type { SandboxClientConfig } from './genui/sandbox-kit.js';
 import type { ActionProposalOutcome } from './spi/action-proposal-outcome-store.js';
 import type { ChatQueueState } from './spi/chat-queue.js';
@@ -483,6 +484,45 @@ export type PromptBuilder = (ctx: PromptContext) => string | Promise<string>;
  */
 export type PromptContributor = (ctx: PromptContext) => string | null | Promise<string | null>;
 
+/** The turn an agent chooses its components for ({@link ChooseTurnComponents}). */
+export interface TurnScope {
+  actor: Actor;
+  threadId: string;
+  agentName: string;
+  /** `actor.tenantRef`. */
+  tenant?: string;
+  /** The id of the persona the turn runs under. */
+  persona?: string;
+  /** The channel the turn runs on (`web`, `whatsapp`, …). */
+  channel: string;
+  pageContext?: PageContext;
+}
+
+/**
+ * Which of the components declared for an agent a turn may draw: all of them, all but some, or only
+ * some. It chooses among what is declared and never adds: a name that is not declared is an error.
+ *
+ * Give it the agent's catalog to have the names checked as they are written, plus the name of what is
+ * declared outside it: `TurnComponentsChoice<typeof setupCatalog, 'Sandbox'>`. Bare, any name compiles
+ * and a wrong one fails the turn.
+ */
+export type TurnComponentsChoice<
+  From extends Catalog | string = string,
+  Also extends string = never,
+> =
+  | 'all'
+  | { except: readonly (ComponentNameOf<From> | Also)[] }
+  | { only: readonly (ComponentNameOf<From> | Also)[] };
+
+/** The component names a catalog's type holds (`string` when it lost them). */
+export type ComponentNameOf<From extends Catalog | string> =
+  From extends Catalog<infer Name> ? Name : Extract<From, string>;
+
+/** An agent's choice of components for one turn. Asked once, when the turn begins. */
+export type ChooseTurnComponents = (
+  turn: TurnScope,
+) => TurnComponentsChoice | Promise<TurnComponentsChoice>;
+
 /** Everything needed to run one agent turn. */
 /** See {@link AgentRunInput.hostContext}. JSON only. */
 export type AgentHostContext = { readonly [key: string]: unknown };
@@ -496,6 +536,11 @@ export interface AgentRunInput {
   attachments?: MessageAttachment[];
   pageContext?: PageContext;
   uiCapabilities?: UiCapabilities;
+  /**
+   * The catalog components this turn may draw, by name: what the agent's {@link ChooseTurnComponents}
+   * answered when the turn began. Set by the engine, never by a caller. Absent → every one.
+   */
+  uiComponents?: readonly string[];
   /** YYYY-MM-DD stamped by the runner so quota/day stays deterministic under durable replay. */
   day?: string;
   /** Which named agent runs this turn. Omitted → the default/single agent. */
@@ -626,6 +671,8 @@ export interface AgentDefinition {
    * Whether this agent is offered the built-in `ask` tool. Undefined → the module-wide setting.
    */
   ask?: boolean;
+  /** Which components each turn may draw (`@TurnComponents()`). Undefined → all of them, always. */
+  turnComponents?: ChooseTurnComponents;
   /** Named variants of this agent — see {@link Persona}. Undefined → none. */
   personas?: Persona[];
   /** The persona a send runs under when neither it nor its thread names one. Undefined → none. */
@@ -851,6 +898,8 @@ export interface ToolStepCtx {
   persona?: string;
   pageContext?: PageContext;
   uiCapabilities?: UiCapabilities;
+  /** The components the turn may draw ({@link AgentRunInput.uiComponents}). */
+  uiComponents?: readonly string[];
 }
 
 /** Serializable input for a dispatched tool-execution step. */

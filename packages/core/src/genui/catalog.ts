@@ -16,9 +16,9 @@ import {
  * schema), the server (validation), text-only channels ({@link fallbackText}) and the client
  * (validation before rendering).
  */
-export interface ComponentDefinition<P = Record<string, unknown>> {
+export interface ComponentDefinition<P = Record<string, unknown>, Name extends string = string> {
   /** Registry key, e.g. `DataTable`. What a `ui` frame's `component` names. */
-  name: string;
+  name: Name;
   /** Human label: "Data table". */
   title: string;
   /** Shown to the model: what the component is for and when to use it. */
@@ -103,12 +103,16 @@ export type GenuiStreaming = 'partial' | 'complete';
 /** Component names: an identifier a registry key, a tool name and a snake_case slug can all be derived from. */
 export const COMPONENT_NAME = /^[A-Za-z][A-Za-z0-9]{0,63}$/;
 
-/** Declare a component. Validates the name and returns the definition unchanged (typed). */
-export function defineComponent<P = Record<string, unknown>>(
-  given: ComponentDefinition<P>,
+/**
+ * Declare a component. Validates the name and returns the definition unchanged (typed). The type keeps
+ * the name, unless the props type is written out: then write the name too,
+ * `defineComponent<Props, 'DataTable'>(…)`.
+ */
+export function defineComponent<P = Record<string, unknown>, const Name extends string = string>(
+  given: ComponentDefinition<P, Name>,
   extras?: DefineComponentExtras<P>,
-): ComponentDefinition<P> {
-  const definition: ComponentDefinition<P> =
+): ComponentDefinition<P, Name> {
+  const definition: ComponentDefinition<P, Name> =
     extras?.channels === undefined
       ? given
       : { ...given, channels: { ...given.channels, ...extras.channels } };
@@ -162,9 +166,9 @@ export interface CatalogOptions {
   jsonSchemaValidator?: JsonSchemaValidator;
 }
 
-/** An immutable set of component definitions, looked up by name. */
-export interface Catalog {
-  readonly components: readonly ComponentDefinition<any>[];
+/** An immutable set of component definitions, looked up by name. `Name` is the names it holds. */
+export interface Catalog<Name extends string = string> {
+  readonly components: readonly ComponentDefinition<any, Name>[];
   readonly validator: JsonSchemaValidator;
   get(name: string): ComponentDefinition<any> | undefined;
   has(name: string): boolean;
@@ -183,7 +187,9 @@ export interface Catalog {
   /** The component's props as JSON Schema, when it can be derived (see {@link toJsonSchema}). */
   jsonSchemaFor(component: string): JsonSchema | undefined;
   /** A new catalog with these components added (a later definition replaces an earlier one of the same name). */
-  extend(components: readonly ComponentDefinition<any>[]): Catalog;
+  extend<const More extends string = never>(
+    components: readonly ComponentDefinition<any, More>[],
+  ): Catalog<Name | More>;
 }
 
 /**
@@ -200,11 +206,11 @@ export function flatComponents(catalog: Catalog): ComponentDefinition<any>[] {
  * Collect component definitions into a {@link Catalog}. Names must be unique; to override a
  * definition (e.g. a builtin), use {@link Catalog.extend}.
  */
-export function defineCatalog(
-  components: readonly ComponentDefinition<any>[],
+export function defineCatalog<const Name extends string>(
+  components: readonly ComponentDefinition<any, Name>[],
   options: CatalogOptions = {},
-): Catalog {
-  const byName = new Map<string, ComponentDefinition<any>>();
+): Catalog<Name> {
+  const byName = new Map<string, ComponentDefinition<any, Name>>();
   for (const component of components) {
     defineComponent(component);
     if (byName.has(component.name)) {
@@ -215,10 +221,10 @@ export function defineCatalog(
   return buildCatalog(byName, options.jsonSchemaValidator ?? builtinJsonSchemaValidator);
 }
 
-function buildCatalog(
-  byName: Map<string, ComponentDefinition<any>>,
+function buildCatalog<Name extends string>(
+  byName: Map<string, ComponentDefinition<any, Name>>,
   validator: JsonSchemaValidator,
-): Catalog {
+): Catalog<Name> {
   const list = Object.freeze([...byName.values()]);
   return {
     components: list,
@@ -259,8 +265,8 @@ function buildCatalog(
         ? undefined
         : toJsonSchema(definition.outputProps ?? definition.props);
     },
-    extend(more) {
-      const next = new Map(byName);
+    extend<const More extends string>(more: readonly ComponentDefinition<any, More>[]) {
+      const next = new Map<string, ComponentDefinition<any, Name | More>>(byName);
       for (const component of more) {
         defineComponent(component);
         next.set(component.name, component);

@@ -29,6 +29,7 @@ export {
   type OpenCodeServer,
   type OpenCodeSessionRef,
   type OpenCodeSessionStore,
+  type OpenCodeTurnComponents,
   type OpenCodeTurnContext,
 } from './host.js';
 export { OpenCodeMcpController } from './mcp.controller.js';

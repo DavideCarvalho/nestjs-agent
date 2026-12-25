@@ -85,6 +85,7 @@ export {
   SystemPrompt,
   SystemPromptContributor,
 } from './decorator/system-prompt.decorator.js';
+export { TURN_COMPONENTS_METADATA, TurnComponents } from './decorator/turn-components.decorator.js';
 export { AgentDiscoveryService } from './discovery/agent-discovery.service.js';
 export { AiToolDiscoveryService } from './discovery/ai-tool-discovery.service.js';
 export {
@@ -100,6 +101,7 @@ export {
   provideAgentTool,
   provideAgentTools,
 } from './functional-tool.js';
+export type { AgentOwnGenuiOptions } from './genui/agent-own-genui.js';
 export { InProcessTokenStreamSink } from './in-process-sink.js';
 export {
   LedgerQuotaProvider,

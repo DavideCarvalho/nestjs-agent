@@ -17,8 +17,10 @@ import {
   type AgentHistoryWindow,
   type AgentPricingStore,
   AgentRegistry,
+  type AgentRunInput,
   type AgentStore,
   assertIndependentActionCapabilities,
+  type ChooseTurnComponents,
   createToolUiChannelGuide,
   findPersona,
   type HistoryPolicy,
@@ -38,15 +40,22 @@ import {
   type SkillsConfig,
   summarizeWithModel,
   type TokenStreamSink,
+  type ToolDescribeScope,
   ToolRegistry,
   type ToolUiChannelGuide,
   windowHistory,
 } from '@dudousxd/nestjs-agent-core';
-import type { Catalog } from '@dudousxd/nestjs-agent-core/genui';
+import {
+  type Catalog,
+  catalogOfTurn,
+  chosenComponents,
+  turnChannel,
+} from '@dudousxd/nestjs-agent-core/genui';
 import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import type { AgentModuleOptions } from './agent.options.js';
 import type { AgentDeps } from './agent-deps.js';
 import { AGENT_GENUI, type AgentGenui, GENUI_CATALOG } from './genui/agent-genui.module.js';
+import { AgentOwnGenui } from './genui/agent-own-genui.js';
 import { type ConfiguredModel, describeConfigured, resolveTurnModel } from './model-resolution.js';
 
 /**
@@ -94,6 +103,7 @@ export class AgentDepsFactory {
     // bundle's copy of it is not the one `/genui` exports, so it would silently be `undefined`.
     @Optional() @Inject(AGENT_GENUI) private readonly genui?: AgentGenui,
     @Optional() @Inject(AGENT_MODEL_CATALOG) private readonly modelCatalog?: ModelCatalog,
+    @Optional() private readonly ownGenui?: AgentOwnGenui,
   ) {
     if (options.actionApprovalMode === 'independent')
       assertIndependentActionCapabilities(store, options.backgroundActorResolver);
@@ -132,7 +142,10 @@ export class AgentDepsFactory {
     if (definition.tools === undefined && delegated.length === 0) {
       return undefined; // no restriction
     }
-    return [...(definition.tools ?? []), ...delegated];
+    const own = this.ownGenui?.get(definition.name)?.toolName;
+    return [
+      ...new Set([...(definition.tools ?? []), ...(own !== undefined ? [own] : []), ...delegated]),
+    ];
   }
 
   /**
@@ -277,18 +290,47 @@ export class AgentDepsFactory {
     }
     return deps;
   }
-  /** The turn's UI catalog: the per-request resolver's, else the app's. */
-  private readonly resolveUiCatalog = (
-    scope: import('@dudousxd/nestjs-agent-core').ToolDescribeScope,
-  ) => {
+  /**
+   * The turn's UI catalog: the agent's own (`@Agent({ genui })`), else the per-request resolver's,
+   * else the app's, narrowed to the components the turn may draw.
+   */
+  private readonly resolveUiCatalog = async (scope: ToolDescribeScope): Promise<Catalog> => {
     const catalog =
-      this.genui?.resolveCatalog?.({
+      this.ownGenui?.get(scope.agentName ?? this.defaultAgentName())?.catalog ??
+      (await this.genui?.resolveCatalog?.({
         ...scope,
         ...(scope.actor.tenantRef !== undefined ? { tenant: scope.actor.tenantRef } : {}),
-      }) ?? this.uiCatalog;
+      })) ??
+      this.uiCatalog;
     if (!catalog) throw new Error('UI catalog unavailable');
-    return catalog;
+    return catalogOfTurn(catalog, scope.uiComponents);
   };
+
+  /** Asks the agent's `@TurnComponents()` which components a turn may draw. */
+  private async turnComponents(
+    agentName: string,
+    choose: ChooseTurnComponents,
+    input: AgentRunInput,
+  ): Promise<readonly string[] | undefined> {
+    const channel = turnChannel(input.pageContext);
+    const choice = await choose({
+      actor: input.actor,
+      threadId: input.threadId,
+      agentName,
+      ...(input.actor.tenantRef !== undefined ? { tenant: input.actor.tenantRef } : {}),
+      ...(input.persona !== undefined ? { persona: input.persona } : {}),
+      channel,
+      ...(input.pageContext !== undefined ? { pageContext: input.pageContext } : {}),
+    });
+    if (choice === 'all') return undefined;
+    const catalog = await this.resolveUiCatalog({
+      actor: input.actor,
+      threadId: input.threadId,
+      agentName,
+      channel,
+    });
+    return chosenComponents(catalog, choice);
+  }
 
   #uiChannelGuide: ToolUiChannelGuide | null | undefined;
   /** genui `channels`: what the model is told per channel. Built once; `undefined` without channels. */
@@ -325,6 +367,7 @@ export class AgentDepsFactory {
     const historyPolicy = this.historyPolicy(definition);
     const ask = definition?.ask ?? this.options.ask;
     const uiChannelGuide = this.uiChannelGuide();
+    const chooseComponents = definition?.turnComponents;
     return {
       model: this.model,
       store: this.store,
@@ -337,10 +380,18 @@ export class AgentDepsFactory {
         ? { approvalPolicy: this.options.approvalPolicy }
         : {}),
       registry: this.registry,
-      ...(this.uiCatalog !== undefined || this.genui?.resolveCatalog !== undefined
+      ...(this.uiCatalog !== undefined ||
+      this.genui?.resolveCatalog !== undefined ||
+      this.ownGenui?.get(name) !== undefined
         ? { resolveUiCatalog: this.resolveUiCatalog }
         : {}),
       ...(uiChannelGuide !== undefined ? { uiChannelGuide } : {}),
+      ...(chooseComponents !== undefined
+        ? {
+            turnComponents: (input: AgentRunInput) =>
+              this.turnComponents(name, chooseComponents, input),
+          }
+        : {}),
       promptContributors: this.promptContributors,
       systemPrompt:
         definition?.systemPrompt ?? this.options.systemPrompt ?? 'You are a helpful assistant.',

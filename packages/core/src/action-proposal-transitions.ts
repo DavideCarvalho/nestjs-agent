@@ -74,12 +74,18 @@ export function validateActionProposalCreation(input: CreateActionProposal): voi
       'requestId',
       'pageContext',
       'uiCapabilities',
+      'uiComponents',
       'personalAgentRoles',
     ];
     if (Object.keys(context).some((key) => !allowedContext.includes(key)))
       throw new TypeError('Unknown execution context field');
     checkString(context.requestId);
     if (Object.hasOwn(context, 'uiCapabilities')) validateUiCapabilities(context.uiCapabilities);
+    if (Object.hasOwn(context, 'uiComponents')) {
+      const names = context.uiComponents;
+      if (!Array.isArray(names) || names.some((name) => typeof name !== 'string'))
+        throw new TypeError('uiComponents must be an array of strings');
+    }
     if (Object.hasOwn(context, 'agentName')) checkString(context.agentName);
     if (Object.hasOwn(context, 'persona')) checkString(context.persona);
     if (Object.hasOwn(context, 'personalAgentRoles')) {

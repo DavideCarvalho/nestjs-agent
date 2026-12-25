@@ -135,6 +135,9 @@ export async function runLlmStep(
             ...(input.preflightContext?.uiCapabilities !== undefined
               ? { uiCapabilities: input.preflightContext.uiCapabilities }
               : {}),
+            ...(input.preflightContext?.uiComponents !== undefined
+              ? { uiComponents: input.preflightContext.uiComponents }
+              : {}),
             channel: turnChannel(input.preflightContext?.pageContext),
             ...(input.agentName !== undefined ? { agentName: input.agentName } : {}),
           },
@@ -181,6 +184,9 @@ export async function runLlmStep(
       ...(input.agentName !== undefined ? { agentName: input.agentName } : {}),
       ...(input.preflightContext?.uiCapabilities !== undefined
         ? { uiCapabilities: input.preflightContext.uiCapabilities }
+        : {}),
+      ...(input.preflightContext?.uiComponents !== undefined
+        ? { uiComponents: input.preflightContext.uiComponents }
         : {}),
       channel: turnChannel(input.preflightContext?.pageContext),
     }),

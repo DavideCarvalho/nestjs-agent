@@ -211,7 +211,9 @@ interface ResolvedGenui {
 }
 
 /** What every configured sandbox (top level and channels) needs from the browser, together. */
-function mergeSandboxClients(clients: Array<() => SandboxClientConfig>): SandboxClientConfig {
+export function mergeSandboxClients(
+  clients: Array<() => SandboxClientConfig>,
+): SandboxClientConfig {
   const merged: SandboxClientConfig = { theme: false };
   for (const client of clients) {
     const one = client();
@@ -315,6 +317,17 @@ function withSandbox(options: AgentGenuiOptions, resolved: ResolvedGenui): Catal
   if (sandbox === undefined || sandbox === false)
     return catalogSandbox !== undefined ? base.extend([defineSandbox(catalogSandbox)]) : base;
   return base.extend([defineSandbox(sandbox === true ? {} : sandbox)]);
+}
+
+/** A catalog with its sandbox added and found, for a setup that is not the module's own. */
+export async function resolveCatalogOf(
+  options: Pick<AgentGenuiOptions, 'catalog' | 'sandbox' | 'sandboxKit'>,
+): Promise<{ catalog: Catalog; sandboxClient?: () => SandboxClientConfig }> {
+  const resolved = await resolveGenui(options);
+  return {
+    catalog: withSandbox(options, resolved),
+    ...(resolved.sandboxClient !== undefined ? { sandboxClient: resolved.sandboxClient } : {}),
+  };
 }
 
 function coreProviders(resolver: ResolverOption | undefined): Provider[] {

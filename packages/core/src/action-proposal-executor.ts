@@ -62,6 +62,7 @@ export class ActionProposalExecutor {
           ...(context?.uiCapabilities !== undefined
             ? { uiCapabilities: context.uiCapabilities }
             : {}),
+          ...(context?.uiComponents !== undefined ? { uiComponents: context.uiComponents } : {}),
           channel: turnChannel(context?.pageContext),
         },
         deps.resolveUiCatalog,
@@ -84,6 +85,7 @@ export class ActionProposalExecutor {
           ...(context?.uiCapabilities !== undefined
             ? { uiCapabilities: context.uiCapabilities }
             : {}),
+          ...(context?.uiComponents !== undefined ? { uiComponents: context.uiComponents } : {}),
           channel: turnChannel(context?.pageContext),
           ...(deps.host !== undefined ? { host: deps.host } : {}),
           emitUi: ui.emit,

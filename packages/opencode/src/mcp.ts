@@ -295,6 +295,7 @@ export class OpenCodeMcpEndpoint {
         ...(turn.input.persona !== undefined ? { persona: turn.input.persona } : {}),
         ...(turn.input.pageContext !== undefined ? { pageContext: turn.input.pageContext } : {}),
         ...(turn.input.model !== undefined ? { model: turn.input.model } : {}),
+        ...(turn.input.uiComponents !== undefined ? { uiComponents: turn.input.uiComponents } : {}),
       },
     };
     // Durable: a step on a worker, as the loop runs its tools. Otherwise, here.

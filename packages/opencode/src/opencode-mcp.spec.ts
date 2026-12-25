@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { Agent, AiTool } from '@dudousxd/nestjs-agent';
+import { Agent, AiTool, TurnComponents } from '@dudousxd/nestjs-agent';
 import {
   type Actor,
   AGENT_STORE,
@@ -10,10 +10,15 @@ import {
   type StoreMemoryInput,
   type ToolRegistry,
 } from '@dudousxd/nestjs-agent-core';
-import { defineCatalog, defineSandbox, genuiTools } from '@dudousxd/nestjs-agent-core/genui';
+import {
+  defineCatalog,
+  defineComponent,
+  defineSandbox,
+  genuiTools,
+} from '@dudousxd/nestjs-agent-core/genui';
 import { Injectable } from '@nestjs/common';
 import request from 'supertest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { openCode } from './engine.js';
 import { OpenCodeToolsTokens } from './mcp.js';
@@ -59,6 +64,34 @@ class DefaultAgent {}
 @Injectable()
 class NarrowAgent {}
 
+const chosen: { answer: 'all' | { except: string[] }; asked: number } = { answer: 'all', asked: 0 };
+
+@Agent({
+  name: 'drawing',
+  systemPrompt: 'Draw.',
+  tools: [],
+  genui: {
+    tool: 'show_screen',
+    catalog: defineCatalog([
+      defineComponent({
+        name: 'Question',
+        title: 'Question',
+        description: 'Asks something.',
+        props: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
+      }),
+    ]),
+    sandbox: { theme: false },
+  },
+})
+@Injectable()
+class DrawingAgent {
+  @TurnComponents()
+  components() {
+    chosen.asked += 1;
+    return chosen.answer;
+  }
+}
+
 /**
  * A turn that asks for `send` (as OpenCode does for an `ask` rule), then stays open until the test
  * lets it finish — so MCP calls land while the turn runs.
@@ -89,7 +122,7 @@ async function boot(
     engine: (host) =>
       openCode({ host, tools: { url: 'https://app.test/agent/opencode/mcp', secret: SECRET } }),
     script,
-    providers: [LookupTool, SendTool, DefaultAgent, NarrowAgent],
+    providers: [LookupTool, SendTool, DefaultAgent, NarrowAgent, DrawingAgent],
     options: {
       ...(extra.memory !== undefined ? { memory: { provider: extra.memory } } : {}),
       ...(extra.approvalPolicy !== undefined ? { approvalPolicy: extra.approvalPolicy } : {}),
@@ -383,5 +416,73 @@ describe('openCode engine: the tools endpoint', () => {
     ]);
     expect(store.genuiCallRows()[1]).not.toHaveProperty('payload');
     gate.release?.();
+  });
+
+  it('holds a turn to the components its agent chose, and tells OpenCode so', async () => {
+    chosen.answer = { except: ['Sandbox'] };
+    chosen.asked = 0;
+    const { gate, script } = askThenHold();
+    h = await boot(script);
+    const { runId, threadId } = await h.service.chat({
+      actor,
+      message: 'no-ask',
+      agentName: 'drawing',
+    });
+    await framesUntil(h.service, runId, (f) => f.kind === 'text');
+    const told = () =>
+      h?.fake
+        .callsOf('session.instructions.entry.put')
+        .filter((call) => call.args.key === 'aviary.components')
+        .at(-1)?.args.value;
+    expect(told()).toContain('only these UI components: Question.');
+    const auth = registeredAuth(h);
+    const sandbox = { type: 'Sandbox', props: { html: '<p>hi</p>' } };
+    const question = { type: 'Question', props: { text: 'Who?' } };
+    const listed = await rpc(h, auth, 'tools/list');
+    expect(JSON.stringify(listed.body.result.tools)).toContain('Sandbox');
+    const refused = await callTool(h, auth, 'show_screen', sandbox);
+    expect(refused.isError).toBe(true);
+    // The call lands on a process that is not following the turn, after the agent's answer changed.
+    chosen.answer = 'all';
+    const turns = h.app.get(OpenCodeTurns);
+    const live = (turns as unknown as { live: Map<string, unknown> }).live;
+    const followed = live.get(runId);
+    live.delete(runId);
+    const elsewhere = await callTool(h, auth, 'show_screen', sandbox);
+    expect(elsewhere.isError).toBe(true);
+    expect((await callTool(h, auth, 'show_screen', question)).isError).not.toBe(true);
+    live.set(runId, followed);
+    expect(chosen.asked).toBe(1);
+    gate.release?.();
+    await frames(h.service, runId);
+
+    // The next turn asks again.
+    const next = await h.service.chat({ actor, threadId, message: 'no-ask', agentName: 'drawing' });
+    await framesUntil(h.service, next.runId, (f) => f.kind === 'text');
+    expect(chosen.asked).toBe(2);
+    expect(told()).toContain('every UI component');
+    expect((await callTool(h, auth, 'show_screen', sandbox)).isError).not.toBe(true);
+    gate.release?.();
+    await frames(h.service, next.runId);
+
+    // Another agent makes no choice: what the session was told is cleared.
+    // The turn that would clear it fails before it does: the next one still knows to.
+    const refresh = vi
+      .spyOn(turns as unknown as { refreshInstructions(): Promise<void> }, 'refreshInstructions')
+      .mockRejectedValueOnce(new Error('OpenCode is down'));
+    const failed = await h.service.chat({
+      actor,
+      threadId,
+      message: 'no-ask',
+      agentName: 'narrow',
+    });
+    await frames(h.service, failed.runId).catch(() => undefined);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(told()).toContain('every UI component');
+    const other = await h.service.chat({ actor, threadId, message: 'no-ask', agentName: 'narrow' });
+    await framesUntil(h.service, other.runId, (f) => f.kind === 'text');
+    expect(told()).toBe('');
+    gate.release?.();
+    await frames(h.service, other.runId);
   });
 });
