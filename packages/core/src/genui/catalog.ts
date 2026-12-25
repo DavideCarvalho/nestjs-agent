@@ -187,7 +187,7 @@ export interface Catalog<Name extends string = string> {
   /** The component's props as JSON Schema, when it can be derived (see {@link toJsonSchema}). */
   jsonSchemaFor(component: string): JsonSchema | undefined;
   /** A new catalog with these components added (a later definition replaces an earlier one of the same name). */
-  extend<const More extends string>(
+  extend<const More extends string = never>(
     components: readonly ComponentDefinition<any, More>[],
   ): Catalog<Name | More>;
 }

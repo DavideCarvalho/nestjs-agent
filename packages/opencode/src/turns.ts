@@ -823,7 +823,8 @@ export class OpenCodeTurns implements OnApplicationShutdown {
       known?.persona !== input.persona ||
       known?.turn?.runId !== turn?.runId
     ) {
-      await this.saveSession(input, handle, turn);
+      // The last choice stays on record until the session is told it no longer holds (below).
+      await this.saveSession(input, handle, turn ?? known?.turn);
     }
     await this.host.beforePrompt?.({
       input,
@@ -839,6 +840,9 @@ export class OpenCodeTurns implements OnApplicationShutdown {
       handle.sessionId,
       componentsNote(turn, known),
     );
+    if (turn === undefined && known?.turn !== undefined) {
+      await this.saveSession(input, handle, undefined);
+    }
     // The clock travels with the handle (journaled by a durable run) only when a limit reads it.
     const begun: SessionHandle =
       this.limitsFor(input).wallClockMs !== undefined ? { ...handle, startedAt } : handle;

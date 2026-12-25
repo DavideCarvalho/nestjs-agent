@@ -18,7 +18,7 @@ import {
 } from '@dudousxd/nestjs-agent-core/genui';
 import { Injectable } from '@nestjs/common';
 import request from 'supertest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { openCode } from './engine.js';
 import { OpenCodeToolsTokens } from './mcp.js';
@@ -466,6 +466,19 @@ describe('openCode engine: the tools endpoint', () => {
     await frames(h.service, next.runId);
 
     // Another agent makes no choice: what the session was told is cleared.
+    // The turn that would clear it fails before it does: the next one still knows to.
+    const refresh = vi
+      .spyOn(turns as unknown as { refreshInstructions(): Promise<void> }, 'refreshInstructions')
+      .mockRejectedValueOnce(new Error('OpenCode is down'));
+    const failed = await h.service.chat({
+      actor,
+      threadId,
+      message: 'no-ask',
+      agentName: 'narrow',
+    });
+    await frames(h.service, failed.runId).catch(() => undefined);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(told()).toContain('every UI component');
     const other = await h.service.chat({ actor, threadId, message: 'no-ask', agentName: 'narrow' });
     await framesUntil(h.service, other.runId, (f) => f.kind === 'text');
     expect(told()).toBe('');

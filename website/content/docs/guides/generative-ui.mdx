@@ -265,8 +265,8 @@ export class SetupAgent {
 - `tool` is added to the agent's `tools` and offered to no other agent. `tools` is required next to
   `genui`, so the module's UI tools are not offered beside it. A tool name already taken fails the boot.
 - Without `sandbox`, the agent composes screens from `catalog` only.
-- What the agent pushes is checked against its own catalog, also when one of your tools pushes it with
-  `ctx.emitUi`.
+- What the agent draws is checked against its own catalog. So is what one of your tools pushes with
+  `ctx.emitUi`, except on the OpenCode engine, which sends a tool's push as it is.
 - `GET <base>/config` answers for the whole page: the module's sandbox kit first, then the agents'.
   Register the sandbox renderer in the browser as usual.
 

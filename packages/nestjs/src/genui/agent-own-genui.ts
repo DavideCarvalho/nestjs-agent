@@ -47,8 +47,15 @@ export interface AgentOwnGenuiSetup {
 @Injectable()
 export class AgentOwnGenui {
   readonly #setups = new Map<string, AgentOwnGenuiSetup>();
+  /** The names an agent's personas took over (`Persona.aliases`): runs recorded under one are its own. */
+  readonly #aliases = new Map<string, string>();
 
-  async add(agentName: string, options: AgentOwnGenuiOptions): Promise<void> {
+  async add(
+    agentName: string,
+    options: AgentOwnGenuiOptions,
+    aliases: readonly string[] = [],
+  ): Promise<void> {
+    for (const alias of aliases) this.#aliases.set(alias, agentName);
     const { tool, catalog: declared, instructions, sandbox, sandboxKit, ...rest } = options;
     const { catalog, sandboxClient } = await resolveCatalogOf({
       catalog: declared,
@@ -60,7 +67,7 @@ export class AgentOwnGenui {
       mode: 'tree',
       treeToolName: tool,
       ...(instructions !== undefined ? { treeInstructions: instructions } : {}),
-    }).map((built) => ownedBy(agentName, built));
+    }).map((built) => ownedBy([agentName, ...aliases], built));
     this.#setups.set(agentName, {
       agentName,
       toolName: tool,
@@ -71,7 +78,7 @@ export class AgentOwnGenui {
   }
 
   get(agentName: string): AgentOwnGenuiSetup | undefined {
-    return this.#setups.get(agentName);
+    return this.#setups.get(this.#aliases.get(agentName) ?? agentName);
   }
 
   list(): AgentOwnGenuiSetup[] {
@@ -80,17 +87,17 @@ export class AgentOwnGenui {
 }
 
 /**
- * `tool`, offered to `agentName` alone. A list built with no agent to go by (an MCP server's
+ * `tool`, offered to one agent alone, by any of its `names`. A list built with no agent to go by (an MCP server's
  * `tools/list`) still names it; the call says whose turn it is and is refused to any other.
  */
-function ownedBy(agentName: string, tool: GenuiTool): GenuiTool {
+function ownedBy(names: readonly string[], tool: GenuiTool): GenuiTool {
   const { describe } = tool.handler;
   return {
     spec: tool.spec,
     handler: {
       ...tool.handler,
       describe: async (scope) => {
-        if (scope.agentName !== undefined && scope.agentName !== agentName) {
+        if (scope.agentName !== undefined && !names.includes(scope.agentName)) {
           return { available: false };
         }
         return describe?.(scope);

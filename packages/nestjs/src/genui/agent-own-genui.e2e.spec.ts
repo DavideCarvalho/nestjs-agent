@@ -19,6 +19,7 @@ import { Agent } from '../decorator/agent.decorator.js';
 import { TurnComponents } from '../decorator/turn-components.decorator.js';
 import { HeaderActorResolver } from '../resolver/header-actor-resolver.js';
 import { AgentGenuiModule } from './agent-genui.module.js';
+import { AgentOwnGenui } from './agent-own-genui.js';
 
 const ACTOR = { id: 'u1', roles: ['ADMIN'], tenantRef: 'acme' };
 const note = (name: string) =>
@@ -176,6 +177,25 @@ describe('@Agent({ genui })', () => {
       .set('x-actor-id', 'u1');
     expect(response.body).toHaveProperty('genui');
     expect(response.body.genui.sandbox).toMatchObject({ theme: false });
+  });
+
+  it("serves a run recorded under a name the agent's persona took over", async () => {
+    @Agent({
+      name: 'setup',
+      tools: [],
+      personas: [{ id: 'guide', label: 'Guide', aliases: ['wizard'] }],
+      genui: { tool: 'show_screen', catalog: defineCatalog([note('Question')]) },
+    })
+    class RenamedAgent {}
+    const booted = await boot(new CallingModel('none', {}), [RenamedAgent, ChatAgent]);
+    expect(booted.app.get(AgentOwnGenui).get('wizard')?.agentName).toBe('setup');
+    const registry = booted.app.get<ToolRegistry>(AGENT_TOOL_REGISTRY);
+    const offered = async (agentName: string) =>
+      (
+        await registry.definitionsFor(ACTOR, { can: () => true }, ['show_screen'], { agentName })
+      ).map((tool) => tool.name);
+    expect(await offered('wizard')).toEqual(['show_screen']);
+    expect(await offered('chat')).toEqual([]);
   });
 
   it('refuses to boot without a tool list, or with a tool name already taken', async () => {

@@ -97,6 +97,15 @@ describe("a turn's choice, typed by the catalog", () => {
     expect(() => chosenComponents(listed, wrong)).toThrow('"Maps"');
   });
 
+  it('loses no name by adding nothing', () => {
+    const grown = defineCatalog([Table]).extend([]);
+    const right: TurnComponentsChoice<typeof grown> = { only: ['Table'] };
+    // @ts-expect-error not a component of the catalog
+    const wrong: TurnComponentsChoice<typeof grown> = { only: ['Tabel'] };
+    expect(chosenComponents(grown, right)).toEqual(['Table']);
+    expect(() => chosenComponents(grown, wrong)).toThrow('"Tabel"');
+  });
+
   it('takes any name when the choice is not typed by a catalog', () => {
     const loose: TurnComponentsChoice = { except: ['Anything'] };
     const plain: Catalog = typed;

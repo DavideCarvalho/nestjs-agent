@@ -60,7 +60,8 @@ export class AgentDiscoveryService implements OnModuleInit {
         `Agent "${meta.name}" declares genui but no tools. List the tools it uses: without a list it is offered every tool, other UI tools included.`,
       );
     }
-    await this.ownGenui?.add(meta.name, meta.genui);
+    const aliases = (meta.personas ?? []).flatMap((persona) => persona.aliases ?? []);
+    await this.ownGenui?.add(meta.name, meta.genui, aliases);
   }
 
   /** Build the internal {@link AgentDefinition} from an `@Agent` instance and its options. */
