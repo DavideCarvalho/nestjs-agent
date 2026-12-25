@@ -301,7 +301,10 @@ export class FakeOpenCode implements OpenCodeClient {
           this.emit({ type: 'session.execution.succeeded', data: { sessionID: sessionId } }),
       };
       // OpenCode answers the prompt at once and runs the execution in the background.
-      void Promise.resolve().then(() => this.script(turn));
+      void Promise.resolve().then(() => {
+        turn.emit('session.execution.started');
+        return this.script(turn);
+      });
       return {};
     },
     interrupt: async (args: { sessionID: string }) => {

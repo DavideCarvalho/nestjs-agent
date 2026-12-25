@@ -211,6 +211,7 @@ describe('openCodeDurable turn limits', () => {
     expect(r.of('onTurnEnd')).toEqual([{ turnId: runId, status: 'succeeded' }]);
     const events = r.of('onTurnEvent');
     expect(events.map((e) => e.type)).toEqual([
+      'session.execution.started',
       'session.step.started',
       'session.text.delta',
       'session.step.ended',

@@ -95,6 +95,7 @@ describe('openCodeDurable turn hooks', () => {
       { turnId: runId, threadId, sessionId: 'ses_1', resumed: false },
     ]);
     expect(d.by('worker', 'onTurnEvent').map((l) => l.event.type)).toEqual([
+      'session.execution.started',
       'session.step.started',
       'session.text.delta',
       'session.step.ended',

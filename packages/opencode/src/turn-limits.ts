@@ -2,7 +2,7 @@ import type { AgentRunInput } from '@dudousxd/nestjs-agent-core';
 import type { TurnOutcome } from './turn.js';
 
 /** Why a turn was stopped by one of its {@link OpenCodeTurnLimits}. */
-export type OpenCodeStopReason = 'steps' | 'compactions' | 'wall-clock';
+export type OpenCodeStopReason = 'steps' | 'compactions' | 'wall-clock' | 'stalled';
 
 /**
  * Bounds on one turn, counted from OpenCode's own events for the turn's session. Every bound is
@@ -19,6 +19,15 @@ export interface OpenCodeTurnLimits {
    * A limit that passes while the turn is parked lands as soon as it observes OpenCode again.
    */
   wallClockMs?: number;
+  /**
+   * Milliseconds a step may go without a word once a part of it has ended and nothing in it is open:
+   * no text or reasoning being written, no tool call written or running. OpenCode then goes on or
+   * ends the step at once, so a step quiet for longer is stuck. The first time, its session is
+   * interrupted and told to go on; the second, the turn is stopped. A long call being written, a slow
+   * tool and the wait for a step's first word never count. A step that stalled before this process
+   * followed the turn is not seen.
+   */
+  stalledStepMs?: number;
 }
 
 /** What the turn had done when it was stopped. */
@@ -113,6 +122,8 @@ export function stopErrorText(stop: OpenCodeTurnStop): string {
       return `The turn was stopped after ${stop.counts.compactions - 1} compactions, its limit.`;
     case 'wall-clock':
       return 'The turn was stopped: it ran longer than allowed.';
+    case 'stalled':
+      return 'The turn was stopped: it got stuck twice.';
     default:
       return 'The turn was stopped.';
   }
@@ -125,5 +136,6 @@ export function cleanLimits(limits: OpenCodeTurnLimits | undefined): OpenCodeTur
     ...(ok(limits?.steps) ? { steps: limits.steps } : {}),
     ...(ok(limits?.compactions) ? { compactions: limits.compactions } : {}),
     ...(ok(limits?.wallClockMs) ? { wallClockMs: limits.wallClockMs } : {}),
+    ...(ok(limits?.stalledStepMs) ? { stalledStepMs: limits.stalledStepMs } : {}),
   };
 }

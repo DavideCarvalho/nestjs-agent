@@ -129,7 +129,7 @@ Everything here is optional; without these options a turn runs exactly as before
 openCodeDurable({
   host: MyOpenCodeHost,
   // Per engine, or `(input) => limits` per turn.
-  limits: { steps: 40, compactions: 2, wallClockMs: 10 * 60_000 },
+  limits: { steps: 40, compactions: 2, wallClockMs: 10 * 60_000, stalledStepMs: 45_000 },
   onTurnStart: ({ turnId, threadId, sessionId, resumed }) => turnState.open(turnId),
   onTurnEvent: ({ turnId, type, sessionId }) => turnState.saw(turnId, type),
   onStop: ({ turnId, reason, counts }) => credentials.revoke(turnId),
@@ -146,6 +146,7 @@ await app.get(OpenCodeTurns).stopTurn(runId, 'budget');
 | `limits.steps` | `number` | Model rounds (`session.step.started`) the turn may run; the next one stops it. |
 | `limits.compactions` | `number` | Compactions (`session.compaction.started`) the turn may run; the next one stops it. |
 | `limits.wallClockMs` | `number` | Stops the turn this long after its `begin`, time parked on a person included. |
+| `limits.stalledStepMs` | `number` | How long a step may stay silent once a part of it ended and nothing in it is open (no text, reasoning or call being written, no tool running). The first time, the session is interrupted and told to go on; the second, the turn is stopped (`stalled`). A step that stalled before this process followed the turn is not seen. |
 | `onTurnStart` | `({ turnId, threadId, sessionId, resumed }) => void \| Promise<void>` | This process starts executing the turn; `resumed: true` when it took the run over from another (a crash, a run resumed elsewhere after a person answered). |
 | `onTurnEvent` | `({ turnId, type, sessionId }) => void` | One OpenCode event of the turn's own session: its type, never its payload. |
 | `onStop` | `({ turnId, reason, counts }) => void \| Promise<void>` | A stop landed. `counts` is `{ steps, compactions, elapsedMs }`. |
