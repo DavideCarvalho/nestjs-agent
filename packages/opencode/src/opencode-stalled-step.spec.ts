@@ -3,7 +3,9 @@ import type { Actor } from '@dudousxd/nestjs-agent-core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openCode } from './engine.js';
 import type { FakeScript } from './testing/fake-opencode.js';
-import { bootEngine, frames, type Harness, textOf } from './testing/harness.js';
+import { bootEngine, eventually, frames, type Harness, textOf } from './testing/harness.js';
+import { emptyUsage } from './turn.js';
+import { OpenCodeTurns } from './turns.js';
 
 const actor: Actor = { id: 'u1', roles: ['ADMIN'] };
 const usage = { tokens: { input: 1, output: 1 } };
@@ -80,5 +82,36 @@ describe('limits.stalledStepMs', () => {
     const { runId } = await h.service.chat({ actor, message: 'save it' });
     expect(textOf(await frames(h.service, runId))).toBe('Done.');
     expect(h.fake.callsOf('session.interrupt')).toEqual([]);
+  });
+
+  it('reads back what a turn said before its nudge when another process takes it over', async () => {
+    let prompts = 0;
+    h = await boot(async (t) => {
+      prompts += 1;
+      if (prompts === 1) {
+        stuck(t, 'call_1');
+        return;
+      }
+      t.unheard('session.step.started');
+      t.unheard('session.text.delta', { delta: 'Saved.' });
+      t.unheard('session.step.ended', usage);
+      t.unheard('session.execution.succeeded');
+    });
+    const turns = h.app.get(OpenCodeTurns);
+    const { id: threadId } = await h.store.createThread({ actor });
+    const input = { threadId, actor, userText: 'save it' };
+    const handle = await turns.begin('run-1', input);
+    await turns.prompt('run-1', input, handle, emptyUsage());
+    void turns.observe('run-1', input, handle, emptyUsage());
+    await eventually(() => prompts === 2, 'the nudge');
+    // This process dies: another one follows the run from nothing.
+    turns.drop('run-1');
+    h.fake.goIdle();
+    const milestone = await turns.observe('run-1', input, handle, emptyUsage());
+    if (milestone.kind !== 'finished') throw new Error('not finished');
+    await turns.settle('run-1', input, milestone.outcome, 0, milestone.usage);
+    const messages = (await h.store.getThread(threadId))?.messages ?? [];
+    expect(messages.flatMap((m) => m.toolCalls ?? []).map((call) => call.id)).toContain('call_1');
+    expect(messages.map((m) => m.content).join(' ')).toContain('Saved.');
   });
 });

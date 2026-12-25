@@ -136,6 +136,9 @@ export interface TurnProgress {
   counts?: { steps: number; compactions: number };
 }
 
+/** Metadata of a prompt the engine sent mid-turn, to a session whose step got stuck: not the turn's start. */
+export const NUDGE = 'nudge';
+
 /** What a turn says when it was rebuilt after a restart and the session left no answer for it. */
 export const LOST_ANSWER_ERROR = 'The answer was lost while the agent restarted; ask again.';
 
@@ -1183,7 +1186,7 @@ export class OpenCodeTurn {
 
   /**
    * The session's messages since this turn's prompt, oldest first: everything after its newest user
-   * message. `undefined` when they cannot be read (no `message.list`, no prompt within reach); empty
+   * message, a nudge ({@link NUDGE}) aside. `undefined` when they cannot be read (no `message.list`, no prompt within reach); empty
    * when the newest prompt is another run's (this turn's never reached the session).
    */
   private async messagesSincePrompt(): Promise<OpenCodeMessage[] | undefined> {
@@ -1201,6 +1204,8 @@ export class OpenCodeTurn {
       for (const message of listed.data) {
         if (message.type === 'user') {
           const runId = message.metadata?.runId;
+          // The turn began before a nudge: what it said until then is the turn's too.
+          if (runId === this.a.runId && message.metadata?.[NUDGE] === true) continue;
           if (typeof runId === 'string' && runId !== this.a.runId) return [];
           return since.reverse();
         }

@@ -80,6 +80,7 @@ import {
   emptyUsage,
   errorText,
   type Milestone,
+  NUDGE,
   OpenCodeTurn,
   type OpenCodeUsage,
   type PendingAsk,
@@ -316,6 +317,12 @@ interface Grant {
 }
 
 const DEFAULT_TURN_TIMEOUT_MS = 30 * 60_000;
+/** How an execution ends. `session.execution.started` opens one. */
+const EXECUTION_ENDS: ReadonlySet<string> = new Set([
+  'session.execution.succeeded',
+  'session.execution.failed',
+  'session.execution.interrupted',
+]);
 /** What a session whose step got stuck is prompted with. */
 const GO_ON =
   'Your last answer was cut off. Go on from where it stopped. The tool calls that returned a result are done: do not repeat them.';
@@ -1807,7 +1814,8 @@ export class OpenCodeTurns implements OnApplicationShutdown {
     if (watch.parkedOn !== undefined && this.wentOnElsewhere(watch, event)) return;
     watch.stall?.saw(event);
     let reached: OpenCodeStopReason | undefined;
-    if (event.type.startsWith('session.execution.')) watch.ending = true;
+    if (EXECUTION_ENDS.has(event.type)) watch.ending = true;
+    else if (event.type === 'session.execution.started') watch.ending = false;
     else if (event.type === 'session.step.started') {
       watch.steps += 1;
       if (passed(watch.steps, watch.limits.steps)) reached = 'steps';
@@ -1835,7 +1843,7 @@ export class OpenCodeTurns implements OnApplicationShutdown {
       this.release(watch.runId, 'released');
       return true;
     }
-    const ended = event.type.startsWith('session.execution.');
+    const ended = EXECUTION_ENDS.has(event.type);
     if (ended)
       watch.parkedEnd = event.type === 'session.execution.interrupted' ? 'interrupted' : 'released';
     this.checkParked(watch, ended);
@@ -1954,7 +1962,11 @@ export class OpenCodeTurns implements OnApplicationShutdown {
     try {
       await live.client.session.interrupt({ sessionID });
       if (over()) return;
-      await live.client.session.prompt({ sessionID, text: GO_ON, metadata: { runId } });
+      await live.client.session.prompt({
+        sessionID,
+        text: GO_ON,
+        metadata: { runId, [NUDGE]: true },
+      });
     } catch (error) {
       live.turn.fail(`OpenCode got stuck and did not go on: ${errorText(error, 'error')}`);
     }
@@ -1964,7 +1976,7 @@ export class OpenCodeTurns implements OnApplicationShutdown {
   private endedByNudge(runId: string, sessionId: string, event: OpenCodeEvent): boolean {
     const watch = this.watches.get(runId);
     if (watch === undefined || !watch.nudging || sessionOf(event) !== sessionId) return false;
-    if (!event.type.startsWith('session.execution.')) return false;
+    if (!EXECUTION_ENDS.has(event.type)) return false;
     watch.nudging = false;
     if (event.type !== 'session.execution.interrupted') return false;
     watch.stall?.saw(event);
