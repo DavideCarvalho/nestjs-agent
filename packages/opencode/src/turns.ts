@@ -69,6 +69,7 @@ import type {
   OpenCodeTurnComponents,
 } from './host.js';
 import { LOOP_SERVED_KINDS, type OpenCodeToolsTokens } from './mcp.js';
+import { StepStall } from './step-stall.js';
 import {
   OPENCODE_HOST,
   OPENCODE_OPTIONS,
@@ -300,6 +301,12 @@ interface TurnWatch {
   /** When the store was last read for the parked ask (epoch ms, 0 before). */
   lastRead: number;
   pending?: OpenCodeTurnStop['reason'] | undefined;
+  /** Follows the turn's steps for one that got stuck, when `limits.stalledStepMs` is set. */
+  stall?: StepStall;
+  /** How many times a stuck step was interrupted and told to go on. */
+  nudges: number;
+  /** A nudge interrupted the session: its `interrupted` event is not the turn's end. */
+  nudging: boolean;
 }
 
 /** One action OpenCode was allowed to run in a run: an approval the MCP endpoint may spend. */
@@ -309,6 +316,9 @@ interface Grant {
 }
 
 const DEFAULT_TURN_TIMEOUT_MS = 30 * 60_000;
+/** What a session whose step got stuck is prompted with. */
+const GO_ON =
+  'Your last answer was cut off. Go on from where it stopped. The tool calls that returned a result are done: do not repeat them.';
 /** The first pause before `session.wait` is asked again after it failed; it doubles up to the max. */
 const WAIT_RETRY_FIRST_MS = 250;
 const WAIT_RETRY_MAX_MS = 15_000;
@@ -1197,6 +1207,7 @@ export class OpenCodeTurns implements OnApplicationShutdown {
       return milestone;
     } finally {
       watch.observing = false;
+      watch.stall?.cancel();
       wall?.();
     }
   }
@@ -1225,8 +1236,7 @@ export class OpenCodeTurns implements OnApplicationShutdown {
     }, timeoutMs);
     timer.unref?.();
     if (client.session.wait !== undefined) {
-      void this.untilIdle(client, handle.sessionId, waiting)
-        .then(() => new Promise((resolve) => setTimeout(resolve, 2_000)))
+      void this.untilOver(runId, client, handle.sessionId, waiting)
         .then(async () => {
           if (!waiting()) return;
           await turn.catchUp().catch(() => undefined);
@@ -1243,6 +1253,22 @@ export class OpenCodeTurns implements OnApplicationShutdown {
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  /** Resolves once the session has been idle for a moment, and not because a nudge interrupted it. */
+  private async untilOver(
+    runId: string,
+    client: OpenCodeClient,
+    sessionId: string,
+    waiting: () => boolean,
+  ): Promise<void> {
+    const nudges = () => this.watches.get(runId)?.nudges;
+    let before: number | undefined;
+    do {
+      before = nudges();
+      await this.untilIdle(client, sessionId, waiting);
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+    } while (waiting() && nudges() !== before);
   }
 
   /**
@@ -1437,6 +1463,7 @@ export class OpenCodeTurns implements OnApplicationShutdown {
     });
     const sessionId = handle.sessionId;
     const stop = await this.events.listen(server.key, server.client, sessionId, (event) => {
+      if (this.endedByNudge(runId, sessionId, event)) return;
       turn.handle(event);
       this.sawEvent(runId, sessionId, event);
     });
@@ -1745,7 +1772,12 @@ export class OpenCodeTurns implements OnApplicationShutdown {
       aborted: false,
       checking: false,
       lastRead: 0,
+      nudges: 0,
+      nudging: false,
     };
+    const { stalledStepMs } = watch.limits;
+    if (stalledStepMs !== undefined)
+      watch.stall = new StepStall(stalledStepMs, () => void this.stalled(watch));
     this.watches.set(runId, watch);
     // The one hook a step waits for (state the app keeps for the turn is there before it runs), and
     // for no longer than `hookTimeoutMs`.
@@ -1773,6 +1805,7 @@ export class OpenCodeTurns implements OnApplicationShutdown {
     const watch = this.watches.get(runId);
     if (watch === undefined || watch.settled || watch.handle.sessionId !== sessionId) return;
     if (watch.parkedOn !== undefined && this.wentOnElsewhere(watch, event)) return;
+    watch.stall?.saw(event);
     let reached: OpenCodeStopReason | undefined;
     if (event.type.startsWith('session.execution.')) watch.ending = true;
     else if (event.type === 'session.step.started') {
@@ -1898,6 +1931,45 @@ export class OpenCodeTurns implements OnApplicationShutdown {
    * @internal
    */
   parkedRechecksMs: readonly number[] = PARKED_RECHECKS_MS;
+
+  /** The first step of a turn that gets stuck is told to go on; the second stops the turn. */
+  private async stalled(watch: TurnWatch): Promise<void> {
+    const { runId } = watch;
+    const live = this.live.get(runId);
+    if (!watch.observing || live === undefined) return;
+    if (watch.nudges > 0) {
+      await this.limitStop(runId, 'stalled');
+      return;
+    }
+    // Another run may hold the thread by now, and its session with it.
+    const active = await this.activeRun(watch.input.threadId).catch(() => undefined);
+    const over = () =>
+      watch.settled || watch.stop !== undefined || watch.ending || live.turn.finished;
+    if (active === undefined || (active !== null && active !== runId) || over()) return;
+    if (this.live.get(runId) !== live || this.owners.get(ownerKey(watch.handle)) !== runId) return;
+    watch.nudges += 1;
+    watch.nudging = true;
+    this.logger.warn(`run ${runId}: its step got stuck; interrupting it and going on`);
+    const sessionID = watch.handle.sessionId;
+    try {
+      await live.client.session.interrupt({ sessionID });
+      if (over()) return;
+      await live.client.session.prompt({ sessionID, text: GO_ON, metadata: { runId } });
+    } catch (error) {
+      live.turn.fail(`OpenCode got stuck and did not go on: ${errorText(error, 'error')}`);
+    }
+  }
+
+  /** Whether `event` is the end of the execution a nudge interrupted, which the turn outlives. */
+  private endedByNudge(runId: string, sessionId: string, event: OpenCodeEvent): boolean {
+    const watch = this.watches.get(runId);
+    if (watch === undefined || !watch.nudging || sessionOf(event) !== sessionId) return false;
+    if (!event.type.startsWith('session.execution.')) return false;
+    watch.nudging = false;
+    if (event.type !== 'session.execution.interrupted') return false;
+    watch.stall?.saw(event);
+    return true;
+  }
 
   /** A limit's stop: what it did is the engine's to log, there is no caller to tell. */
   private async limitStop(runId: string, reason: OpenCodeStopReason): Promise<void> {
