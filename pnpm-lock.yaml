@@ -82,28 +82,28 @@ importers:
         version: link:../../packages/testing
       '@dudousxd/nestjs-context':
         specifier: 2.1.2
-        version: 2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
+        version: 2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
       '@dudousxd/nestjs-diagnostics':
         specifier: '>=0.13.0 <2.0.0'
-        version: 0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
+        version: 0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
       '@dudousxd/nestjs-durable':
         specifier: '>=0.70.2 <2.0.0'
-        version: 0.70.2(df6d9e02b67b16a1c62b796536c14b42)
+        version: 0.70.2(@dudousxd/durable-worker@0.24.0(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(ioredis@6.2.0))(@dudousxd/nestjs-context@2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)(zod@4.6.7)
       '@dudousxd/nestjs-durable-core':
         specifier: '>=0.108.0 <2.0.0'
         version: 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
       '@dudousxd/nestjs-durable-transport-event-emitter':
         specifier: '>=0.6.0 <2.0.0'
-        version: 0.6.0(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(@nestjs/event-emitter@12.0.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1))
+        version: 0.6.0(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(@nestjs/event-emitter@12.0.3(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6))
       '@nestjs/common':
-        specifier: 12.7.1
-        version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: 12.7.6
+        version: 12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/platform-express':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(rxjs@7.8.2)
       reflect-metadata:
         specifier: 0.2.2
         version: 0.2.2
@@ -164,17 +164,17 @@ importers:
         specifier: ^0.108.0
         version: 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
       '@nestjs/common':
-        specifier: ^12.7.0
+        specifier: ^12.7.1
         version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core':
-        specifier: ^12.7.0
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: ^12.7.1
+        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/platform-express':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
       '@nestjs/testing':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.6)
       '@types/express':
         specifier: 5.0.6
         version: 5.0.6
@@ -207,7 +207,7 @@ importers:
     devDependencies:
       '@dudousxd/nestjs-codegen':
         specifier: ^0.32.0
-        version: 0.32.0(@dudousxd/nestjs-agent-core@1.0.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.32.0(@dudousxd/nestjs-agent-core@1.1.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(tsx@4.23.16)(typescript@7.0.2)
       tsup:
         specifier: 9.0.0
         version: 9.0.0(patch_hash=38da4c36b5a862765ee43a954c950721420dfdac915e245f93d714aa94ac47d6)(@swc/core@1.16.32)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@7.0.2)(yaml@2.9.1)
@@ -219,7 +219,7 @@ importers:
     dependencies:
       '@dudousxd/nestjs-diagnostics':
         specifier: ^0.13.0 || ^1.0.0
-        version: 0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
+        version: 0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
       '@standard-schema/spec':
         specifier: 1.1.0
         version: 1.1.0
@@ -328,17 +328,17 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/common':
-        specifier: ^12.7.0
+        specifier: ^12.7.1
         version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core':
-        specifier: ^12.7.0
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: ^12.7.1
+        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/platform-express':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
       '@nestjs/testing':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.6)
       '@swc/core':
         specifier: 1.16.32
         version: 1.16.32
@@ -447,7 +447,7 @@ importers:
     dependencies:
       '@dudousxd/nestjs-diagnostics':
         specifier: ^0.13.0 || ^1.0.0
-        version: 0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
+        version: 0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
     devDependencies:
       '@dudousxd/nestjs-agent-core':
         specifier: workspace:*
@@ -484,14 +484,14 @@ importers:
         specifier: workspace:*
         version: link:../testing
       '@nestjs/common':
-        specifier: ^12.7.0
+        specifier: ^12.7.1
         version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/testing':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(@nestjs/platform-express@12.7.6)
       reflect-metadata:
         specifier: 0.2.2
         version: 0.2.2
@@ -539,20 +539,20 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/common':
-        specifier: ^12.7.0
+        specifier: ^12.7.1
         version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core':
-        specifier: ^12.7.0
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: ^12.7.1
+        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/mcp':
         specifier: ^1.0.0
         version: 1.0.0(@modelcontextprotocol/client@2.5.0)(@modelcontextprotocol/server@2.5.0)(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/platform-express':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
       '@nestjs/testing':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.6)
       '@types/supertest':
         specifier: 7.2.1
         version: 7.2.1
@@ -634,15 +634,15 @@ importers:
         version: 0.11.0(@dudousxd/nestjs-media-core@0.14.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/storage@0.0.5(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(reflect-metadata@0.2.2))(@nestjs/storage@0.0.5(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0(@noble/hashes@1.8.2))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))
       '@nestjs/ai':
         specifier: ^1.0.0
-        version: 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/resilience@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/testing@12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1))(@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(ai@7.1.5(zod@4.6.7))(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        version: 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/resilience@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/testing@12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1))(@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(ai@7.1.5(zod@4.6.7))(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/authorization':
         specifier: ^1.0.0
         version: 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/common':
-        specifier: ^12.7.0
+        specifier: ^12.7.1
         version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core':
-        specifier: ^12.7.0
+        specifier: ^12.7.1
         version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/cqrs':
         specifier: 12.1.3
@@ -651,7 +651,7 @@ importers:
         specifier: 12.0.3
         version: 12.0.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)
       '@nestjs/platform-express':
-        specifier: ^12.7.0
+        specifier: ^12.7.1
         version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
       '@nestjs/resilience':
         specifier: ^1.0.0
@@ -660,8 +660,8 @@ importers:
         specifier: 0.0.5
         version: 0.0.5(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
       '@nestjs/testing':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
       '@nestjs/workflows':
         specifier: ^1.0.0
         version: 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -685,7 +685,7 @@ importers:
         version: 6.2.0
       nestjs-agent-before:
         specifier: npm:@dudousxd/nestjs-agent@4.2.1
-        version: '@dudousxd/nestjs-agent@4.2.1(12d98c8cb7a867f61d05449f8e6e4fb5)'
+        version: '@dudousxd/nestjs-agent@4.2.1(7cd258bdd33e3070bd3fd5889c6e6eba)'
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -722,28 +722,28 @@ importers:
         version: link:../testing
       '@dudousxd/nestjs-durable':
         specifier: ^0.70.2
-        version: 0.70.2(df6d9e02b67b16a1c62b796536c14b42)
+        version: 0.70.2(@dudousxd/durable-worker@0.24.0(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(ioredis@6.2.0))(@dudousxd/nestjs-context@2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)(zod@4.6.7)
       '@dudousxd/nestjs-durable-core':
         specifier: ^0.108.0
         version: 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
       '@dudousxd/nestjs-durable-transport-event-emitter':
         specifier: 0.6.0
-        version: 0.6.0(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(@nestjs/event-emitter@12.0.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1))
+        version: 0.6.0(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(@nestjs/event-emitter@12.0.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6))
       '@nestjs/common':
-        specifier: ^12.7.0
+        specifier: ^12.7.1
         version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/event-emitter':
         specifier: 12.0.3
-        version: 12.0.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)
+        version: 12.0.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)
       '@nestjs/platform-express':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(rxjs@7.8.2)
       '@nestjs/testing':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(@nestjs/platform-express@12.7.6)
       '@opencode/client':
         specifier: 2.6.6
         version: 2.6.6(effect@4.1.0)
@@ -797,17 +797,17 @@ importers:
         specifier: 0.108.0
         version: 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
       '@nestjs/common':
-        specifier: ^12.7.0
+        specifier: ^12.7.1
         version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core':
-        specifier: ^12.7.0
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: ^12.7.1
+        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/platform-express':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
       '@nestjs/testing':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.6)
       '@types/express':
         specifier: 5.0.6
         version: 5.0.6
@@ -840,7 +840,7 @@ importers:
     dependencies:
       '@dudousxd/nestjs-diagnostics':
         specifier: ^0.13.0 || ^1.0.0
-        version: 0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
+        version: 0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
       '@standard-schema/spec':
         specifier: 1.1.0
         version: 1.1.0
@@ -852,14 +852,14 @@ importers:
         specifier: workspace:*
         version: link:../testing
       '@nestjs/common':
-        specifier: ^12.7.0
+        specifier: ^12.7.1
         version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/testing':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(@nestjs/platform-express@12.7.6)
       '@testcontainers/postgresql':
         specifier: 12.2.3
         version: 12.2.3(bare-buffer@3.7.4)
@@ -895,7 +895,7 @@ importers:
     dependencies:
       '@dudousxd/nestjs-diagnostics':
         specifier: ^0.13.0 || ^1.0.0
-        version: 0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
+        version: 0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
     devDependencies:
       '@dudousxd/nestjs-agent-core':
         specifier: workspace:*
@@ -907,7 +907,7 @@ importers:
         specifier: workspace:*
         version: link:../testing
       '@nestjs/common':
-        specifier: ^12.7.0
+        specifier: ^12.7.1
         version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata:
         specifier: ^0.2.2
@@ -1038,7 +1038,7 @@ importers:
         specifier: workspace:*
         version: link:../testing
       '@nestjs/common':
-        specifier: ^12.7.0
+        specifier: ^12.7.1
         version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@types/better-sqlite3':
         specifier: 9.6.0
@@ -1090,7 +1090,7 @@ importers:
         version: 7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@types/node@26.6.12)
       '@mikro-orm/nestjs':
         specifier: ^7.1.0
-        version: 7.1.0(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
+        version: 7.1.0(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
       '@mikro-orm/postgresql':
         specifier: 7.2.16
         version: 7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))
@@ -1098,14 +1098,14 @@ importers:
         specifier: 7.2.16
         version: 7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))
       '@nestjs/common':
-        specifier: ^12.7.0
+        specifier: ^12.7.1
         version: 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/testing':
-        specifier: 12.7.1
-        version: 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
+        specifier: 12.7.6
+        version: 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(@nestjs/platform-express@12.7.6)
       '@testcontainers/postgresql':
         specifier: 12.2.3
         version: 12.2.3(bare-buffer@3.7.4)
@@ -1138,11 +1138,11 @@ importers:
         version: link:../core
       '@dudousxd/nestjs-diagnostics':
         specifier: ^0.13.0 || ^1.0.0
-        version: 0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
+        version: 0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
     devDependencies:
       '@dudousxd/nestjs-telescope':
         specifier: ^5.16.1
-        version: 5.16.1(@dudousxd/nestjs-context@2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(@nestjs/authorization@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(ioredis@6.2.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        version: 5.16.1(@dudousxd/nestjs-context@2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/authorization@1.0.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(ioredis@6.2.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       tsup:
         specifier: 9.0.0
         version: 9.0.0(patch_hash=38da4c36b5a862765ee43a954c950721420dfdac915e245f93d714aa94ac47d6)(@swc/core@1.16.32)(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@7.0.2)(yaml@2.9.1)
@@ -1626,8 +1626,8 @@ packages:
       vite:
         optional: true
 
-  '@dudousxd/nestjs-agent-core@1.0.1':
-    resolution: {integrity: sha512-ydKD7xMdcva1RSmuRFJBA5xr7oJJZDsLKY2uX84jUqD4W+yT2LqPUXAhRwsobOOWJq6k30Iqd9qyjvbUfznMlw==}
+  '@dudousxd/nestjs-agent-core@1.1.0':
+    resolution: {integrity: sha512-9P0LEDpOTgh11+KZXv2dIYl0f0YYz1qBESvzN0nBuvBC0EhfPzBLAEYXLPBxVUWAMwKn05wvwsvBA99OF9QtKQ==}
     engines: {node: '>=24'}
     peerDependencies:
       '@resvg/resvg-js': ^2.6.0
@@ -2375,8 +2375,39 @@ packages:
       class-validator:
         optional: true
 
+  '@nestjs/common@12.7.6':
+    resolution: {integrity: sha512-axI2hJGeunoKLQl4NA2edD95sVsWueJF24IrWbXSzJ0qT96sAW/x3qutxds6DXDiQad/AKdRUg+QM+QAmgqIVw==}
+    peerDependencies:
+      class-transformer: '>=0.4.1'
+      class-validator: '>=0.13.2'
+      reflect-metadata: ^0.1.12 || ^0.2.0
+      rxjs: ^7.1.0
+    peerDependenciesMeta:
+      class-transformer:
+        optional: true
+      class-validator:
+        optional: true
+
   '@nestjs/core@12.7.1':
     resolution: {integrity: sha512-ojzs42EjnY5YmQSyDUgvxKry/vLu0Z5QVLdZmZrQ/IA48IC4kTD0cj58CCyj1eG0ohsyc+LXHFerwu18QcTdKA==}
+    engines: {node: '>= 20'}
+    peerDependencies:
+      '@nestjs/common': ^12.0.0
+      '@nestjs/microservices': ^12.0.0
+      '@nestjs/platform-express': ^12.0.0
+      '@nestjs/websockets': ^12.0.0
+      reflect-metadata: ^0.1.12 || ^0.2.0
+      rxjs: ^7.1.0
+    peerDependenciesMeta:
+      '@nestjs/microservices':
+        optional: true
+      '@nestjs/platform-express':
+        optional: true
+      '@nestjs/websockets':
+        optional: true
+
+  '@nestjs/core@12.7.6':
+    resolution: {integrity: sha512-m3Qi5Gmfp9fean2IuhSUHeemxPpYpmcrmRIXF3LYRpCMynFaWytJVhuIAJHrp68FswR2eQLPx0za619s391zgg==}
     engines: {node: '>= 20'}
     peerDependencies:
       '@nestjs/common': ^12.0.0
@@ -2430,6 +2461,13 @@ packages:
       '@nestjs/core': ^12.0.0
       rxjs: ^7.1.0
 
+  '@nestjs/platform-express@12.7.6':
+    resolution: {integrity: sha512-L7Q7sqzJQFUhOlArRkoW46T4Eqk+JZmN3S4Qj9Lca/d+16e8jNIWhIx0+NgypY6dGd76jkoRac6QLYsawCaReA==}
+    peerDependencies:
+      '@nestjs/common': ^12.0.0
+      '@nestjs/core': ^12.0.0
+      rxjs: ^7.1.0
+
   '@nestjs/resilience@1.0.0':
     resolution: {integrity: sha512-NDrY5HaxOXy1o9YBrvtfkbyZj228UEN7FqA+hh5jD9GcD1JB9hbP4sX0tCUM9c99JBCLynnZPTZs5mhbXmo+jA==}
     engines: {node: '>=20.19.0'}
@@ -2475,8 +2513,8 @@ packages:
       pg:
         optional: true
 
-  '@nestjs/testing@12.7.1':
-    resolution: {integrity: sha512-GynqQuZFWLizqic849kDN8OT5/WbUb8t8s58aTRJBt1TA7CubCkBBfprMgMIrAVKJ9T9LdimhT6HMx1N9rKkog==}
+  '@nestjs/testing@12.7.6':
+    resolution: {integrity: sha512-Ljim5odS1Qbe2f51oFOn/RHPqvBg8Y2LTcqS8589sS+MrrJA8Svb8MwvdTWyDBqiXQdfQOAvMYbkAr8CHjiBGg==}
     peerDependencies:
       '@nestjs/common': ^12.0.0
       '@nestjs/core': ^12.0.0
@@ -8104,9 +8142,9 @@ snapshots:
       - bullmq
       - reflect-metadata
 
-  '@dudousxd/nestjs-agent-core@1.0.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))':
+  '@dudousxd/nestjs-agent-core@1.1.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
-      '@dudousxd/nestjs-diagnostics': 0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
+      '@dudousxd/nestjs-diagnostics': 0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
       '@standard-schema/spec': 1.1.0
       '@tailwindcss/browser': 4.3.5
       acorn: 8.19.2
@@ -8122,11 +8160,11 @@ snapshots:
       - reflect-metadata
     optional: true
 
-  '@dudousxd/nestjs-agent@4.2.1(12d98c8cb7a867f61d05449f8e6e4fb5)':
+  '@dudousxd/nestjs-agent@4.2.1(7cd258bdd33e3070bd3fd5889c6e6eba)':
     dependencies:
       '@dudousxd/nestjs-agent-ai-sdk': 1.0.0(@dudousxd/nestjs-agent-core@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(ai@7.1.5(zod@4.6.7))
       '@dudousxd/nestjs-agent-core': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
-      '@nestjs/ai': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/resilience@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/testing@12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1))(@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(ai@7.1.5(zod@4.6.7))(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/ai': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/resilience@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/testing@12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1))(@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(ai@7.1.5(zod@4.6.7))(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/platform-express': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
@@ -8149,7 +8187,7 @@ snapshots:
       - bullmq
       - typescript
 
-  '@dudousxd/nestjs-codegen@0.32.0(@dudousxd/nestjs-agent-core@1.0.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(tsx@4.23.16)(typescript@7.0.2)':
+  '@dudousxd/nestjs-codegen@0.32.0(@dudousxd/nestjs-agent-core@1.1.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(tsx@4.23.16)(typescript@7.0.2)':
     dependencies:
       cac: 6.7.14
       chokidar: 3.6.0
@@ -8157,8 +8195,8 @@ snapshots:
       ts-morph: 28.0.0
       typescript: 7.0.2
     optionalDependencies:
-      '@dudousxd/nestjs-agent-core': 1.0.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
-      '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@dudousxd/nestjs-agent-core': 1.1.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(@resvg/resvg-js@2.6.2)(reflect-metadata@0.2.2)(typescript@7.0.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+      '@nestjs/common': 12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)
       tsx: 4.23.16
 
   '@dudousxd/nestjs-context@2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)':
@@ -8169,10 +8207,39 @@ snapshots:
     optionalDependencies:
       '@dudousxd/nestjs-diagnostics': 0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
 
+  '@dudousxd/nestjs-context@2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)':
+    dependencies:
+      '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      reflect-metadata: 0.2.2
+    optionalDependencies:
+      '@dudousxd/nestjs-diagnostics': 0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
+    optional: true
+
+  '@dudousxd/nestjs-context@2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)':
+    dependencies:
+      '@nestjs/common': 12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      reflect-metadata: 0.2.2
+    optionalDependencies:
+      '@dudousxd/nestjs-diagnostics': 0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
+
   '@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)':
     optionalDependencies:
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      reflect-metadata: 0.2.2
+
+  '@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)':
+    optionalDependencies:
+      '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      reflect-metadata: 0.2.2
+
+  '@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)':
+    optionalDependencies:
+      '@nestjs/common': 12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata: 0.2.2
 
   '@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)':
@@ -8184,6 +8251,38 @@ snapshots:
     dependencies:
       '@dudousxd/nestjs-durable-core': 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
       '@nestjs/event-emitter': 12.0.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)
+
+  '@dudousxd/nestjs-durable-transport-event-emitter@0.6.0(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(@nestjs/event-emitter@12.0.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6))':
+    dependencies:
+      '@dudousxd/nestjs-durable-core': 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
+      '@nestjs/event-emitter': 12.0.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)
+
+  '@dudousxd/nestjs-durable-transport-event-emitter@0.6.0(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(@nestjs/event-emitter@12.0.3(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6))':
+    dependencies:
+      '@dudousxd/nestjs-durable-core': 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
+      '@nestjs/event-emitter': 12.0.3(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)
+
+  '@dudousxd/nestjs-durable@0.70.2(@dudousxd/durable-worker@0.24.0(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(ioredis@6.2.0))(@dudousxd/nestjs-context@2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)(zod@4.6.7)':
+    dependencies:
+      '@dudousxd/nestjs-durable-core': 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
+      '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      reflect-metadata: 0.2.2
+    optionalDependencies:
+      '@dudousxd/durable-worker': 0.24.0(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(ioredis@6.2.0)
+      '@dudousxd/nestjs-context': 2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
+      zod: 4.6.7
+
+  '@dudousxd/nestjs-durable@0.70.2(@dudousxd/durable-worker@0.24.0(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(ioredis@6.2.0))(@dudousxd/nestjs-context@2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)(zod@4.6.7)':
+    dependencies:
+      '@dudousxd/nestjs-durable-core': 0.108.0(reflect-metadata@0.2.2)(zod@4.6.7)
+      '@nestjs/common': 12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      reflect-metadata: 0.2.2
+    optionalDependencies:
+      '@dudousxd/durable-worker': 0.24.0(@dudousxd/nestjs-durable-core@0.108.0(reflect-metadata@0.2.2)(zod@4.6.7))(ioredis@6.2.0)
+      '@dudousxd/nestjs-context': 2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
+      zod: 4.6.7
 
   '@dudousxd/nestjs-durable@0.70.2(df6d9e02b67b16a1c62b796536c14b42)':
     dependencies:
@@ -8223,18 +8322,18 @@ snapshots:
       '@nestjs/storage': 0.0.5(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
       reflect-metadata: 0.2.2
 
-  '@dudousxd/nestjs-telescope@5.16.1(@dudousxd/nestjs-context@2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(@nestjs/authorization@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(ioredis@6.2.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+  '@dudousxd/nestjs-telescope@5.16.1(@dudousxd/nestjs-context@2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/authorization@1.0.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(ioredis@6.2.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
-      '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/common': 12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       better-sqlite3: 12.11.1
       reflect-metadata: 0.2.2
       rxjs: 7.8.2
       uuid: 11.1.1
       zod: 4.6.7
     optionalDependencies:
-      '@dudousxd/nestjs-context': 2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)
-      '@nestjs/authorization': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@dudousxd/nestjs-context': 2.1.2(@dudousxd/nestjs-diagnostics@0.13.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2))(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)
+      '@nestjs/authorization': 1.0.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       ioredis: 6.2.0
 
   '@emotion/babel-plugin@11.13.5':
@@ -8565,11 +8664,11 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  '@mikro-orm/nestjs@7.1.0(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)':
+  '@mikro-orm/nestjs@7.1.0(@mikro-orm/core@7.2.14(dataloader@2.2.3))(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)':
     dependencies:
       '@mikro-orm/core': 7.2.14(dataloader@2.2.3)
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata: 0.2.2
 
   '@mikro-orm/postgresql@7.2.16(@mikro-orm/core@7.2.14(dataloader@2.2.3))':
@@ -8720,7 +8819,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@nestjs/ai@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/resilience@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/testing@12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1))(@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(ai@7.1.5(zod@4.6.7))(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+  '@nestjs/ai@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/resilience@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/testing@12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1))(@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(ai@7.1.5(zod@4.6.7))(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -8729,17 +8828,38 @@ snapshots:
       reflect-metadata: 0.2.2
       rxjs: 7.8.2
     optionalDependencies:
-      '@nestjs/testing': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
+      '@nestjs/testing': 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)
       '@nestjs/workflows': 1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
 
   '@nestjs/authorization@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata: 0.2.2
       rxjs: 7.8.2
 
+  '@nestjs/authorization@1.0.0(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+    dependencies:
+      '@nestjs/common': 12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      reflect-metadata: 0.2.2
+      rxjs: 7.8.2
+    optional: true
+
   '@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+      file-type: 22.3.0
+      iterare: 1.2.1
+      load-esm: 1.0.3
+      reflect-metadata: 0.2.2
+      rxjs: 7.8.2
+      tslib: 2.9.1
+      uid: 2.0.2
+    transitivePeerDependencies:
+      - supports-color
+
+  '@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
       '@standard-schema/spec': 1.1.0
       file-type: 22.3.0
@@ -8766,6 +8886,48 @@ snapshots:
     optionalDependencies:
       '@nestjs/platform-express': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
 
+  '@nestjs/core@12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+    dependencies:
+      '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@standard-schema/spec': 1.1.0
+      fast-safe-stringify: 2.1.1
+      iterare: 1.2.1
+      path-to-regexp: 8.4.2
+      reflect-metadata: 0.2.2
+      rxjs: 7.8.2
+      tslib: 2.9.1
+      uid: 2.0.2
+    optionalDependencies:
+      '@nestjs/platform-express': 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
+
+  '@nestjs/core@12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+    dependencies:
+      '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@standard-schema/spec': 1.1.0
+      fast-safe-stringify: 2.1.1
+      iterare: 1.2.1
+      path-to-regexp: 8.4.2
+      reflect-metadata: 0.2.2
+      rxjs: 7.8.2
+      tslib: 2.9.1
+      uid: 2.0.2
+    optionalDependencies:
+      '@nestjs/platform-express': 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(rxjs@7.8.2)
+
+  '@nestjs/core@12.7.6(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+    dependencies:
+      '@nestjs/common': 12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@standard-schema/spec': 1.1.0
+      fast-safe-stringify: 2.1.1
+      iterare: 1.2.1
+      path-to-regexp: 8.4.2
+      reflect-metadata: 0.2.2
+      rxjs: 7.8.2
+      tslib: 2.9.1
+      uid: 2.0.2
+    optionalDependencies:
+      '@nestjs/platform-express': 12.7.6(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(rxjs@7.8.2)
+
   '@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -8779,11 +8941,23 @@ snapshots:
       '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       eventemitter2: 6.4.9
 
+  '@nestjs/event-emitter@12.0.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)':
+    dependencies:
+      '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      eventemitter2: 6.4.9
+
+  '@nestjs/event-emitter@12.0.3(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)':
+    dependencies:
+      '@nestjs/common': 12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      eventemitter2: 6.4.9
+
   '@nestjs/mcp@1.0.0(@modelcontextprotocol/client@2.5.0)(@modelcontextprotocol/server@2.5.0)(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
       '@modelcontextprotocol/server': 2.5.0
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata: 0.2.2
       rxjs: 7.8.2
     optionalDependencies:
@@ -8793,6 +8967,45 @@ snapshots:
     dependencies:
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      cors: 2.8.6
+      express: 5.3.0
+      multer: 2.5.0
+      path-to-regexp: 8.4.2
+      rxjs: 7.8.2
+      tslib: 2.9.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@nestjs/platform-express@12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)':
+    dependencies:
+      '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      cors: 2.8.6
+      express: 5.3.0
+      multer: 2.5.0
+      path-to-regexp: 8.4.2
+      rxjs: 7.8.2
+      tslib: 2.9.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@nestjs/platform-express@12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(rxjs@7.8.2)':
+    dependencies:
+      '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      cors: 2.8.6
+      express: 5.3.0
+      multer: 2.5.0
+      path-to-regexp: 8.4.2
+      rxjs: 7.8.2
+      tslib: 2.9.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@nestjs/platform-express@12.7.6(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(rxjs@7.8.2)':
+    dependencies:
+      '@nestjs/common': 12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       cors: 2.8.6
       express: 5.3.0
       multer: 2.5.0
@@ -8822,13 +9035,29 @@ snapshots:
       mysql2: 3.27.0(@types/node@26.6.12)
       pg: 8.23.1
 
-  '@nestjs/testing@12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)':
+  '@nestjs/testing@12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.1)':
     dependencies:
       '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       tslib: 2.9.1
     optionalDependencies:
       '@nestjs/platform-express': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
+
+  '@nestjs/testing@12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/platform-express@12.7.6)':
+    dependencies:
+      '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.1(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      tslib: 2.9.1
+    optionalDependencies:
+      '@nestjs/platform-express': 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(rxjs@7.8.2)
+
+  '@nestjs/testing@12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(@nestjs/platform-express@12.7.6)':
+    dependencies:
+      '@nestjs/common': 12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      tslib: 2.9.1
+    optionalDependencies:
+      '@nestjs/platform-express': 12.7.6(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.6)(rxjs@7.8.2)
 
   '@nestjs/workflows@1.0.0(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(@nestjs/cqrs@12.1.3(@nestjs/common@12.7.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(postgres@4.3.0))(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:

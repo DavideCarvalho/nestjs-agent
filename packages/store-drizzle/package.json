@@ -54,7 +54,7 @@
   "devDependencies": {
     "@dudousxd/nestjs-agent-core": "workspace:*",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
-    "@nestjs/common": "^12.7.0",
+    "@nestjs/common": "^12.7.1",
     "@types/better-sqlite3": "9.6.0",
     "@types/pg": "8.23.1",
     "better-sqlite3": "13.2.0",
