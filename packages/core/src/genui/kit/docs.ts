@@ -4,7 +4,7 @@
  * takes — so the model writes the props the components really have.
  *
  * Two TypeScript backends are supported: the classic JavaScript compiler API (TypeScript 5/6) and
- * TypeScript 7's `typescript/unstable/sync` API (its main entry ships no compiler API). `typescript`
+ * TypeScript 7's `typescript/sync` API (`typescript/unstable/sync` in 7.0; its main entry ships no compiler API). `typescript`
  * is an optional peer dependency; callers may pass the module they loaded themselves.
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -114,19 +114,22 @@ function hasTs7Api(mod: any): boolean {
 }
 
 async function loadTs7(root: string): Promise<Ts7Modules | undefined> {
-  try {
-    const requireFromRoot = createRequire(resolve(root, 'package.json'));
-    const syncPath = requireFromRoot.resolve('typescript/unstable/sync');
-    const astPath = requireFromRoot.resolve('typescript/unstable/ast');
-    const [syncMod, astMod] = await Promise.all([
-      import(pathToFileURL(syncPath).href),
-      import(pathToFileURL(astPath).href),
-    ]);
-    const sync = unwrap(syncMod);
-    const ast = unwrap(astMod);
-    if (hasTs7Api(sync) && ast.SyntaxKind !== undefined) return { sync, ast };
-  } catch {
-    // TypeScript 5/6 has no `typescript/unstable/sync` export.
+  const requireFromRoot = createRequire(resolve(root, 'package.json'));
+  // TypeScript 7.1 moved the API out of `unstable/`.
+  for (const base of ['typescript', 'typescript/unstable']) {
+    try {
+      const syncPath = requireFromRoot.resolve(`${base}/sync`);
+      const astPath = requireFromRoot.resolve(`${base}/ast`);
+      const [syncMod, astMod] = await Promise.all([
+        import(pathToFileURL(syncPath).href),
+        import(pathToFileURL(astPath).href),
+      ]);
+      const sync = unwrap(syncMod);
+      const ast = unwrap(astMod);
+      if (hasTs7Api(sync) && ast.SyntaxKind !== undefined) return { sync, ast };
+    } catch {
+      // Not this version's path; TypeScript 5/6 has neither.
+    }
   }
   return undefined;
 }
@@ -305,7 +308,12 @@ async function generateWithTs7(
   writeFileSync(configPath, JSON.stringify(config, null, 2));
   const api = new sync.API({ cwd: root });
   try {
-    const snapshot = api.updateSnapshot({ openProjects: [configPath] });
+    const changes = { openProjects: [configPath] };
+    // TypeScript 7.1 splits opening (`createSnapshot`) from updating an existing snapshot.
+    const snapshot =
+      typeof api.createSnapshot === 'function'
+        ? api.createSnapshot(changes)
+        : api.updateSnapshot(changes);
     const project =
       snapshot.getProject(configPath) ??
       snapshot

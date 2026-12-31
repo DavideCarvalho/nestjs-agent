@@ -3,6 +3,7 @@ import { FakeModel, providerError } from '@nestjs/ai/testing';
 import { Injectable } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { MockLanguageModelV4 } from 'ai/test';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -227,6 +228,36 @@ describe('AgentModule on @nestjs/ai models (no `model` configured)', () => {
       frequencyPenalty: 0.3,
       maxOutputTokens: 256,
     });
+  });
+
+  it("ends a turn whose stream goes quiet for longer than the model's `chunkTimeout`", async () => {
+    let aborted = false;
+    const stalled = new MockLanguageModelV4({
+      doStream: async ({ abortSignal }) => ({
+        stream: new ReadableStream({
+          start(controller) {
+            controller.enqueue({ type: 'stream-start', warnings: [] });
+            controller.enqueue({ type: 'text-start', id: 't' });
+            controller.enqueue({ type: 'text-delta', id: 't', delta: 'Partial' });
+            abortSignal?.addEventListener('abort', () => {
+              aborted = true;
+              controller.error(abortSignal.reason);
+            });
+          },
+        }),
+      }),
+    });
+    const server = await boot({
+      models: { default: { model: stalled, chunkTimeout: 50 } },
+      defaults: { ...FAST, chunkTimeout: '1h' },
+    });
+
+    const res = await request(server).post('/agent/chat').send({ message: 'hi' });
+
+    expect(textOf(res)).toContain('Partial');
+    expect(aborted).toBe(true);
+    // The reader already has text, so the stall is not retried.
+    expect(stalled.doStreamCalls).toHaveLength(1);
   });
 
   it('refuses to boot with neither a `model` nor an AiModule', async () => {
