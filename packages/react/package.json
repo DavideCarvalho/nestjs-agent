@@ -128,7 +128,7 @@
     "@json-render/react": ">=0.21.0 <1.0.0",
     "@streamdown/code": "^1.1.1 || ^2.0.0",
     "@streamdown/math": "^1.0.2",
-    "@streamdown/mermaid": "^1.0.2",
+    "@streamdown/mermaid": "^1.0.2 || ^2.0.0",
     "ai": "^7.0.0",
     "katex": "^0.16.45 || ^0.19.0",
     "playwright-core": ">=1.48 <2",
