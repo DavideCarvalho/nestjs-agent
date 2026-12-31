@@ -1,5 +1,14 @@
 # @dudousxd/nestjs-agent
 
+## 4.3.1
+
+### Patch Changes
+
+- [#506](https://github.com/DavideCarvalho/nestjs-agent/pull/506) [`f4cfa7c`](https://github.com/DavideCarvalho/nestjs-agent/commit/f4cfa7c14a01fbc6819d613fb787ca594e84d5dd) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - The sandbox kit docs generator works with TypeScript 7.1, which moved its API from `typescript/unstable/sync` to `typescript/sync`; 7.0 keeps working. Turns on `@nestjs/ai` models honour the `chunkTimeout` that `@nestjs/ai` 1.1 added to model settings and `defaults`. The React package accepts `@streamdown/mermaid` 2 as well as 1. The MCP SDK dependencies are on their latest releases.
+- Updated dependencies [[`f4cfa7c`](https://github.com/DavideCarvalho/nestjs-agent/commit/f4cfa7c14a01fbc6819d613fb787ca594e84d5dd)]:
+  - @dudousxd/nestjs-agent-core@1.1.1
+  - @dudousxd/nestjs-agent-ai-sdk@1.0.1
+
 ## 4.3.0
 
 ### Minor Changes

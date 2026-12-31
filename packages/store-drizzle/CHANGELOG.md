@@ -1,5 +1,12 @@
 # @dudousxd/nestjs-agent-store-drizzle
 
+## 1.0.4
+
+### Patch Changes
+
+- Updated dependencies [[`f4cfa7c`](https://github.com/DavideCarvalho/nestjs-agent/commit/f4cfa7c14a01fbc6819d613fb787ca594e84d5dd)]:
+  - @dudousxd/nestjs-agent-core@1.1.1
+
 ## 1.0.3
 
 ### Patch Changes
