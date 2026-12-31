@@ -51,9 +51,9 @@
     "@dudousxd/nestjs-telescope": ">=1.18.0"
   },
   "devDependencies": {
-    "@dudousxd/nestjs-telescope": "^5.16.1",
+    "@dudousxd/nestjs-telescope": "^5.16.3",
     "tsup": "9.0.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "engines": {
     "node": ">=24"

@@ -57,10 +57,10 @@ const FORWARDED_SETTINGS = [
   'headers',
 ] as const;
 
-/** Fails to compile when `AiCallSettings` grows a setting that is neither forwarded nor resilience. */
+/** Fails to compile when `AiCallSettings` grows a setting nothing here reads. */
 type UnforwardedSettings = Exclude<
   keyof AiCallSettings,
-  (typeof FORWARDED_SETTINGS)[number] | keyof AiResilienceSettings
+  (typeof FORWARDED_SETTINGS)[number] | keyof AiResilienceSettings | 'chunkTimeout'
 >;
 const allSettingsForwarded: [UnforwardedSettings] extends [never] ? true : UnforwardedSettings =
   true;
@@ -191,6 +191,9 @@ export function nestAiModelProvider(config: NestAiModelProviderOptions): NestAiM
       const value = own[key] ?? fallback[key];
       if (value !== undefined) settings[key] = value;
     }
+    // The longest pause between chunks once the answer has started; `false` turns off a default.
+    const chunkTimeout = model.settings.chunkTimeout ?? defaults.chunkTimeout ?? false;
+    if (chunkTimeout !== false) settings.timeout = { chunkMs: toMs(chunkTimeout) };
     return settings;
   };
 
