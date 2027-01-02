@@ -989,7 +989,7 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       react-markdown:
-        specifier: ^10.1.0
+        specifier: 10.1.0
         version: 10.1.0(@types/react@19.3.4)(react@19.3.1)
       react-native:
         specifier: ^0.89.1
@@ -998,16 +998,16 @@ importers:
         specifier: ^17.2.0
         version: 17.2.0(react-native@0.89.1(@babel/core@7.29.19)(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
       rehype-katex:
-        specifier: ^7.0.1
+        specifier: 7.0.1
         version: 7.0.1
       rehype-sanitize:
         specifier: ^6.0.0
         version: 6.0.0
       remark-gfm:
-        specifier: ^4.0.1
+        specifier: 4.0.1
         version: 4.0.1
       remark-math:
-        specifier: ^6.0.0
+        specifier: 6.0.0
         version: 6.0.0
       streamdown:
         specifier: ^2.8.4
