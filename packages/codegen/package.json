@@ -50,7 +50,7 @@
     "@dudousxd/nestjs-codegen": ">=0.2.0"
   },
   "devDependencies": {
-    "@dudousxd/nestjs-codegen": "^1.0.1",
+    "@dudousxd/nestjs-codegen": "1.0.1",
     "tsup": "9.0.0",
     "typescript": "7.1.2"
   },
