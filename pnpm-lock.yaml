@@ -246,8 +246,8 @@ importers:
         specifier: 11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)
       '@fontsource-variable/geist':
-        specifier: 6.0.1
-        version: 6.0.1
+        specifier: 6.0.2
+        version: 6.0.2
       '@mui/material':
         specifier: 9.6.0
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -319,11 +319,11 @@ importers:
         specifier: workspace:*
         version: link:../transport-redis
       '@fontsource/jetbrains-mono':
-        specifier: 6.0.1
-        version: 6.0.1
+        specifier: 6.0.2
+        version: 6.0.2
       '@fontsource/sora':
-        specifier: 6.0.1
-        version: 6.0.1
+        specifier: 6.0.2
+        version: 6.0.2
       '@nestjs/authorization':
         specifier: ^1.0.0
         version: 1.0.0(@nestjs/common@12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.8.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -2062,14 +2062,14 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/geist@6.0.1':
-    resolution: {integrity: sha512-4/ativG71vj54y7bqfHT6PvSzTmKAIQSg8h9ESi0PeSIdCzwrlrcGW/H9P3yE9UkJ3V1ef6U5XSqrZyKzYzgYw==}
+  '@fontsource-variable/geist@6.0.2':
+    resolution: {integrity: sha512-3yIXCMJPy8zaLUpfw8CryHR5iM+QsVJ56BkYwpU603p3d/9m8IigayEo14uWswYzgs13+pZ3Z22BHyWCj/AdXA==}
 
-  '@fontsource/jetbrains-mono@6.0.1':
-    resolution: {integrity: sha512-MDLianKJH5ftjBiobI6ZkzSiAbdjudgtSSw2EcNQcktx0mAYdhfcVa1fQIE91Fd0Ii9BU7kYCO1LlPbAZr6PKQ==}
+  '@fontsource/jetbrains-mono@6.0.2':
+    resolution: {integrity: sha512-aXZcShfPkEzCVVQ5qytl3U+IpYH70vXWp7Cw9BNW3fjpUG+6euNo+kmub1sE/wBV6iNXe07/1HbqFSXIzJYu2Q==}
 
-  '@fontsource/sora@6.0.1':
-    resolution: {integrity: sha512-z4dZ36YrTgEdhdlJrPLMvYg1EUzzZurhF7hlyTt7YQv6eDXq8nyBCQs5GqHx1Bk91ybKNrnyazs3jDII9MpunQ==}
+  '@fontsource/sora@6.0.2':
+    resolution: {integrity: sha512-CCDdcIzsoKfheRBoC9WV3Wf7KUcPbZDB2OCRanG7Q2Pz9bCISiNM9L5G93ttHy+VULkiLb0VZFPCAwBXpqGtMA==}
 
   '@grpc/grpc-js@1.14.7':
     resolution: {integrity: sha512-W4W/fcBMGRVtG6dW2c7cw2mnpS3hvbBd+oQXjh2iYFTZDk1JJmcNqkM5KSaPubQpamlUUurrlb7G1s9NJeERmQ==}
@@ -8289,11 +8289,11 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/geist@6.0.1': {}
+  '@fontsource-variable/geist@6.0.2': {}
 
-  '@fontsource/jetbrains-mono@6.0.1': {}
+  '@fontsource/jetbrains-mono@6.0.2': {}
 
-  '@fontsource/sora@6.0.1': {}
+  '@fontsource/sora@6.0.2': {}
 
   '@grpc/grpc-js@1.14.7':
     dependencies:

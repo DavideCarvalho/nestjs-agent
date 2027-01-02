@@ -145,7 +145,7 @@
     "@ag-ui/core": "1.0.9",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
-    "@fontsource-variable/geist": "6.0.1",
+    "@fontsource-variable/geist": "6.0.2",
     "@mui/material": "9.6.0",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "4.3.5",
