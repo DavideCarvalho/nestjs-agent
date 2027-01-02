@@ -55,7 +55,7 @@
     "@dudousxd/nestjs-agent": "workspace:*",
     "@dudousxd/nestjs-agent-core": "workspace:*",
     "@dudousxd/nestjs-agent-testing": "workspace:*",
-    "@nestjs/common": "^12.8.0",
+    "@nestjs/common": "12.8.0",
     "@nestjs/core": "12.8.0",
     "@nestjs/testing": "12.8.0",
     "reflect-metadata": "0.2.2",
